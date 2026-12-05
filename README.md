@@ -1,0 +1,107 @@
+# SOLERA
+
+Prototipo jugable de una ciudad abierta original, hecha en Godot 4.7 con GDScript. La ciudad se llama **Solera**, en la Comunidad de la Meseta. El aspecto se inspira en una avenida ancha, una plaza, un parque y una glorieta con un arco, con fachadas de ladrillo y estuco. Los nombres de calles, distritos, marcas y personas son inventados.
+
+Esta versión es la base: el jugador ya camina, conduce, dispara, acumula búsqueda y completa dos encargos. Los sistemas están separados para poder crecer sin reescribirlos. La dificultad por defecto es alta y se ajusta en un solo archivo.
+
+## Abrir el proyecto en un Mac (Apple silicon)
+
+1. Instala **Godot 4.7.x stable** para macOS Apple silicon desde https://godotengine.org/download
+2. Clona este repositorio.
+3. En Godot: **Importar** → elige `project.godot` → **Importar y editar**.
+4. Pulsa **F5** (o el botón de reproducir). La escena principal es `scenes/main/city.tscn`.
+5. El proyecto usa el renderizador **Forward+**, `allow_hidpi` y materiales PBR. En un Mac con pantalla Retina, empieza por el preset **Alto** del menú de pausa. **Ultra** es el máximo (escala nativa, SSAO, SSR, glow, niebla volumétrica, AgX) y puede bajar los fotogramas.
+
+### Exportar a macOS
+
+Hay un preset `macOS` en `export_presets.cfg` (HiDPI, sin firmar). Las plantillas oficiales de Godot 4.7.2 traen el binario **universal** (arm64 y x86_64), que es el que usa el preset: en un Mac con Apple silicon corre la parte arm64. Hace falta el paquete de plantillas de esa misma versión (Editor → Gestionar plantillas de exportación).
+
+El binario resultante no está firmado ni notarizado. macOS puede bloquearlo la primera vez. En la carpeta de la app exportada:
+
+```bash
+xattr -dr com.apple.quarantine Solera.app
+```
+
+Luego ábrela con clic derecho → Abrir.
+
+## Controles
+
+### Teclado y ratón
+
+| Acción | Control |
+| --- | --- |
+| Mover | WASD |
+| Cámara | Ratón (se captura al jugar) |
+| Zoom | Rueda |
+| Correr | Shift (gasta aire) |
+| Saltar | Espacio |
+| Hablar, subir o bajar del coche | E |
+| Golpear | F |
+| Disparar | Clic izquierdo |
+| Recargar | R |
+| Puños / pistola | 1 / 2 |
+| Pausa | Esc |
+| FPS | F3 |
+
+### Mando
+
+Stick izquierdo mover, stick derecho cámara, **A** saltar, **X** interactuar, **B** golpear, **Y** recargar, **RB** cambiar de arma, **RT** disparar, **LT** frenar en coche, **LB** correr, **Start** pausa.
+
+### Coche
+
+**W** o **RT** aceleran, **S** o **LT** frenan, **A/D** o el stick giran, **Espacio** es el freno de mano, **E** baja. Si saltas del coche en marcha, te haces daño.
+
+## Qué hay en esta versión
+
+- Avenida del Gran Paseo, Plaza del Mediodía, Parque de los Olivos y Glorieta del Arco.
+- Tráfico que sigue bucles de puntos y peatones que pasean o huyen.
+- Dos caricatos con nombres inventados, solo en `data/characters.json`: la Presidenta de la Comunidad y el Presidente del Gobierno. Dan los encargos.
+- Encargos: llevar la berlina oficial a la glorieta, y llegar al arco antes de que se agote el tiempo.
+- Búsqueda de 0 a 5. Los delitos suben el nivel; baja solo si dejas de estar a la vista. A partir de 2 la Guardia de Solera persigue; a partir de 3 dispara; a partir de 4 sale un coche patrulla.
+- Morir o que te detengan quita una parte del dinero. Las cifras están en `data/difficulty.json`.
+- Guardar y cargar posición, dinero, búsqueda y encargos (`user://solera_save.json`), con versión de partida.
+- HUD y pausa en español: salud, aire, dinero, estrellas de búsqueda, velocidad, minimapa, brújula de distrito y reloj.
+
+## Dificultad
+
+`data/difficulty.json` es el único sitio de los números duros: vida, munición, aire, policía, multas y coche. El preset se llama `dificil`. No hay regeneración de vida. El cargador de la pistola es corto.
+
+## Tests
+
+Hace falta Godot 4.7 en el `PATH` (en este entorno el binario puede llamarse `godot`).
+
+```bash
+chmod +x tests/run_all.sh
+GODOT=/ruta/a/Godot tests/run_all.sh
+```
+
+O solo el runner:
+
+```bash
+godot --headless --path . -s res://tests/run_tests.gd
+```
+
+Cubren búsqueda, economía, encargos, guardado, waypoints, grafo de calles, distritos, cerebros de peatón y policía, entrar y salir del coche, aceleración y la carga de todas las escenas. El parser OSM sintético se prueba con `python3 tools/osm/test_import.py`.
+
+## Gráficos
+
+Menú de pausa → **Gráficos**: Bajo, Medio, Alto, Ultra, escala de resolución, FSR, sombras y antialiasing. El preset por defecto es Alto. Ultra enciende SSAO, SSIL, SSR, glow, niebla volumétrica y tono AgX a escala 1.
+
+## Datos, no código
+
+| Archivo | Qué se edita |
+| --- | --- |
+| `data/characters.json` | Nombres y aspecto de los personajes con nombre |
+| `data/missions.json` | Encargos |
+| `data/difficulty.json` | Toda la curva de dificultad |
+| `data/city_layout.json` | Calles, manzanas, marcadores |
+| `data/schedules.json` | Horarios de los NPC |
+| `data/economy.json` | Moneda y hueco para tiendas |
+| `data/graphics_presets.json` | Presets de imagen |
+| `data/ui_es.json` | Textos en español |
+
+Cómo encajan los sistemas: `docs/ARQUITECTURA.md`. Hacia dónde va el juego: `docs/ROADMAP.md`.
+
+## Licencias
+
+`CREDITS.md`. No hay pantalla de créditos dentro del juego.

@@ -1,0 +1,55 @@
+class_name PedestrianBrain
+extends RefCounted
+
+var state := "wander"
+var route := PackedVector3Array()
+var index := 0
+var direction := 1
+var threat := Vector3.ZERO
+var flee_left := 0.0
+var walk_speed := 1.35
+var flee_speed := 4.6
+
+func set_route(points: PackedVector3Array) -> void:
+	route = points
+	index = 0
+	direction = 1
+
+
+func flee_from(origin: Vector3, seconds: float) -> void:
+	state = "flee"
+	threat = origin
+	flee_left = maxf(flee_left, seconds)
+
+
+func update(position: Vector3, delta: float, activity: String) -> Dictionary:
+	if state == "flee":
+		flee_left -= delta
+		var away := position - threat
+		away.y = 0.0
+		if away.length() < 0.15:
+			away = Vector3.RIGHT
+		if flee_left <= 0.0:
+			state = "wander"
+		return {"velocity": away.normalized() * flee_speed, "state": "flee"}
+	if activity == "idle_home":
+		return {"velocity": Vector3.ZERO, "state": "idle"}
+	if route.is_empty():
+		return {"velocity": Vector3.ZERO, "state": "wander"}
+	var target := route[index]
+	var to := target - position
+	to.y = 0.0
+	if to.length() < 1.25:
+		index += direction
+		if index >= route.size():
+			index = maxi(0, route.size() - 2)
+			direction = -1
+		elif index < 0:
+			index = mini(1, route.size() - 1)
+			direction = 1
+		target = route[index]
+		to = target - position
+		to.y = 0.0
+	if to.length() < 0.05:
+		return {"velocity": Vector3.ZERO, "state": "wander"}
+	return {"velocity": to.normalized() * walk_speed, "state": "wander"}

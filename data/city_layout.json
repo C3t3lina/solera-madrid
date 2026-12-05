@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "city_name": "Solera",
+  "region_name": "Comunidad de la Meseta",
+  "seed": 7945,
+  "ground": {"width": 460, "depth": 420},
+  "roundabout": {"name": "Glorieta del Arco", "center": [150, 0], "outer": 22, "inner": 8},
+  "roads": [
+    {"id": "gran_paseo", "name": "Avenida del Gran Paseo", "width": 22, "sidewalk": 5, "points": [[-155, 0], [128, 0]]},
+    {"id": "ronda_norte", "name": "Ronda de los Olivos", "width": 12, "sidewalk": 3, "points": [[-155, -70], [165, -70]]},
+    {"id": "ronda_sur", "name": "Ronda del Mediodía", "width": 12, "sidewalk": 3, "points": [[-155, 70], [165, 70]]},
+    {"id": "calle_duero", "name": "Calle del Duero", "width": 10, "sidewalk": 2.5, "points": [[-145, -135], [-145, 115]]},
+    {"id": "calle_teja", "name": "Calle de la Teja", "width": 10, "sidewalk": 2.5, "points": [[-80, -135], [-80, 115]]},
+    {"id": "calle_olivo", "name": "Calle del Olivo", "width": 10, "sidewalk": 2.5, "points": [[40, -135], [40, 115]]},
+    {"id": "calle_alberca", "name": "Calle de la Alberca", "width": 10, "sidewalk": 2.5, "points": [[110, -135], [110, 115]]}
+  ],
+  "blocks": [
+    {"id": "n1", "x": -132, "z": -58, "w": 42, "h": 40, "avenue": true},
+    {"id": "n2", "x": -68, "z": -58, "w": 94, "h": 40, "avenue": true},
+    {"id": "n3", "x": 52, "z": -58, "w": 46, "h": 40, "avenue": true},
+    {"id": "s1", "x": -132, "z": 18, "w": 42, "h": 40, "avenue": true},
+    {"id": "s2", "x": 52, "z": 18, "w": 46, "h": 40, "avenue": true},
+    {"id": "fs1", "x": -132, "z": 82, "w": 42, "h": 26, "avenue": false},
+    {"id": "fs2", "x": -68, "z": 82, "w": 94, "h": 26, "avenue": false},
+    {"id": "fs3", "x": 52, "z": 82, "w": 46, "h": 26, "avenue": false},
+    {"id": "park_w", "x": -132, "z": -132, "w": 42, "h": 46, "avenue": false},
+    {"id": "park_e", "x": 122, "z": -128, "w": 30, "h": 40, "avenue": false}
+  ],
+  "clearings": [
+    {"id": "plaza", "name": "Plaza del Mediodía", "x": -90, "z": 16, "w": 128, "h": 50},
+    {"id": "park", "name": "Parque de los Olivos", "x": -78, "z": -140, "w": 188, "h": 60}
+  ],
+  "plaza": {"x": -90, "z": 17, "w": 126, "h": 48, "fountain": [-30, 40]},
+  "park": {"x": -78, "z": -138, "w": 186, "h": 56},
+  "districts": [
+    {"id": "glorieta", "name": "Glorieta del Arco", "shape": "circle", "center": [150, 0], "radius": 28},
+    {"id": "plaza", "name": "Plaza del Mediodía", "shape": "rect", "x": -90, "z": 16, "w": 128, "h": 52},
+    {"id": "parque", "name": "Parque de los Olivos", "shape": "rect", "x": -80, "z": -145, "w": 200, "h": 68},
+    {"id": "avenida", "name": "Avenida del Gran Paseo", "shape": "rect", "x": -160, "z": -18, "w": 290, "h": 36},
+    {"id": "ronda_norte", "name": "Ronda de los Olivos", "shape": "rect", "x": -160, "z": -82, "w": 330, "h": 22},
+    {"id": "ronda_sur", "name": "Ronda del Mediodía", "shape": "rect", "x": -160, "z": 60, "w": 330, "h": 22}
+  ],
+  "markers": [
+    {"id": "spawn", "position": [-30, 0.2, 24]},
+    {"id": "giver_regional", "position": [-30, 0.2, 33], "character_id": "regional_president"},
+    {"id": "giver_national", "position": [8, 0.2, -78], "character_id": "national_president"},
+    {"id": "dropoff_arco", "position": [118, 0.2, 7]},
+    {"id": "meta_arco", "position": [130, 0.2, -6]},
+    {"id": "hospital", "position": [-120, 0.2, 96]},
+    {"id": "comisaria", "position": [74, 0.2, 96]},
+    {"id": "mission_car", "position": [-16, 0.45, 10.2], "yaw": -1.5708}
+  ],
+  "traffic_loops": [
+    {
+      "id": "loop_este",
+      "points": [[-120, 5.2], [100, 5.2], [110, 8], [110, 70], [-80, 70], [-80, 8]]
+    },
+    {
+      "id": "loop_oeste",
+      "points": [[90, -5.2], [-120, -5.2], [-145, -8], [-145, -70], [40, -70], [40, -8]]
+    }
+  ],
+  "ped_routes": [
+    {"id": "acera_sur", "schedule": "peaton_centro", "points": [[-120, 14.2], [96, 14.2]]},
+    {"id": "acera_norte", "schedule": "peaton_centro", "points": [[96, -14.2], [-120, -14.2]]},
+    {"id": "plaza", "schedule": "peaton_centro", "points": [[-82, 24], [-8, 24], [-8, 58], [-82, 58]]}
+  ],
+  "lot": {"depth": 12, "width": 14}
+}

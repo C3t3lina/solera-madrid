@@ -1,0 +1,11 @@
+[gd_resource type="Environment" format=3]
+
+[resource]
+background_mode = 1
+background_color = Color(0.53, 0.68, 0.82, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.62, 0.58, 0.5, 1)
+tonemap_mode = 4
+tonemap_exposure = 1.05
+ssao_enabled = true
+glow_enabled = true

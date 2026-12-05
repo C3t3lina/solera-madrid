@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "default": "alto",
+  "presets": {
+    "bajo": {
+      "label": "Bajo",
+      "scale": 0.67,
+      "fsr": "fsr1",
+      "shadows": "off",
+      "aa": "off",
+      "ssao": false,
+      "ssil": false,
+      "ssr": false,
+      "glow": false,
+      "volumetric_fog": false,
+      "tonemap": "agx",
+      "exposure": 1.0,
+      "ssr_steps": 8,
+      "shadow_distance": 0
+    },
+    "medio": {
+      "label": "Medio",
+      "scale": 0.77,
+      "fsr": "fsr2",
+      "shadows": "medio",
+      "aa": "fxaa",
+      "ssao": true,
+      "ssil": false,
+      "ssr": false,
+      "glow": true,
+      "volumetric_fog": false,
+      "tonemap": "agx",
+      "exposure": 1.02,
+      "ssr_steps": 16,
+      "shadow_distance": 70
+    },
+    "alto": {
+      "label": "Alto",
+      "scale": 0.85,
+      "fsr": "fsr2",
+      "shadows": "alto",
+      "aa": "taa",
+      "ssao": true,
+      "ssil": false,
+      "ssr": true,
+      "glow": true,
+      "volumetric_fog": false,
+      "tonemap": "agx",
+      "exposure": 1.04,
+      "ssr_steps": 48,
+      "shadow_distance": 130
+    },
+    "ultra": {
+      "label": "Ultra",
+      "scale": 1.0,
+      "fsr": "off",
+      "shadows": "ultra",
+      "aa": "taa",
+      "ssao": true,
+      "ssil": true,
+      "ssr": true,
+      "glow": true,
+      "volumetric_fog": true,
+      "tonemap": "agx",
+      "exposure": 1.05,
+      "ssr_steps": 96,
+      "shadow_distance": 190
+    }
+  }
+}

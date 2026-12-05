@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "currency_name": "soles de Solera",
+  "symbol": "S",
+  "start_cash_source": "data/difficulty.json#economy.start_cash",
+  "shops": [],
+  "properties": [],
+  "jobs": [],
+  "transactions": [
+    {"id": "mission_reward", "kind": "credit"},
+    {"id": "arrest_fine", "kind": "debit_ratio", "ratio_source": "economy.arrest_loss_ratio"},
+    {"id": "death_loss", "kind": "debit_ratio", "ratio_source": "economy.death_loss_ratio"}
+  ]
+}

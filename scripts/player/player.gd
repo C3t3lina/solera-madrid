@@ -1,0 +1,373 @@
+extends CharacterBody3D
+
+var mode := "foot"
+var car: SoleraCar = null
+var health := 55.0
+var max_health := 55.0
+var stamina := 7.5
+var max_stamina := 7.5
+var weapon := "fists"
+var ammo_mag := 0
+var ammo_reserve := 0
+var invuln := 0.0
+var yaw := PI
+var pitch := -0.25
+var cam_distance := 5.6
+var _reload := 0.0
+var _shot_cd := 0.0
+var _melee_cd := 0.0
+var _bob := 0.0
+var cam: Camera3D
+var arm: SpringArm3D
+var rig: Node3D
+
+func _ready() -> void:
+	add_to_group("player")
+	collision_layer = Layers.PLAYER
+	collision_mask = Layers.WORLD | Layers.VEHICLE | Layers.CHARACTER
+	max_health = GameData.num("player.max_health", 55.0)
+	health = max_health
+	max_stamina = GameData.num("player.stamina_seconds", 7.5)
+	stamina = max_stamina
+	ammo_mag = GameData.integer("player.pistol_magazine", 6)
+	ammo_reserve = GameData.integer("player.pistol_reserve", 12)
+	floor_snap_length = 0.25
+	_build_body()
+	_build_camera()
+	if DisplayServer.get_name() != "headless" and not Engine.has_meta("solera_capture"):
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	set_meta("solera_ready", true)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if GameFlow.paused:
+		return
+	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		yaw -= event.relative.x * 0.003
+		pitch = clampf(pitch - event.relative.y * 0.0026, -0.85, 0.45)
+	if event.is_action_pressed("zoom_in"):
+		cam_distance = clampf(cam_distance - 0.4, 2.4, 8.5)
+	if event.is_action_pressed("zoom_out"):
+		cam_distance = clampf(cam_distance + 0.4, 2.4, 8.5)
+
+
+func _physics_process(delta: float) -> void:
+	invuln = maxf(0.0, invuln - delta)
+	_shot_cd = maxf(0.0, _shot_cd - delta)
+	_melee_cd = maxf(0.0, _melee_cd - delta)
+	_reload = maxf(0.0, _reload - delta)
+	_look_pad(delta)
+	if GameFlow.paused:
+		return
+	_weapons(delta)
+	if mode == "driving":
+		if car == null or not is_instance_valid(car):
+			force_exit()
+		if Input.is_action_just_pressed("interact"):
+			_exit_car(false)
+		return
+	_on_foot(delta)
+	if Input.is_action_just_pressed("interact"):
+		_try_enter_or_talk()
+
+
+func _on_foot(delta: float) -> void:
+	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	var wish := Basis(Vector3.UP, yaw) * Vector3(input.x, 0.0, input.y)
+	var running := Input.is_action_pressed("run") and wish.length() > 0.1 and stamina > 0.2
+	var speed := GameData.num("player.run_speed", 6.25) if running else GameData.num("player.walk_speed", 3.05)
+	if running:
+		stamina = maxf(0.0, stamina - delta)
+	elif not Input.is_action_pressed("run"):
+		stamina = minf(max_stamina, stamina + delta * GameData.num("player.stamina_regen_per_second", 1.6))
+	if wish.length() > 0.05:
+		wish = wish.normalized()
+	velocity.x = wish.x * speed
+	velocity.z = wish.z * speed
+	if not is_on_floor():
+		velocity.y -= float(ProjectSettings.get_setting("physics/3d/default_gravity")) * delta
+	elif Input.is_action_just_pressed("jump"):
+		velocity.y = GameData.num("player.jump_velocity", 4.6)
+	else:
+		velocity.y = 0.0
+	move_and_slide()
+	_face_move(wish)
+	_animate(wish.length() * speed)
+	_update_camera()
+
+
+func _weapons(_delta: float) -> void:
+	if Input.is_action_just_pressed("weapon_fists"):
+		weapon = "fists"
+	if Input.is_action_just_pressed("weapon_pistol") or Input.is_action_just_pressed("weapon_toggle"):
+		weapon = "pistol" if weapon == "fists" else "fists"
+	if Input.is_action_just_pressed("reload"):
+		_begin_reload()
+	if _reload > 0.0:
+		return
+	if Input.is_action_pressed("shoot") and weapon == "pistol":
+		_shoot()
+	if Input.is_action_just_pressed("melee") and mode == "foot":
+		_melee()
+
+
+func _shoot() -> void:
+	if _shot_cd > 0.0:
+		return
+	if ammo_mag <= 0:
+		if ammo_reserve > 0:
+			_begin_reload()
+		else:
+			EventBus.toast_requested.emit(GameData.t("empty_gun"))
+		return
+	ammo_mag -= 1
+	_shot_cd = GameData.num("player.pistol_interval", 0.42)
+	var camera := _active_camera()
+	var from := camera.global_position
+	var to := from + (-camera.global_transform.basis.z) * GameData.num("player.pistol_range", 42.0)
+	EventBus.gunshot.emit(global_position)
+	var space := get_world_3d().direct_space_state
+	var query := PhysicsRayQueryParameters3D.create(from, to)
+	query.collision_mask = Layers.WORLD | Layers.CHARACTER
+	query.exclude = [self]
+	if car != null:
+		query.exclude.append(car)
+	var hit := space.intersect_ray(query)
+	var witnessed := _witnessed(global_position)
+	Wanted.commit_crime("shooting", witnessed)
+	if hit.is_empty():
+		return
+	var body = hit.collider
+	if body != null and body.has_method("hurt"):
+		body.hurt(GameData.num("player.pistol_damage", 24.0), global_position)
+
+
+func _melee() -> void:
+	if _melee_cd > 0.0:
+		return
+	_melee_cd = GameData.num("player.melee_cooldown", 0.48)
+	var origin := global_position + Vector3(0, 1.1, 0)
+	var forward := Vector3(-sin(yaw), 0, -cos(yaw))
+	var hit_any := false
+	for node in get_tree().get_nodes_in_group("character"):
+		if not node is Node3D:
+			continue
+		var to: Vector3 = node.global_position - global_position
+		to.y = 0.0
+		if to.length() > GameData.num("player.melee_range", 1.55):
+			continue
+		if forward.dot(to.normalized()) < GameData.num("player.melee_arc_dot", 0.35):
+			continue
+		if node.has_method("hurt"):
+			node.hurt(GameData.num("player.melee_damage", 14.0), global_position)
+			hit_any = true
+	if hit_any:
+		Wanted.commit_crime("assault", _witnessed(origin))
+
+
+func _begin_reload() -> void:
+	if weapon != "pistol" or _reload > 0.0:
+		return
+	var mag := GameData.integer("player.pistol_magazine", 6)
+	if ammo_mag >= mag or ammo_reserve <= 0:
+		return
+	_reload = GameData.num("player.reload_seconds", 1.25)
+	var need := mag - ammo_mag
+	var take := mini(need, ammo_reserve)
+	ammo_reserve -= take
+	ammo_mag += take
+	EventBus.toast_requested.emit(GameData.t("reloading"))
+
+
+func _try_enter_or_talk() -> void:
+	var best: SoleraCar = null
+	var best_d := GameData.num("vehicle.enter_distance", 2.9)
+	for node in get_tree().get_nodes_in_group("vehicle"):
+		if not node is SoleraCar:
+			continue
+		var dist := Vector2(global_position.x, global_position.z).distance_to(Vector2(node.global_position.x, node.global_position.z))
+		if dist < best_d and node.can_enter(self):
+			best = node
+			best_d = dist
+	if best != null:
+		_enter_car(best)
+		return
+	for node in get_tree().get_nodes_in_group("politician"):
+		if node.global_position.distance_to(global_position) > 2.4:
+			continue
+		if node.has_method("talk"):
+			node.talk()
+			return
+
+
+func _enter_car(next: SoleraCar) -> void:
+	var illegal := WitnessQuery.theft_is_illegal(next.role, MissionManager.mission_vehicle_is_legal(next.model_id))
+	if not next.enter(self):
+		return
+	if illegal:
+		Wanted.commit_crime(WitnessQuery.crime_for_vehicle(next.role), _witnessed(global_position))
+	car = next
+	mode = "driving"
+	visible = false
+	collision_layer = 0
+	collision_mask = 0
+	cam.current = false
+
+
+func _exit_car(bailed: bool) -> void:
+	if car == null:
+		mode = "foot"
+		return
+	var speed := car.linear_velocity.length()
+	var door := car.leave()
+	global_position = door
+	car = null
+	mode = "foot"
+	visible = true
+	collision_layer = Layers.PLAYER
+	collision_mask = Layers.WORLD | Layers.VEHICLE | Layers.CHARACTER
+	cam.current = true
+	if bailed or speed > GameData.num("vehicle.bail_speed", 6.5):
+		apply_damage(speed * GameData.num("vehicle.bail_damage_factor", 3.2))
+
+
+func force_exit() -> void:
+	_exit_car(false)
+
+
+func report_vehicle_hit(at: Vector3) -> void:
+	Wanted.commit_crime("vehicle_hit", _witnessed(at))
+
+
+func apply_damage(amount: float) -> void:
+	if invuln > 0.0 or amount <= 0.0 or GameFlow.handling_down:
+		return
+	health -= amount
+	EventBus.player_damaged.emit(amount)
+	if health <= 0.0:
+		health = 0.0
+		EventBus.player_died.emit()
+
+
+func respawn_at(pos: Vector3, ratio: float) -> void:
+	if mode == "driving":
+		force_exit()
+	global_position = pos + Vector3(0, 0.3, 0)
+	velocity = Vector3.ZERO
+	health = max_health * clampf(ratio, 0.15, 1.0)
+	invuln = GameData.num("player.invuln_seconds", 2.0)
+	visible = true
+	mode = "foot"
+	collision_layer = Layers.PLAYER
+	collision_mask = Layers.WORLD | Layers.VEHICLE | Layers.CHARACTER
+
+
+func export_save() -> Dictionary:
+	return {
+		"position": [global_position.x, global_position.y, global_position.z],
+		"yaw": yaw,
+		"health": health,
+		"ammo_mag": ammo_mag,
+		"ammo_reserve": ammo_reserve,
+		"weapon": weapon,
+		"stamina": stamina,
+	}
+
+
+func apply_save_state(state: Dictionary) -> void:
+	var pos: Array = state.get("position", [global_position.x, global_position.y, global_position.z])
+	global_position = Vector3(float(pos[0]), float(pos[1]), float(pos[2]))
+	yaw = float(state.get("yaw", yaw))
+	health = float(state.get("health", health))
+	ammo_mag = int(state.get("ammo_mag", ammo_mag))
+	ammo_reserve = int(state.get("ammo_reserve", ammo_reserve))
+	weapon = str(state.get("weapon", weapon))
+	stamina = float(state.get("stamina", stamina))
+
+
+func _witnessed(at: Vector3) -> bool:
+	var radius := GameData.num("wanted.witness_radius", 22.0)
+	var distances: Array = []
+	for node in get_tree().get_nodes_in_group("witness"):
+		if node == self:
+			continue
+		distances.append(node.global_position.distance_to(at))
+	return WitnessQuery.any_within(distances, radius)
+
+
+func _look_pad(delta: float) -> void:
+	var look_x := Input.get_joy_axis(0, JOY_AXIS_RIGHT_X)
+	var look_y := Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y)
+	if absf(look_x) < 0.15:
+		look_x = 0.0
+	if absf(look_y) < 0.15:
+		look_y = 0.0
+	yaw -= look_x * 2.2 * delta
+	pitch = clampf(pitch - look_y * 1.6 * delta, -0.85, 0.45)
+	if mode == "foot":
+		_update_camera()
+	elif car != null and is_instance_valid(car) and car.has_node("DriveCam"):
+		car.get_node("DriveCam").rotation.x = -0.22 + pitch * 0.35
+
+
+func _update_camera() -> void:
+	rig.rotation.y = yaw
+	arm.rotation.x = pitch
+	arm.spring_length = cam_distance
+
+
+func _active_camera() -> Camera3D:
+	if mode == "driving" and car != null and car.has_node("DriveCam/Camera3D"):
+		return car.get_node("DriveCam/Camera3D")
+	return cam
+
+
+func _face_move(wish: Vector3) -> void:
+	if wish.length() < 0.2:
+		return
+	var visual := get_node_or_null("Visual")
+	if visual == null:
+		return
+	visual.rotation.y = atan2(wish.x, wish.z)
+
+
+func _animate(speed: float) -> void:
+	_bob += get_physics_process_delta_time() * speed * 1.6
+	var swing := sin(_bob) * clampf(speed / 5.0, 0.0, 0.55)
+	for side in ["Left", "Right"]:
+		var leg := get_node_or_null("Visual/%sLeg" % side)
+		var arm_node := get_node_or_null("Visual/%sArm" % side)
+		var sign := 1.0 if side == "Left" else -1.0
+		if leg:
+			leg.rotation.x = swing * sign
+		if arm_node:
+			arm_node.rotation.x = -swing * sign
+
+
+func _build_body() -> void:
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = 0.32
+	capsule.height = 1.15
+	var shape := CollisionShape3D.new()
+	shape.shape = capsule
+	shape.position = Vector3(0, 0.95, 0)
+	add_child(shape)
+	var palette := {"shirt": "#c46b4a", "pants": "#2a2e38", "suit": "#c46b4a", "skin": "#d7a27a", "hair": "#241810"}
+	add_child(Humanoid.build(palette, 1.76))
+
+
+func _build_camera() -> void:
+	rig = Node3D.new()
+	rig.name = "CameraRig"
+	rig.position = Vector3(0, 1.5, 0)
+	arm = SpringArm3D.new()
+	arm.spring_length = cam_distance
+	arm.collision_mask = Layers.WORLD
+	arm.margin = 0.25
+	cam = Camera3D.new()
+	cam.current = true
+	cam.fov = 68.0
+	arm.add_child(cam)
+	rig.add_child(arm)
+	add_child(rig)
+	_update_camera()

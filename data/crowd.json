@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "palettes": [
+    {"shirt": "#6e8cae", "pants": "#2c3140", "skin": "#d7a27a", "hair": "#2a211c"},
+    {"shirt": "#c46b4a", "pants": "#3d342c", "skin": "#e0b48a", "hair": "#1a1a1a"},
+    {"shirt": "#d8c3a5", "pants": "#4a3b32", "skin": "#c48a6a", "hair": "#5a3a28"},
+    {"shirt": "#2f6f6a", "pants": "#243038", "skin": "#8d5a3c", "hair": "#111111"},
+    {"shirt": "#efe6d6", "pants": "#5c5346", "skin": "#f0c9a0", "hair": "#c4b8a4"},
+    {"shirt": "#7a3e55", "pants": "#2a2a32", "skin": "#e0b48a", "hair": "#3b2418"},
+    {"shirt": "#3d4c7a", "pants": "#22262e", "skin": "#c48a6a", "hair": "#201814"},
+    {"shirt": "#b7c4a1", "pants": "#3e4638", "skin": "#a56b45", "hair": "#1c1c1c"}
+  ]
+}

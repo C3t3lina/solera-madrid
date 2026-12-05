@@ -1,0 +1,50 @@
+extends SceneTree
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	var passed := 0
+	var failed := 0
+	var suites := [
+		"res://tests/test_data.gd",
+		"res://tests/test_wanted.gd",
+		"res://tests/test_economy.gd",
+		"res://tests/test_missions.gd",
+		"res://tests/test_save.gd",
+		"res://tests/test_traffic.gd",
+		"res://tests/test_actors.gd",
+		"res://tests/test_vehicle.gd",
+	]
+	for path in suites:
+		var packed = load(path)
+		if packed == null or not packed.can_instantiate():
+			failed += 1
+			print("FAIL cargar_%s :: no instancia" % path.get_file())
+			continue
+		var suite = packed.new()
+		var results = suite.run(self)
+		for item in results:
+			if item.ok:
+				passed += 1
+				print("PASS %s" % item.name)
+			else:
+				failed += 1
+				print("FAIL %s :: %s" % [item.name, item.detail])
+	var scene_script = load("res://tests/test_scenes.gd")
+	var scene_results: Array = []
+	if scene_script == null or not scene_script.can_instantiate():
+		failed += 1
+		print("FAIL cargar_test_scenes.gd :: no instancia")
+	else:
+		scene_results = await scene_script.new().run(self)
+	for item in scene_results:
+		if item.ok:
+			passed += 1
+			print("PASS %s" % item.name)
+		else:
+			failed += 1
+			print("FAIL %s :: %s" % [item.name, item.detail])
+	print("SUMMARY passed=%d failed=%d" % [passed, failed])
+	quit(0 if failed == 0 else 1)

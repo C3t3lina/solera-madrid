@@ -1,0 +1,61 @@
+extends Node
+## Pausa, muerte y detención. Las consecuencias de dinero salen de difficulty.json.
+
+var paused: bool = false
+var handling_down: bool = false
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	EventBus.player_died.connect(_on_player_died)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("pause"):
+		toggle_pause()
+		get_viewport().set_input_as_handled()
+
+
+func toggle_pause() -> void:
+	set_paused(not paused)
+
+
+func set_paused(value: bool) -> void:
+	paused = value
+	get_tree().paused = paused
+	if DisplayServer.get_name() != "headless":
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if paused else Input.MOUSE_MODE_CAPTURED
+	EventBus.pause_changed.emit(paused)
+
+
+func _on_player_died() -> void:
+	if handling_down:
+		return
+	handling_down = true
+	Economy.loss_on_death()
+	Wanted.set_level(0)
+	_respawn("hospital", GameData.num("player.respawn_health_ratio", 0.4))
+	EventBus.toast_requested.emit(GameData.t("died"))
+	handling_down = false
+
+
+func arrest() -> void:
+	if handling_down:
+		return
+	handling_down = true
+	var player := get_tree().get_first_node_in_group("player")
+	if player != null and str(player.get("mode")) == "driving" and player.has_method("force_exit"):
+		player.force_exit()
+	Economy.loss_on_arrest()
+	Wanted.set_level(0)
+	_respawn("comisaria", GameData.num("player.respawn_health_ratio", 0.4))
+	EventBus.player_arrested.emit()
+	EventBus.toast_requested.emit(GameData.t("arrested"))
+	handling_down = false
+
+
+func _respawn(marker_id: String, health_ratio: float) -> void:
+	var player := get_tree().get_first_node_in_group("player")
+	if player == null or not player.has_method("respawn_at"):
+		return
+	var pos := CityLayout.marker_position(GameData.city, marker_id)
+	player.respawn_at(pos, health_ratio)

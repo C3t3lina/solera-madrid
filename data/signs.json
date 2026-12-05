@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "signs": [
+    {"text": "CAFÉ DEL MEDIODÍA", "x": -58, "y": 3.4, "z": -17.2},
+    {"text": "BANCO MESETA", "x": -24, "y": 3.4, "z": -17.2},
+    {"text": "FARMACIA LUNA", "x": 18, "y": 3.4, "z": -17.2},
+    {"text": "ULTRAMARINOS SOLERA", "x": 62, "y": 3.4, "z": 17.2},
+    {"text": "RELOJES DUERO", "x": -108, "y": 3.2, "z": -17.2},
+    {"text": "CLÍNICA DE SOLERA", "x": -120, "y": 4.2, "z": 80.5},
+    {"text": "GUARDIA DE SOLERA", "x": 74, "y": 4.2, "z": 80.5},
+    {"text": "AVENIDA DEL GRAN PASEO", "x": -8, "y": 5.5, "z": -17.6},
+    {"text": "PLAZA DEL MEDIODÍA", "x": -30, "y": 3.6, "z": 20.5},
+    {"text": "PARQUE DE LOS OLIVOS", "x": 6, "y": 3.4, "z": -82}
+  ]
+}

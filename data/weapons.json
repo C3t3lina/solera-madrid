@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "weapons": {
+    "fists": {
+      "name": "Puños",
+      "kind": "melee"
+    },
+    "pistol": {
+      "name": "Pistola Modelo C",
+      "kind": "hitscan",
+      "maker": "Armería Llanura"
+    }
+  }
+}

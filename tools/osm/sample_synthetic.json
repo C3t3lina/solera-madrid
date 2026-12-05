@@ -1,0 +1,29 @@
+{
+  "note": "Fixture sintético para tests. No es un extracto de OpenStreetMap.",
+  "elements": [
+    {"type": "node", "id": 1, "lat": 40.4200, "lon": -3.7050},
+    {"type": "node", "id": 2, "lat": 40.4205, "lon": -3.7040},
+    {"type": "node", "id": 3, "lat": 40.4210, "lon": -3.7030},
+    {"type": "node", "id": 4, "lat": 40.4202, "lon": -3.7020},
+    {"type": "node", "id": 5, "lat": 40.4206, "lon": -3.7016},
+    {"type": "node", "id": 6, "lat": 40.4206, "lon": -3.7020},
+    {"type": "node", "id": 7, "lat": 40.4202, "lon": -3.7016},
+    {
+      "type": "way",
+      "id": 10,
+      "nodes": [1, 2, 3],
+      "tags": {"highway": "primary", "name": "Calle de Prueba"}
+    },
+    {
+      "type": "way",
+      "id": 11,
+      "nodes": [4, 5, 6, 7, 4],
+      "tags": {
+        "building": "yes",
+        "building:levels": "6",
+        "name": "Tienda Inventada Que No Debe Copiarse",
+        "shop": "clothes"
+      }
+    }
+  ]
+}

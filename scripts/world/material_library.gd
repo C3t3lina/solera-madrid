@@ -1,0 +1,111 @@
+class_name MaterialLibrary
+extends RefCounted
+## Materiales PBR compartidos. Si falta una textura CC0, queda un color de reserva.
+
+var asphalt: StandardMaterial3D
+var brick: StandardMaterial3D
+var stucco: StandardMaterial3D
+var sidewalk: StandardMaterial3D
+var plaza: StandardMaterial3D
+var grass: StandardMaterial3D
+var bark: StandardMaterial3D
+var metal: StandardMaterial3D
+var painted: StandardMaterial3D
+var glass: StandardMaterial3D
+var leaf: StandardMaterial3D
+var lamp: StandardMaterial3D
+var marker: StandardMaterial3D
+var lane: StandardMaterial3D
+var water: StandardMaterial3D
+
+func setup() -> void:
+	asphalt = _pbr("res://assets/textures/asphalt", Color(0.22, 0.22, 0.23), 0.92)
+	brick = _pbr("res://assets/textures/brick", Color(0.72, 0.4, 0.3), 0.86)
+	stucco = _pbr("res://assets/textures/stucco", Color(0.83, 0.68, 0.48), 0.9)
+	sidewalk = _pbr("res://assets/textures/sidewalk", Color(0.62, 0.6, 0.56), 0.88)
+	plaza = _pbr("res://assets/textures/plaza", Color(0.7, 0.66, 0.58), 0.84)
+	grass = _pbr("res://assets/textures/grass", Color(0.28, 0.42, 0.22), 0.95)
+	bark = _pbr("res://assets/textures/bark", Color(0.35, 0.24, 0.16), 0.9)
+	metal = _pbr("res://assets/textures/metal", Color(0.55, 0.56, 0.58), 0.35)
+	metal.metallic = 0.9
+	painted = _pbr("res://assets/textures/painted", Color(0.9, 0.84, 0.74), 0.78)
+	glass = _glass()
+	leaf = _flat(Color(0.18, 0.38, 0.16), 0.82)
+	lamp = _flat(Color(1.0, 0.86, 0.62), 0.4)
+	lamp.emission_enabled = true
+	lamp.emission = Color(1.0, 0.78, 0.45)
+	lamp.emission_energy_multiplier = 3.2
+	marker = _flat(Color(0.12, 0.75, 0.72, 0.45), 0.2)
+	marker.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	marker.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	lane = _flat(Color(0.92, 0.92, 0.88), 0.55)
+	water = _flat(Color(0.25, 0.48, 0.55, 0.72), 0.06)
+	water.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	water.metallic = 0.15
+	water.clearcoat_enabled = true
+	water.clearcoat = 0.8
+
+
+func car_paint(color: Color) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.metallic = 0.7
+	mat.roughness = 0.28
+	mat.clearcoat_enabled = true
+	mat.clearcoat = 1.0
+	mat.clearcoat_roughness = 0.14
+	return mat
+
+
+func tint(base: StandardMaterial3D, color: Color) -> StandardMaterial3D:
+	var mat := base.duplicate() as StandardMaterial3D
+	mat.albedo_color = color
+	return mat
+
+
+func _pbr(folder: String, tint: Color, roughness_value: float) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = tint
+	mat.roughness = roughness_value
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var color := _tex("%s/color.jpg" % folder)
+	if color != null:
+		mat.albedo_texture = color
+	var normal := _tex("%s/normal.jpg" % folder)
+	if normal != null:
+		mat.normal_enabled = true
+		mat.normal_texture = normal
+		mat.normal_scale = 0.7
+	var rough := _tex("%s/roughness.jpg" % folder)
+	if rough != null:
+		mat.roughness_texture = rough
+		mat.roughness = 1.0
+	return mat
+
+
+func _glass() -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.58, 0.72, 0.78, 0.34)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.roughness = 0.05
+	mat.metallic = 0.04
+	mat.clearcoat_enabled = true
+	mat.clearcoat = 0.9
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return mat
+
+
+func _flat(color: Color, roughness_value: float) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.roughness = roughness_value
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return mat
+
+
+func _tex(path: String) -> Texture2D:
+	if not ResourceLoader.exists(path):
+		return null
+	var res = load(path)
+	return res as Texture2D

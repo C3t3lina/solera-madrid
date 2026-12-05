@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "missions": [
+    {
+      "id": "entrega_glorieta",
+      "title": "La berlina de la presidenta",
+      "giver": "regional_president",
+      "type": "deliver_vehicle",
+      "vehicle_id": "oficial_regional",
+      "marker": "dropoff_arco",
+      "radius": 8.0,
+      "max_speed": 3.5,
+      "time_limit": 0,
+      "reward": 900,
+      "fail_if_destroyed": true,
+      "objective": "Lleva la berlina oficial hasta la Glorieta del Arco.",
+      "briefing": "La berlina oficial tiene que estar en la glorieta antes del discurso. Sin arañazos."
+    },
+    {
+      "id": "cronometro_arco",
+      "title": "Antes de que cierre el minuto",
+      "giver": "national_president",
+      "type": "reach_point",
+      "marker": "meta_arco",
+      "radius": 6.5,
+      "time_limit": 48,
+      "reward": 650,
+      "fail_if_destroyed": false,
+      "objective": "Llega al arco de la glorieta antes de que se agote el tiempo.",
+      "briefing": "Cruza hasta el arco. El reloj no perdona y la Guardia tampoco."
+    }
+  ]
+}

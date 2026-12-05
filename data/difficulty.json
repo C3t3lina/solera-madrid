@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "preset": "dificil",
+  "player": {
+    "max_health": 55,
+    "respawn_health_ratio": 0.4,
+    "invuln_seconds": 2.0,
+    "walk_speed": 3.05,
+    "run_speed": 6.25,
+    "jump_velocity": 4.6,
+    "stamina_seconds": 7.5,
+    "stamina_regen_per_second": 1.6,
+    "melee_damage": 14,
+    "melee_range": 1.55,
+    "melee_arc_dot": 0.35,
+    "melee_cooldown": 0.48,
+    "pistol_damage": 24,
+    "pistol_range": 42,
+    "pistol_magazine": 6,
+    "pistol_reserve": 12,
+    "pistol_interval": 0.42,
+    "reload_seconds": 1.25
+  },
+  "npc": {
+    "health": 36,
+    "walk_speed": 1.35,
+    "flee_speed": 4.6,
+    "flee_seconds": 5.5,
+    "hear_gunshot_radius": 28
+  },
+  "vehicle": {
+    "enter_distance": 2.9,
+    "engine_force": 4300,
+    "brake_force": 16,
+    "handbrake_force": 28,
+    "max_steer": 0.52,
+    "top_speed_kmh": 104,
+    "mass": 1420,
+    "crash_damage_factor": 5.0,
+    "crash_speed_threshold": 9.0,
+    "bail_speed": 6.5,
+    "bail_damage_factor": 3.2,
+    "hit_ped_speed": 5.5,
+    "hit_ped_damage": 30,
+    "vehicle_health": 140
+  },
+  "wanted": {
+    "max_level": 5,
+    "decay_delay_seconds": 14,
+    "decay_interval_by_level": [12, 14, 16, 20, 28, 36],
+    "witness_radius": 22,
+    "sight_range": 46,
+    "peds_maintain_sight": true,
+    "police_spawn_min_level": 2,
+    "police_counts": [0, 0, 1, 2, 3, 4],
+    "police_car_min_level": 4,
+    "police_run_speed": 7.15,
+    "police_damage": 10,
+    "police_fire_interval": 0.72,
+    "police_accuracy": 0.62,
+    "police_accuracy_per_level": 0.06,
+    "shoot_min_level": 3,
+    "shoot_range": 26,
+    "shoot_range_per_level": 3.5,
+    "arrest_range": 1.85,
+    "arrest_speed": 2.1,
+    "arrest_seconds": 1.35,
+    "crimes": {
+      "theft": {"stars": 1, "unwitnessed_stars": 0},
+      "assault": {"stars": 2, "unwitnessed_stars": 1},
+      "shooting": {"stars": 2, "unwitnessed_stars": 2},
+      "vehicle_hit": {"stars": 1, "unwitnessed_stars": 1},
+      "police_theft": {"stars": 2, "unwitnessed_stars": 2}
+    }
+  },
+  "economy": {
+    "start_cash": 180,
+    "death_loss_ratio": 0.5,
+    "arrest_loss_ratio": 0.4
+  }
+}

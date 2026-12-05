@@ -1,0 +1,63 @@
+# Arquitectura
+
+SOLERA separa datos, reglas y escena. La escena construye mallas y lee input. Las reglas viven en autoloads y en clases `RefCounted` que los tests crean sin dibujar la ciudad.
+
+## Autoloads
+
+| Nombre | Papel |
+| --- | --- |
+| `EventBus` | Señales (delito, dinero, misión, aviso, disparo). |
+| `InputSetup` | Acciones de teclado y mando. |
+| `GameData` | Carga los JSON. `num("wanted.sight_range")` lee la dificultad. |
+| `GameClock` | Hora. Hoy está congelada a media tarde. Los horarios ya la consultan. |
+| `Economy` | Saldo, libro de movimientos, formato `S 1.250`. |
+| `Wanted` | Nivel 0–5, delitos, decaimiento si nadie ve al jugador. |
+| `MissionManager` | Estados de encargo y `tick(delta, contexto)`. |
+| `SaveGame` | Versión de partida y `migrate()`. |
+| `GraphicsSettings` | Presets y overrides del viewport y del entorno. |
+| `GameFlow` | Pausa, muerte y detención. |
+
+El orden importa: `GameData` arranca antes que quien lee JSON.
+
+## Clases puras
+
+- `CityLayout` — solares, calzadas, distritos, marcadores.
+- `RoadGraph` — grafo y A* para la Guardia.
+- `TrafficPilot` — seguimiento de bucles. Dirección positiva = izquierda.
+- `PedestrianBrain`, `PoliceBrain` — deciden; el nodo solo se mueve.
+- `WitnessQuery` — radio de testigos y si un coche de encargo es un robo.
+- `ScheduleBook` — franjas, también las que cruzan la medianoche.
+- `MeshFactory`, `MaterialLibrary`, `Humanoid`, `CityBuilder` — presentación.
+
+## Cómo se añade un encargo
+
+1. Un marcador con `id` y `position` en `data/city_layout.json`.
+2. Una fila en `data/missions.json` (`deliver_vehicle` o `reach_point`) que apunte a ese `marker` y a un `giver` que exista en `characters.json`.
+3. El faro y el minimapa leen `MissionManager.active_marker_positions()`. No hace falta un script nuevo.
+4. Un test llama a `MissionManager.tick` con un contexto falso.
+
+Para un tipo nuevo, añade una rama en `MissionManager.tick` y un test. No metas la regla en la escena.
+
+## Cómo se añade un distrito o una calle
+
+Calles en `roads`, manzanas en `blocks`, huecos (plaza, parque) en `clearings`. `CityLayout.building_lots` recorta solares y el test `solares_fuera_de_calzada` debe seguir en verde. El tráfico nuevo es otro bucle en `traffic_loops`.
+
+## Cómo se añade un vehículo
+
+Una entrada en `data/vehicles.json` (nombre) y, si cambia el rendimiento, números en `difficulty.json`. La escena `car.tscn` lee `model_id` y `role` (`parked`, `traffic`, `mission`, `police`). Entrar y salir pasa por `can_enter` / `enter` / `leave`.
+
+## Guardado
+
+`save_version` actual: **1**. Campos: dinero, libro, búsqueda, hora, misiones, pose del jugador (posición, vida, munición, arma, aire).
+
+Para la versión 2: en `SaveGame.migrate`, si `version < 2`, rellena los campos nuevos y sube `CURRENT_VERSION`. Añade un test con un JSON viejo. No borres el camino desde la versión 0.
+
+La dificultad no se guarda: siempre manda `difficulty.json`. Los gráficos van aparte, en `user://solera_graphics.cfg`.
+
+## Capas de física
+
+1 mundo, 2 jugador, 3 vehículos, 4 personajes. El coche usa el motor de Godot (`GodotPhysics3D`), no Jolt: `VehicleBody3D` depende de él.
+
+## Gráficos
+
+`GraphicsSettings.apply_current` escribe escala, FSR 1/2, MSAA, FXAA o TAA, SSAO, SSR, glow, niebla y sombras. En `--headless` no toca el viewport, pero el diccionario del preset sí se puede testear.

@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "note": "Única fuente de nombres propios de personajes. El resto del juego usa ids.",
+  "characters": {
+    "regional_president": {
+      "display_name": "Amalia Vesper",
+      "title": "Presidenta de la Comunidad",
+      "archetype": "regional_president",
+      "height": 1.68,
+      "body": "suit_f",
+      "palette": {
+        "suit": "#6b2d3c",
+        "shirt": "#f2efe6",
+        "pants": "#3a242c",
+        "skin": "#c48a6a",
+        "hair": "#2a211c"
+      }
+    },
+    "national_president": {
+      "display_name": "Teodoro Llanos",
+      "title": "Presidente del Gobierno",
+      "archetype": "national_president",
+      "height": 1.84,
+      "body": "suit_m",
+      "palette": {
+        "suit": "#1e3a5f",
+        "shirt": "#f4f1ea",
+        "pants": "#1a2433",
+        "skin": "#d7a27a",
+        "hair": "#4a4038"
+      }
+    }
+  }
+}

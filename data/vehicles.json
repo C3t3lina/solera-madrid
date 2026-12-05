@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "maker": "Hispano Meseta",
+  "models": {
+    "berlina": {
+      "display_name": "Meseta Tres Calles",
+      "class": "sedan"
+    },
+    "oficial_regional": {
+      "display_name": "Berlina oficial",
+      "class": "sedan",
+      "mission_id": "entrega_glorieta"
+    },
+    "guardia": {
+      "display_name": "Patrulla de la Guardia",
+      "class": "sedan",
+      "livery": "guardia"
+    }
+  }
+}
