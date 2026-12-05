@@ -1,6 +1,8 @@
 .godot/
 build/
 captures/
+__pycache__/
+*.pyc
 *.tmp
 .DS_Store
 export_credentials.cfg
