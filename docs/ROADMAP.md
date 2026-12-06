@@ -114,6 +114,42 @@ No es necesario para que el juego esté completo en solitario. Si algún día se
 - No bloquea las fases anteriores.
 - Prueba mínima: dos clientes ven el mismo coche moverse en un mapa diminuto, fuera de la campaña.
 
+## Fase 14 — HILO, la red de nudos
+
+Capa propia de intervención urbana. No usa nombres, iconos ni la disposición de interfaz de otros juegos de hackeo. El aparato es el móvil del protagonista y la aplicación se llama **HILO**. Cada objetivo es un **nudo**.
+
+Nudos de esta fase:
+
+- **Cruce.** Fuerza un semáforo. El tráfico cercano acelera hacia el conflicto y los coches de la Guardia frenan dentro del radio.
+- **Ojo de calle.** La cámara pasa a ese ojo unos segundos. Mientras dura la cobertura, la Guardia no te marca como visto.
+- **Caja de la manzana.** Apaga farolas y el brillo de las ventanas de la zona. La distancia a la que te ven baja.
+- **Pilón.** Sube unos bolardos y bloquea el carril.
+- **Ficha de paso.** Muestra nombre, oficio, barrio y una nota. Todo sale de listas inventadas y de una semilla; no hay personas reales.
+
+Reglas de dificultad, ya en el prototipo:
+
+- Cada nudo gasta **carga** del móvil y entra en enfriamiento. Sin carga no hay efecto.
+- Hacerlo a la vista de un testigo sube la búsqueda (`hack_visto` en `difficulty.json`).
+- Cruce, ojo y manzana ayudan a escapar aunque te hayan visto: el efecto físico o la cobertura ocurren igual, y la estrella es el precio de que te pillen.
+- Pruebas: `tests/test_hilo.gd` cubre carga, enfriamiento, cruce (freno y acelerón), ojo, manzana, pilón y ficha.
+
+Lo que queda para más adelante: más nudos (paso subterráneo, panel de un portal), un mapa de la red, y que la cobertura dependa de qué ojo concreto te estaba mirando.
+
+## Fase 15 — Jornada, la vida entre encargos
+
+Capa propia de vida cotidiana, mezclada con la ciudad y con HILO. No copia medidores, nombres de moneda ni la presentación de otros juegos de simulación social.
+
+Piezas del diseño:
+
+- **Necesidades:** hambre, energía, higiene y ánimo. Bajan con el reloj de juego, no con el reloj real. Hambre o energía bajas reducen la carrera. A cero, el protagonista se desmaya y despierta mal.
+- **El piso:** un interior propio. Se amuebla con **enseres** comprados (cama, mesa, lámpara). Dormir ahí recupera energía. El guardado recuerda qué enseres hay.
+- **Canon:** alquiler que se cobra al cambiar el día de juego. Si no llegas, el piso queda cerrado hasta pagar.
+- **Turnos** legales (reparto, archivo, cocina) y **favores** ilegales. Los favores pagan más y suben la búsqueda si salen mal. El dinero ya existe; el canon y los turnos son el sumidero y la fuente.
+- **Tratos:** relación con personajes inventados, solo con nombres de `data/characters.json` o de listas de ficción. Un trato alto abre un favor; uno bajo cierra una puerta.
+- **Rutinas:** los NPC ya tienen franjas en `schedules.json` (paseo de día, casa de noche). La jornada las amplía: comer, trabajar, volver. HILO puede leer la ficha, que sale de esa rutina.
+
+Prototipo ya jugable: hambre y energía, desmayo, comer en el bar (cuesta dinero) y dormir en el piso. Pruebas en `tests/test_needs.gd`. Higiene, ánimo, enseres, canon, turnos y tratos están diseñados aquí y todavía no se juegan.
+
 ## Reglas que no cambian
 
 - Nombres de personajes con identidad solo en `data/characters.json`.

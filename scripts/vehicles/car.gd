@@ -88,6 +88,8 @@ func _physics_process(delta: float) -> void:
 		brake = 0.0
 		steering = 0.0
 		return
+	if _hack_override():
+		return
 	_hit_cooldown = maxf(0.0, _hit_cooldown - delta)
 	if wrecked:
 		engine_force = 0.0
@@ -197,6 +199,7 @@ func _build_body() -> bool:
 			visual.rotation.y = PI
 			visual.scale = Vector3.ONE * 1.62
 			add_child(visual)
+			_paint_model(visual)
 			_build_hull()
 			return true
 	var lib := MaterialLibrary.new()
@@ -230,6 +233,42 @@ func _build_body() -> bool:
 		mark.modulate = Color(0.1, 0.18, 0.45)
 		add_child(mark)
 	return false
+
+
+func _hack_override() -> bool:
+	var order := Hilo.order_for(global_position, role)
+	if order == "brake":
+		engine_force = 0.0
+		brake = 22.0
+		steering = 0.0
+		return true
+	if order == "rush":
+		_apply_drive(0.2, 1.0, 0.0, false)
+		return true
+	return false
+
+
+func _paint_model(visual: Node) -> void:
+	var lifted := paint.lerp(Color.WHITE, 0.42)
+	for node in visual.find_children("*", "MeshInstance3D", true, false):
+		var mesh_node := node as MeshInstance3D
+		var mat := StandardMaterial3D.new()
+		var existing := mesh_node.get_active_material(0)
+		if existing is StandardMaterial3D:
+			mat = (existing as StandardMaterial3D).duplicate() as StandardMaterial3D
+		if str(mesh_node.name).contains("wheel"):
+			mat.albedo_color = Color(0.08, 0.08, 0.09)
+			mat.metallic = 0.05
+			mat.roughness = 0.86
+			mat.clearcoat_enabled = false
+		else:
+			mat.albedo_color = lifted
+			mat.metallic = 0.25
+			mat.roughness = 0.32
+			mat.clearcoat_enabled = true
+			mat.clearcoat = 0.9
+			mat.clearcoat_roughness = 0.16
+		mesh_node.material_override = mat
 
 
 func _build_hull() -> void:

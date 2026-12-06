@@ -48,7 +48,9 @@
     {"id": "meta_arco", "position": [130, 0.2, -6]},
     {"id": "hospital", "position": [-120, 0.2, 96]},
     {"id": "comisaria", "position": [74, 0.2, 96]},
-    {"id": "mission_car", "position": [-16, 0.45, 10.2], "yaw": -1.5708}
+    {"id": "mission_car", "position": [-16, 0.45, 10.2], "yaw": -1.5708},
+    {"id": "bar", "position": [-24, 0.2, -12]},
+    {"id": "piso", "position": [-36, 0.2, 20]}
   ],
   "traffic_loops": [
     {

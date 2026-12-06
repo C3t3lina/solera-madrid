@@ -92,6 +92,15 @@ func _environment() -> void:
 	moon.shadow_enabled = false
 	moon.add_to_group("moon")
 	add_child(moon)
+	var fill := DirectionalLight3D.new()
+	fill.name = "Fill"
+	fill.light_color = Color(0.72, 0.8, 0.92)
+	fill.light_energy = 1.25
+	fill.shadow_enabled = false
+	fill.light_specular = 0.15
+	fill.rotation = Vector3(-0.62, 1.2, 0.0)
+	fill.add_to_group("fill")
+	add_child(fill)
 
 
 func _population() -> void:

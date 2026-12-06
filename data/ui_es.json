@@ -34,7 +34,7 @@
   "reloading": "Recargando…",
   "intro": "Esc abre los controles",
   "hint_controls": "Esc abre los controles",
-  "controls_body": "Teclado: WASD mover, ratón orbitar la cámara, rueda zoom, Shift correr, Espacio saltar, E entrar/salir o hablar, F puños, clic izquierdo disparar, R recargar, 1 puños, 2 pistola, Esc pausa, F3 fps.\nMando: stick izquierdo mover, stick derecho cámara, A saltar, X interactuar, B golpear, Y recargar, RB cambiar arma, RT disparar, LT frenar en coche, LB correr, Start pausa.\nEn coche: W/RT acelerar, S/LT frenar, A/D o stick girar, Espacio freno de mano, E bajar.",
+  "controls_body": "Teclado: WASD mover, ratón orbitar la cámara, rueda zoom, Shift correr, Espacio saltar, E entrar/salir, hablar, comer o dormir, H abre HILO y E confirma el nudo, F puños, clic izquierdo disparar, R recargar, 1 puños, 2 pistola, Esc pausa, F3 fps.\nMando: stick izquierdo mover, stick derecho cámara, A saltar, X interactuar, B golpear, Y recargar, RB cambiar arma, RT disparar, LT frenar en coche, LB correr, Back abre HILO, Start pausa.\nEn coche: W/RT acelerar, S/LT frenar, A/D o stick girar, Espacio freno de mano, E bajar.",
   "shadow_off": "Sin sombras",
   "shadow_med": "Medias",
   "shadow_high": "Altas",

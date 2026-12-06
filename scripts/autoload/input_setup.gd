@@ -16,6 +16,7 @@ func _ready() -> void:
 	_action("weapon_pistol", [_key(KEY_2)])
 	_action("weapon_toggle", [_button(JOY_BUTTON_RIGHT_SHOULDER)])
 	_action("pause", [_key(KEY_ESCAPE), _button(JOY_BUTTON_START)])
+	_action("hilo", [_key(KEY_H), _button(JOY_BUTTON_BACK)])
 	_action("debug_fps", [_key(KEY_F3)])
 	_action("zoom_in", [_mouse(MOUSE_BUTTON_WHEEL_UP)])
 	_action("zoom_out", [_mouse(MOUSE_BUTTON_WHEEL_DOWN)])

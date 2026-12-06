@@ -71,9 +71,8 @@ static func _mat(color: Color, roughness: float) -> StandardMaterial3D:
 
 
 static func play_locomotion(visual: Node, speed: float, running: bool) -> void:
-	if visual == null or not visual.has_meta("anim"):
+	if visual == null:
 		return
-	var anim: AnimationPlayer = visual.get_meta("anim")
 	var clip := "Armature|Idle"
 	if running or speed > 5.2:
 		clip = "Armature|Sprint"
@@ -81,13 +80,60 @@ static func play_locomotion(visual: Node, speed: float, running: bool) -> void:
 		clip = "Armature|Jog_Fwd"
 	elif speed > 0.35:
 		clip = "Armature|Walk"
+	if visual.has_meta("outfit"):
+		_advance_outfit(visual, clip, speed)
+		return
+	if not visual.has_meta("anim"):
+		return
+	var anim: AnimationPlayer = visual.get_meta("anim")
 	if anim.current_animation == clip:
 		return
 	if anim.has_animation(clip):
 		anim.play(clip)
 
 
+const OUTFITS := [
+	"men_casual",
+	"men_casual2",
+	"men_suit",
+	"men_worker",
+	"women_casual",
+	"women_suit",
+	"women_worker",
+]
+const BONE_MAP := {
+	"pelvis": "Hips",
+	"spine_01": "Abdomen",
+	"spine_02": "Torso",
+	"spine_03": "Chest",
+	"neck_01": "Neck",
+	"Head": "Head",
+	"clavicle_l": "Shoulder.L",
+	"upperarm_l": "UpperArm.L",
+	"lowerarm_l": "LowerArm.L",
+	"hand_l": "Hand.L",
+	"clavicle_r": "Shoulder.R",
+	"upperarm_r": "UpperArm.R",
+	"lowerarm_r": "LowerArm.R",
+	"hand_r": "Hand.R",
+	"thigh_l": "UpperLeg.L",
+	"calf_l": "LowerLeg.L",
+	"foot_l": "Foot.L",
+	"thigh_r": "UpperLeg.R",
+	"calf_r": "LowerLeg.R",
+	"foot_r": "Foot.R",
+}
+
+static var _clips: Dictionary = {}
+static var _tracks: Dictionary = {}
+static var _src_rest: Dictionary = {}
+static var _lib_ready := false
+
+
 static func _rigged(palette: Dictionary, height: float) -> Node3D:
+	var dressed := _outfit(palette, height)
+	if dressed:
+		return dressed
 	var path := "res://assets/models/characters/UAL1_Standard.fbx"
 	if not ResourceLoader.exists(path):
 		return null
@@ -98,7 +144,6 @@ static func _rigged(palette: Dictionary, height: float) -> Node3D:
 	root.name = "Visual"
 	var rig := packed.instantiate()
 	rig.name = "Rig"
-	# El esqueleto en reposo mide cerca de 1,8 m una vez animado.
 	rig.scale = Vector3.ONE * (height / 1.8)
 	root.add_child(rig)
 	var anim := rig.find_child("AnimationPlayer", true, false) as AnimationPlayer
@@ -107,6 +152,114 @@ static func _rigged(palette: Dictionary, height: float) -> Node3D:
 		if anim.has_animation("Armature|Idle"):
 			anim.play("Armature|Idle")
 	return root
+
+
+static func _outfit(palette: Dictionary, height: float) -> Node3D:
+	var file_name := str(palette.get("outfit", ""))
+	if file_name == "":
+		var key := str(palette.get("shirt", "")) + str(palette.get("suit", ""))
+		file_name = OUTFITS[absi(key.hash()) % OUTFITS.size()]
+	var path := "res://assets/models/characters/outfits/%s.glb" % file_name
+	if not ResourceLoader.exists(path):
+		return null
+	if not _ensure_library():
+		return null
+	var packed := load(path) as PackedScene
+	if packed == null:
+		return null
+	var root := Node3D.new()
+	root.name = "Visual"
+	var rig := packed.instantiate()
+	rig.name = "Rig"
+	rig.scale = Vector3.ONE * (height / 1.75)
+	root.add_child(rig)
+	var skeletons: Array = []
+	_collect_skeletons(rig, skeletons)
+	if skeletons.is_empty():
+		rig.queue_free()
+		return null
+	root.set_meta("outfit", file_name)
+	root.set_meta("skeletons", skeletons)
+	root.set_meta("phase", 0.0)
+	root.set_meta("last_ms", Time.get_ticks_msec())
+	root.set_meta("clip", "Armature|Idle")
+	return root
+
+
+static func _collect_skeletons(node: Node, into: Array) -> void:
+	if node is Skeleton3D:
+		into.append(node)
+	for child in node.get_children():
+		_collect_skeletons(child, into)
+
+
+static func _ensure_library() -> bool:
+	if _lib_ready:
+		return not _clips.is_empty()
+	_lib_ready = true
+	var path := "res://assets/models/characters/UAL1_Standard.fbx"
+	if not ResourceLoader.exists(path):
+		return false
+	var packed := load(path) as PackedScene
+	if packed == null:
+		return false
+	var node := packed.instantiate()
+	var skel := node.find_child("Skeleton3D", true, false) as Skeleton3D
+	var player := node.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if skel == null or player == null:
+		node.free()
+		return false
+	for src_name in BONE_MAP.keys():
+		var idx := skel.find_bone(str(src_name))
+		if idx >= 0:
+			_src_rest[str(src_name)] = skel.get_bone_rest(idx).basis.get_rotation_quaternion()
+	for clip in ["Armature|Idle", "Armature|Walk", "Armature|Jog_Fwd", "Armature|Sprint"]:
+		if not player.has_animation(clip):
+			continue
+		var anim := player.get_animation(clip).duplicate() as Animation
+		_clips[clip] = anim
+		var tracks := {}
+		for i in anim.get_track_count():
+			if anim.track_get_type(i) != Animation.TYPE_ROTATION_3D:
+				continue
+			var track_path := str(anim.track_get_path(i))
+			var bone := track_path
+			if track_path.contains(":"):
+				bone = track_path.split(":")[1]
+			if BONE_MAP.has(bone):
+				tracks[bone] = i
+		_tracks[clip] = tracks
+	node.free()
+	return not _clips.is_empty()
+
+
+static func _advance_outfit(visual: Node, clip: String, _speed: float) -> void:
+	# El esqueleto vestido no coincide con el de la biblioteca. Aplicar el clip lo deja en una pose rota.
+	visual.set_meta("clip", clip)
+
+
+static func _apply_pose(visual: Node, clip: String, phase: float) -> void:
+	if not _clips.has(clip):
+		return
+	var anim: Animation = _clips[clip]
+	var length := maxf(anim.length, 0.05)
+	var time := fposmod(phase, length)
+	var tracks: Dictionary = _tracks.get(clip, {})
+	var skeletons: Array = visual.get_meta("skeletons", [])
+	for skel_ref in skeletons:
+		var skel := skel_ref as Skeleton3D
+		if skel == null:
+			continue
+		for src_name in tracks.keys():
+			var dst_name := str(BONE_MAP.get(src_name, ""))
+			var dst := skel.find_bone(dst_name)
+			if dst < 0 or not _src_rest.has(src_name):
+				continue
+			var pose_q: Quaternion = anim.rotation_track_interpolate(int(tracks[src_name]), time)
+			var src_rest: Quaternion = _src_rest[src_name]
+			var delta_q := pose_q * src_rest.inverse()
+			var dst_rest := skel.get_bone_rest(dst).basis.get_rotation_quaternion()
+			skel.set_bone_pose_rotation(dst, delta_q * dst_rest)
 
 
 static func _color(palette: Dictionary, key: String, fallback: Color) -> Color:

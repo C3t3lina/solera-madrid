@@ -61,6 +61,17 @@ func _physics_process(delta: float) -> void:
 	if GameFlow.paused:
 		return
 	_weapons(delta)
+	if Input.is_action_just_pressed("hilo"):
+		Hilo.toggle()
+	if Hilo.open:
+		Hilo.refresh_aim(self)
+		if Input.is_action_just_pressed("interact"):
+			var hack: Dictionary = Hilo.confirm_aimed(self)
+			if bool(hack.get("ok", false)):
+				EventBus.toast_requested.emit(Hilo.status_line)
+			elif str(hack.get("reason", "")) != "":
+				EventBus.toast_requested.emit(str(hack.get("reason", "")))
+			return
 	if mode == "driving":
 		if car == null or not is_instance_valid(car):
 			force_exit()
@@ -69,16 +80,24 @@ func _physics_process(delta: float) -> void:
 		return
 	_on_foot(delta)
 	if Input.is_action_just_pressed("interact"):
+		if _try_needs():
+			return
 		_try_enter_or_talk()
 
 
 func _on_foot(delta: float) -> void:
 	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var wish := Basis(Vector3.UP, yaw) * Vector3(input.x, 0.0, input.y)
-	var running := Input.is_action_pressed("run") and wish.length() > 0.1 and stamina > 0.2
+	if Needs.is_down():
+		velocity = Vector3.ZERO
+		move_and_slide()
+		return
+	var running := Input.is_action_pressed("run") and wish.length() > 0.1 and stamina > 0.2 and Needs.move_factor() > 0.7
 	var speed := GameData.num("player.run_speed", 6.25) if running else GameData.num("player.walk_speed", 3.05)
+	speed *= Needs.move_factor()
 	if running:
 		stamina = maxf(0.0, stamina - delta)
+		Needs.note_run(delta)
 	elif not Input.is_action_pressed("run"):
 		stamina = minf(max_stamina, stamina + delta * GameData.num("player.stamina_regen_per_second", 1.6))
 	if wish.length() > 0.05:
@@ -289,6 +308,22 @@ func apply_save_state(state: Dictionary) -> void:
 	stamina = float(state.get("stamina", stamina))
 
 
+func _try_needs() -> bool:
+	var bar := CityLayout.marker_position(GameData.city, "bar")
+	if bar != Vector3.ZERO and global_position.distance_to(bar) < 3.4:
+		if Needs.eat():
+			EventBus.toast_requested.emit("Comes en el bar. La hambre baja.")
+		else:
+			EventBus.toast_requested.emit("No te llega para el menú.")
+		return true
+	var home := CityLayout.marker_position(GameData.city, "piso")
+	if home != Vector3.ZERO and global_position.distance_to(home) < 3.4:
+		Needs.sleep()
+		EventBus.toast_requested.emit("Duermes un rato en el piso.")
+		return true
+	return false
+
+
 func _witnessed(at: Vector3) -> bool:
 	var radius := GameData.num("wanted.witness_radius", 22.0)
 	var distances: Array = []
@@ -367,7 +402,7 @@ func _build_body() -> void:
 	shape.shape = capsule
 	shape.position = Vector3(0, 0.95, 0)
 	add_child(shape)
-	var palette := {"shirt": "#c46b4a", "pants": "#2a2e38", "suit": "#c46b4a", "skin": "#d7a27a", "hair": "#241810"}
+	var palette := {"outfit": "men_casual2", "shirt": "#c46b4a", "pants": "#2a2e38", "suit": "#c46b4a", "skin": "#d7a27a", "hair": "#241810"}
 	add_child(Humanoid.build(palette, 1.76))
 
 

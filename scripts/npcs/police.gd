@@ -24,7 +24,11 @@ func _ready() -> void:
 	shape.position = Vector3(0, 0.95, 0)
 	add_child(shape)
 	var palette := {"suit": "#1d3558", "shirt": "#d9e2ea", "pants": "#121820", "skin": "#c48a6a", "hair": "#1a1a1a"}
-	add_child(Humanoid.build(palette, 1.8))
+	var visual := Humanoid.build(palette, 1.8)
+	add_child(visual)
+	if visual.has_meta("outfit"):
+		set_meta("solera_ready", true)
+		return
 	var cap := MeshInstance3D.new()
 	var box := BoxMesh.new()
 	box.size = Vector3(0.28, 0.08, 0.28)
@@ -115,7 +119,12 @@ func _physics_process(delta: float) -> void:
 
 
 func _sees(from: Vector3, to: Vector3) -> bool:
-	if from.distance_to(to) > GameData.num("wanted.sight_range", 46.0):
+	if Hilo.covers_player():
+		return false
+	var reach := GameData.num("wanted.sight_range", 46.0)
+	if Hilo.blackout_active():
+		reach *= 0.4
+	if from.distance_to(to) > reach:
 		return false
 	var space := get_world_3d().direct_space_state
 	var query := PhysicsRayQueryParameters3D.create(from, to)

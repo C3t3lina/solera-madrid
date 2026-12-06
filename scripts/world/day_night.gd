@@ -15,24 +15,45 @@ func _apply(hour: float) -> void:
 	var night := DayCycle.night_amount(hour)
 	if moon:
 		moon.rotation = DayCycle.sun_rotation(hour + 12.0)
-		moon.light_energy = night * 0.16
+		moon.light_energy = night * 0.22
+	var fill := get_tree().get_first_node_in_group("fill") as DirectionalLight3D
+	if fill and sun:
+		fill.rotation = Vector3(-0.95, sun.rotation.y + PI * 0.5, 0.0)
+		fill.light_energy = lerpf(1.35, 0.1, night)
+		fill.light_color = Color(0.72, 0.8, 0.92).lerp(Color(0.45, 0.52, 0.7), night)
 	var env_node := get_tree().get_first_node_in_group("world_environment") as WorldEnvironment
 	if env_node and env_node.environment:
 		var env := env_node.environment
-		env.background_energy_multiplier = lerpf(1.15, 0.05, night)
-		env.ambient_light_energy = lerpf(1.05, 0.12, night)
+		env.background_energy_multiplier = lerpf(1.25, 0.08, night)
+		env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+		env.ambient_light_energy = lerpf(1.35, 0.18, night)
+		env.ambient_light_sky_contribution = 1.0
+		env.tonemap_mode = Environment.TONE_MAPPER_AGX
+		env.tonemap_exposure = DayCycle.exposure(hour)
+		var grade: Dictionary = DayCycle.grade(hour)
+		env.adjustment_enabled = true
+		env.adjustment_brightness = float(grade.get("brightness", 1.0))
+		env.adjustment_contrast = float(grade.get("contrast", 1.0))
+		env.adjustment_saturation = float(grade.get("saturation", 1.0))
 		_tint_sky(env, hour, night)
 		if env.volumetric_fog_enabled:
 			var base := float(env.get_meta("fog_density_base", env.volumetric_fog_density))
-			env.volumetric_fog_density = base * lerpf(0.45, 1.6, night)
+			env.volumetric_fog_density = base * lerpf(0.35, 1.35, night)
+	_windows_and_road(night)
 	var bulb := get_tree().get_first_node_in_group("lamp_bulb") as MeshInstance3D
 	if bulb and bulb.material_override is StandardMaterial3D:
-		(bulb.material_override as StandardMaterial3D).emission_energy_multiplier = lerpf(0.02, 3.4, night)
+		var bulb_night := night
+		if _blackout():
+			bulb_night = 0.0
+		(bulb.material_override as StandardMaterial3D).emission_energy_multiplier = lerpf(0.0, 3.4, bulb_night)
+	var lamps_on := night
+	if _blackout():
+		lamps_on = 0.0
 	for node in get_tree().get_nodes_in_group("night_light"):
 		if node is Light3D:
 			var base_energy := float(node.get_meta("night_energy", 1.2))
-			node.light_energy = base_energy * night
-			node.visible = night > 0.04
+			node.light_energy = base_energy * lamps_on
+			node.visible = lamps_on > 0.04
 
 
 func _tint_sky(env: Environment, hour: float, night: float) -> void:
@@ -54,3 +75,29 @@ func _tint_sky(env: Environment, hour: float, night: float) -> void:
 	sky_mat.sky_top_color = top
 	sky_mat.sky_horizon_color = horizon
 	sky_mat.ground_horizon_color = horizon.lerp(Color(0.12, 0.1, 0.08), 0.45)
+
+
+func _windows_and_road(night: float) -> void:
+	var glow := night
+	if _blackout():
+		glow = 0.0
+	var bank := get_tree().get_first_node_in_group("light_bank")
+	if bank == null:
+		return
+	var windows: Array = bank.get_meta("windows", [])
+	for mat in windows:
+		if mat is StandardMaterial3D:
+			var lit := float((mat as StandardMaterial3D).get_meta("lit", 0.0))
+			var energy := 0.0
+			if glow > 0.02 and lit > 0.2:
+				energy = night * lit
+			(mat as StandardMaterial3D).emission_energy_multiplier = energy
+	var asphalt = bank.get_meta("asphalt", null)
+	if asphalt is StandardMaterial3D:
+		(asphalt as StandardMaterial3D).roughness = lerpf(1.0, 0.32, night)
+
+
+func _blackout() -> bool:
+	if not has_node("/root/Hilo"):
+		return false
+	return bool(Hilo.blackout_active())

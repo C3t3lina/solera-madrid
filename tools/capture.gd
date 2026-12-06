@@ -18,7 +18,8 @@ func _ready() -> void:
 	for _i in 4:
 		await get_tree().process_frame
 	GameClock.set_hour(12.5)
-	await get_tree().process_frame
+	for _j in 10:
+		await get_tree().process_frame
 	await _view("01_mediodia", Vector3(-40, 14, 28), Vector3(20, 4, 0))
 	GameClock.set_hour(17.7)
 	await get_tree().process_frame
@@ -27,15 +28,18 @@ func _ready() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	await _view("03_noche", Vector3(-30, 6, 20), Vector3(10, 2, 0))
+	GameClock.set_hour(12.5)
 	var player := get_tree().get_first_node_in_group("player")
 	if player != null:
-		player.global_position = Vector3(-36, 0.2, 30)
+		player.global_position = Vector3(-36, 0.2, 14.6)
 		var visual = player.get_node_or_null("Visual")
 		if visual:
 			visual.rotation.y = PI
+			Humanoid.play_locomotion(visual, 0.0, false)
 		await get_tree().process_frame
-		await _view("04_personaje", player.global_position + Vector3(0, 1.15, 2.4), player.global_position + Vector3(0, 1.15, 0))
-	GameClock.set_hour(12.5)
+		await get_tree().process_frame
+		await _view("04_personaje", player.global_position + Vector3(0, 1.35, 2.8), player.global_position + Vector3(0, 1.15, 0), 38.0)
+	await _view("06_calle", Vector3(-18, 1.7, 14.8), Vector3(24, 2.2, 8.0), 58.0)
 	await get_tree().process_frame
 	var show := _parked_car()
 	if show != null:
@@ -48,6 +52,13 @@ func _ready() -> void:
 		await get_tree().process_frame
 		_log("coche %s" % show.global_position)
 		await _view("05_coche", Vector3(-13.5, 1.65, -6.4), Vector3(-20, 0.85, 0), 34.0)
+	Hilo.open = true
+	Hilo.charge = 72.0
+	Hilo.aim_kind = "cruce"
+	Hilo.aim_label = "Cruce"
+	Hilo.status_line = "Cruce forzado"
+	await get_tree().process_frame
+	await _view("07_hilo", Vector3(-22, 1.7, 6.4), Vector3(-30, 2.4, 10.8), 46.0)
 	_log("fin")
 	get_tree().quit()
 

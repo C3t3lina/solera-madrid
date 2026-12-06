@@ -35,7 +35,8 @@ Luego ábrela con clic derecho → Abrir.
 | Zoom | Rueda |
 | Correr | Shift (gasta aire) |
 | Saltar | Espacio |
-| Hablar, subir o bajar del coche | E |
+| Hablar, subir o bajar del coche, comer o dormir | E |
+| Móvil HILO | H, y E sobre un nudo |
 | Golpear | F |
 | Disparar | Clic izquierdo |
 | Recargar | R |
@@ -45,7 +46,7 @@ Luego ábrela con clic derecho → Abrir.
 
 ### Mando
 
-Stick izquierdo mover, stick derecho cámara, **A** saltar, **X** interactuar, **B** golpear, **Y** recargar, **RB** cambiar de arma, **RT** disparar, **LT** frenar en coche, **LB** correr, **Start** pausa.
+Stick izquierdo mover, stick derecho cámara, **A** saltar, **X** interactuar, **B** golpear, **Y** recargar, **RB** cambiar de arma, **RT** disparar, **LT** frenar en coche, **LB** correr, **Back** abre HILO, **Start** pausa.
 
 ### Coche
 
@@ -61,7 +62,9 @@ Stick izquierdo mover, stick derecho cámara, **A** saltar, **X** interactuar, *
 - Morir o que te detengan quita una parte del dinero. Las cifras están en `data/difficulty.json`.
 - Guardar y cargar posición, dinero, búsqueda y encargos (`user://solera_save.json`), con versión de partida.
 - HUD y pausa en español: salud, aire, dinero, estrellas de búsqueda, velocidad, minimapa y reloj. Los controles completos están en el menú de pausa; al empezar solo sale un aviso breve abajo.
-- Ciclo de día y noche: el sol se mueve, el cielo es físico y de noche se encienden farolas y faros.
+- Ciclo de día y noche: el sol se mueve, el cielo cambia de color y de noche se encienden farolas, faros y solo algunas ventanas.
+- HILO, el móvil del protagonista: apuntar a un semáforo, una cámara, una caja de manzana, un pilón o un peatón. Cuesta carga y, si te ven, sube la búsqueda.
+- Hambre y energía, que bajan con el reloj. Con poca, se corre menos; a cero, te desmayas. E en el bar come (cuesta dinero) y E en el piso recupera energía.
 - Personajes y coches con modelos CC0 (Quaternius y Kenney), no cajas. Siguen siendo low-poly.
 - Sonido de pasos, motor, disparo, sirena y ambiente.
 

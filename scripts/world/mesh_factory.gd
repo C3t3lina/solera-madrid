@@ -9,12 +9,12 @@ static func box(size: Vector3, tile_m: float = 2.0) -> ArrayMesh:
 	var z := size.z
 	var hx := x * 0.5
 	var hz := z * 0.5
-	# Origen en el centro de la base. Caras hacia fuera, sentido antihorario visto desde fuera.
+	# La tapa mira hacia arriba con el orden original. Las paredes necesitan el orden inverso.
 	_face(st, Vector3(-hx, y, hz), Vector3(hx, y, hz), Vector3(hx, y, -hz), Vector3(-hx, y, -hz), x / tile_m, z / tile_m)
-	_face(st, Vector3(-hx, 0, -hz), Vector3(hx, 0, -hz), Vector3(hx, y, -hz), Vector3(-hx, y, -hz), x / tile_m, y / tile_m)
-	_face(st, Vector3(hx, 0, hz), Vector3(-hx, 0, hz), Vector3(-hx, y, hz), Vector3(hx, y, hz), x / tile_m, y / tile_m)
-	_face(st, Vector3(-hx, 0, hz), Vector3(-hx, 0, -hz), Vector3(-hx, y, -hz), Vector3(-hx, y, hz), z / tile_m, y / tile_m)
-	_face(st, Vector3(hx, 0, -hz), Vector3(hx, 0, hz), Vector3(hx, y, hz), Vector3(hx, y, -hz), z / tile_m, y / tile_m)
+	_wall(st, Vector3(-hx, 0, -hz), Vector3(hx, 0, -hz), Vector3(hx, y, -hz), Vector3(-hx, y, -hz), x / tile_m, y / tile_m)
+	_wall(st, Vector3(hx, 0, hz), Vector3(-hx, 0, hz), Vector3(-hx, y, hz), Vector3(hx, y, hz), x / tile_m, y / tile_m)
+	_wall(st, Vector3(-hx, 0, hz), Vector3(-hx, 0, -hz), Vector3(-hx, y, -hz), Vector3(-hx, y, hz), z / tile_m, y / tile_m)
+	_wall(st, Vector3(hx, 0, -hz), Vector3(hx, 0, hz), Vector3(hx, y, hz), Vector3(hx, y, -hz), z / tile_m, y / tile_m)
 	_face(st, Vector3(-hx, 0, hz), Vector3(hx, 0, hz), Vector3(hx, 0, -hz), Vector3(-hx, 0, -hz), x / tile_m, z / tile_m)
 	st.generate_normals()
 	return st.commit()
@@ -71,3 +71,18 @@ static func _face(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector
 	st.add_vertex(c)
 	st.set_uv(Vector2(0, 0))
 	st.add_vertex(d)
+
+
+static func _wall(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, u: float, v: float) -> void:
+	st.set_uv(Vector2(0, v))
+	st.add_vertex(a)
+	st.set_uv(Vector2(u, 0))
+	st.add_vertex(c)
+	st.set_uv(Vector2(u, v))
+	st.add_vertex(b)
+	st.set_uv(Vector2(0, v))
+	st.add_vertex(a)
+	st.set_uv(Vector2(0, 0))
+	st.add_vertex(d)
+	st.set_uv(Vector2(u, 0))
+	st.add_vertex(c)

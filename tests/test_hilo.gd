@@ -1,0 +1,48 @@
+extends RefCounted
+
+func run(_tree: SceneTree) -> Array:
+	var out: Array = []
+	Hilo.reset()
+	Wanted.reset()
+	Hilo.charge = 0.0
+	var broke: Dictionary = Hilo.try_action("cruce", false, Vector3.ZERO)
+	out.append(TestUtil.check("hilo_sin_carga", not bool(broke.get("ok", true)) and str(broke.get("reason", "")) == "sin carga", str(broke)))
+	Hilo.reset()
+	Wanted.reset()
+	var before := Wanted.level
+	var cruce: Dictionary = Hilo.try_action("cruce", false, Vector3(4, 0, 2))
+	out.append(TestUtil.check("hilo_cruce", bool(cruce.get("ok", false))))
+	out.append(TestUtil.check("hilo_cruce_frena_policia", Hilo.order_for(Vector3(4, 0, 2), "police") == "brake"))
+	out.append(TestUtil.check("hilo_cruce_acelera_trafico", Hilo.order_for(Vector3(6, 0, 1), "traffic") == "rush"))
+	out.append(TestUtil.check("hilo_cruce_lejos", Hilo.order_for(Vector3(80, 0, 0), "police") == ""))
+	out.append(TestUtil.check("hilo_cruce_sin_ver", Wanted.level == before, str(Wanted.level)))
+	Hilo.reset()
+	Wanted.reset()
+	Hilo.try_action("ojo", true, Vector3.ZERO)
+	out.append(TestUtil.check("hilo_visto_sube_busqueda", Wanted.level == 1, str(Wanted.level)))
+	out.append(TestUtil.check("hilo_ojo_cubre", Hilo.covers_player()))
+	Hilo.reset()
+	Wanted.reset()
+	Hilo.try_action("manzana", false, Vector3.ZERO)
+	out.append(TestUtil.check("hilo_manzana_apaga", Hilo.blackout_active()))
+	Hilo.reset()
+	Hilo.try_action("pilon", false, Vector3.ZERO)
+	out.append(TestUtil.check("hilo_pilon_marca", Hilo.bollards_raised))
+	var post = load("res://scripts/world/city_gadget.gd").new()
+	post.kind = "pilon"
+	post.activate()
+	out.append(TestUtil.check("hilo_pilon_sube", post.raised and post.collision_layer == Layers.WORLD))
+	post.free()
+	var card: Dictionary = Hilo.profile_for(4)
+	var known: bool = Hilo.NAMES.has(str(card.get("name", ""))) and Hilo.JOBS.has(str(card.get("job", ""))) and Hilo.BARRIOS.has(str(card.get("barrio", "")))
+	out.append(TestUtil.check("hilo_ficha_inventada", known and str(card.get("name", "")) == str(Hilo.profile_for(4).get("name", "")), str(card)))
+	Hilo.reset()
+	Hilo.try_action("ficha", false, Vector3(2, 0, 1))
+	var cooled: Dictionary = Hilo.try_action("ficha", false, Vector3(2, 0, 1))
+	out.append(TestUtil.check("hilo_enfriamiento", not bool(cooled.get("ok", true)), str(cooled)))
+	Hilo.advance(2.0)
+	var again: Dictionary = Hilo.try_action("ficha", false, Vector3(2, 0, 1))
+	out.append(TestUtil.check("hilo_tras_enfriamiento", bool(again.get("ok", false)), str(again)))
+	Hilo.reset()
+	Wanted.reset()
+	return out

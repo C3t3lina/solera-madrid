@@ -25,6 +25,7 @@ Todas las texturas y el HDRI vienen de [Poly Haven](https://polyhaven.com), domi
 | Corteza | Bark Brown 02 | Rob Tuytel | https://polyhaven.com/a/bark_brown_02 |
 | Metal | Metal Plate | Rob Tuytel | https://polyhaven.com/a/metal_plate |
 | Hormigón pintado | Painted Concrete | Dimitrios Savva (foto), Dario Barresi (proceso) | https://polyhaven.com/a/painted_concrete |
+| Zócalo y molduras de piedra | Stone Wall 02, 1K | Charlotte Baglioni (foto), Dario Barresi (proceso) | https://polyhaven.com/a/stone_wall_02 |
 | Cielo | Kloofendal 48d Partly Cloudy (Pure Sky), 2K | Greg Zaal, Jarod Guest | https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky |
 
 Resolución descargada: 2K JPG (texturas) y 2K HDR (cielo).
@@ -36,9 +37,12 @@ Sustituyen las cajas del primer prototipo. Siguen siendo de estilo low-poly, no 
 | Uso | Recurso | Autor | Licencia |
 | --- | --- | --- | --- |
 | Berlina, taxi y patrulla | Car Kit 3.1 (`sedan.glb`, `taxi.glb`, `police.glb`) | Kenney (www.kenney.nl) | CC0 1.0 |
-| Personaje y animaciones Idle, Walk, Jog_Fwd, Sprint | Universal Animation Library, archivo `UAL1_Standard.fbx` | Quaternius (quaternius.com) | CC0 1.0 |
+| Clips Idle, Walk, Jog_Fwd y Sprint | Universal Animation Library, `UAL1_Standard.fbx` | Quaternius | CC0 1.0 |
+| Cuerpos vestidos | Ultimate Modular Men y Ultimate Modular Women (`assets/models/characters/outfits/`) | Quaternius | CC0 1.0 |
+| Árboles de alcorque | Simple Nature Pack (`tree1.glb`, `tree2.glb`, `tree3.glb`) | Quaternius | CC0 1.0 |
+| Semáforo | Modular Streets Pack (`traffic_light.glb`) | Quaternius | CC0 1.0 |
 
-El maniquí es genérico. Los políticos siguen llamándose Amalia Vesper y Teodoro Llanos solo en `data/characters.json`; el color del traje sale de esa ficha. No hay caras ni voces de personas reales.
+Los GLB vestidos no traen clips. La biblioteca de animación usa otros nombres de hueso; al reaplicar Walk, Jog y Sprint el cuerpo quedaba torcido, así que en el juego se ve la pose de reposo del pack. Los clips siguen en el proyecto y los tests comprueban que cargan. Los políticos siguen llamándose Amalia Vesper y Teodoro Llanos solo en `data/characters.json`. No hay caras ni voces de personas reales. Los coches siguen siendo el kit low-poly de Kenney: el juego les pone clearcoat y tinte, y separa las ruedas. No se encontró un pack CC0 de coches más detallado que cupiera con licencia clara.
 
 ## Sonido
 
@@ -49,7 +53,7 @@ El maniquí es genérico. Los políticos siguen llamándose Amalia Vesper y Teod
 
 ## Materiales y mallas hechas para este prototipo
 
-Cristal, agua, farolas, vegetación simple, arco y fuente siguen siendo mallas procedurales. El cielo en partida es `ProceduralSkyMaterial`: los colores de mediodía, atardecer y noche los mueve el reloj junto con la luz direccional. El HDRI de Poly Haven sigue en el repositorio como referencia CC0 y ya no es el cielo de la partida. Las fachadas son extrusiones con los PBR de Poly Haven, ventanas, bajo comercial, balcones y cornisas.
+Cristal, agua, farolas, bancos, papeleras, bolardos, arco y fuente siguen siendo mallas hechas para este prototipo. El cielo en partida es `ProceduralSkyMaterial`: mediodía, atardecer y noche los mueve el reloj, con una luz de relleno para que las fachadas no queden negras cuando el GI no ha convergido. El HDRI de Poly Haven sigue en el repositorio y no es el cielo de la partida. Las fachadas son bloques con zócalo de piedra, bajo comercial, persianas, rótulos inventados, balcones de barrotes y cornisas.
 
 ## Fuentes que se pueden usar más adelante
 

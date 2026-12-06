@@ -30,4 +30,29 @@ static func sun_color(hour: float) -> Color:
 
 
 static func sun_energy(hour: float) -> float:
-	return maxf(elevation(hour), 0.0) * 1.55
+	return maxf(elevation(hour), 0.0) * 2.05
+
+
+static func window_emission(hour: float, lit: bool) -> float:
+	if not lit:
+		return 0.0
+	return night_amount(hour) * 1.85
+
+
+static func exposure(hour: float) -> float:
+	var night := night_amount(hour)
+	var elev := elevation(hour)
+	var dusk := clampf(1.0 - absf(elev) * 1.5, 0.0, 1.0) * (1.0 - night)
+	return lerpf(1.22, 0.7, night) + dusk * 0.05
+
+
+static func grade(hour: float) -> Dictionary:
+	var night := night_amount(hour)
+	var elev := elevation(hour)
+	var dusk := clampf(1.0 - absf(elev) * 1.4, 0.0, 1.0) * (1.0 - night)
+	var saturation := lerpf(1.05, 1.22, dusk) * lerpf(1.0, 0.7, night)
+	return {
+		"brightness": lerpf(1.1, 0.78, night),
+		"contrast": lerpf(1.06, 0.95, night),
+		"saturation": saturation,
+	}

@@ -5,12 +5,15 @@ extends RefCounted
 var asphalt: StandardMaterial3D
 var brick: StandardMaterial3D
 var stucco: StandardMaterial3D
+var stone: StandardMaterial3D
 var sidewalk: StandardMaterial3D
 var plaza: StandardMaterial3D
 var grass: StandardMaterial3D
 var bark: StandardMaterial3D
 var metal: StandardMaterial3D
+var iron: StandardMaterial3D
 var painted: StandardMaterial3D
+var dirt: StandardMaterial3D
 var glass: StandardMaterial3D
 var leaf: StandardMaterial3D
 var lamp: StandardMaterial3D
@@ -22,12 +25,17 @@ func setup() -> void:
 	asphalt = _pbr("res://assets/textures/asphalt", Color(0.22, 0.22, 0.23), 0.92)
 	brick = _pbr("res://assets/textures/brick", Color(0.72, 0.4, 0.3), 0.86)
 	stucco = _pbr("res://assets/textures/stucco", Color(0.83, 0.68, 0.48), 0.9)
+	stone = _pbr("res://assets/textures/stone", Color(0.62, 0.6, 0.56), 0.9)
 	sidewalk = _pbr("res://assets/textures/sidewalk", Color(0.62, 0.6, 0.56), 0.88)
 	plaza = _pbr("res://assets/textures/plaza", Color(0.7, 0.66, 0.58), 0.84)
 	grass = _pbr("res://assets/textures/grass", Color(0.28, 0.42, 0.22), 0.95)
 	bark = _pbr("res://assets/textures/bark", Color(0.35, 0.24, 0.16), 0.9)
 	metal = _pbr("res://assets/textures/metal", Color(0.55, 0.56, 0.58), 0.35)
 	metal.metallic = 0.9
+	iron = metal.duplicate() as StandardMaterial3D
+	iron.albedo_color = Color(0.18, 0.17, 0.16)
+	iron.metallic = 0.82
+	iron.roughness = 0.48
 	painted = _pbr("res://assets/textures/painted", Color(0.9, 0.84, 0.74), 0.78)
 	glass = _glass()
 	leaf = _flat(Color(0.18, 0.38, 0.16), 0.82)
@@ -44,6 +52,9 @@ func setup() -> void:
 	water.metallic = 0.15
 	water.clearcoat_enabled = true
 	water.clearcoat = 0.8
+	dirt = _flat(Color(0.07, 0.06, 0.05, 0.55), 0.95)
+	dirt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	dirt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 
 
 func car_paint(color: Color) -> StandardMaterial3D:
@@ -72,6 +83,7 @@ func _pbr(folder: String, tint: Color, roughness_value: float) -> StandardMateri
 	var color := _tex("%s/color.jpg" % folder)
 	if color != null:
 		mat.albedo_texture = color
+		mat.albedo_color = Color.WHITE
 	var normal := _tex("%s/normal.jpg" % folder)
 	if normal != null:
 		mat.normal_enabled = true
