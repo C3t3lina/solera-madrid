@@ -29,9 +29,27 @@ Todas las texturas y el HDRI vienen de [Poly Haven](https://polyhaven.com), domi
 
 Resolución descargada: 2K JPG (texturas) y 2K HDR (cielo).
 
+## Modelos 3D (CC0)
+
+Sustituyen las cajas del primer prototipo. Siguen siendo de estilo low-poly, no escaneos realistas.
+
+| Uso | Recurso | Autor | Licencia |
+| --- | --- | --- | --- |
+| Berlina, taxi y patrulla | Car Kit 3.1 (`sedan.glb`, `taxi.glb`, `police.glb`) | Kenney (www.kenney.nl) | CC0 1.0 |
+| Personaje y animaciones Idle, Walk, Jog_Fwd, Sprint | Universal Animation Library, archivo `UAL1_Standard.fbx` | Quaternius (quaternius.com) | CC0 1.0 |
+
+El maniquí es genérico. Los políticos siguen llamándose Amalia Vesper y Teodoro Llanos solo en `data/characters.json`; el color del traje sale de esa ficha. No hay caras ni voces de personas reales.
+
+## Sonido
+
+| Uso | Recurso | Autor | Licencia |
+| --- | --- | --- | --- |
+| Pasos en hormigón y puñetazo | Impact Sounds (`footstep_concrete_*.ogg`, `impact_punch_medium_000.ogg`) | Kenney | CC0 1.0 |
+| Motor, disparo, sirena y cama urbana | `assets/audio/original/*.wav` | Generados para SOLERA (no son grabaciones de terceros) | Código y audio originales, MIT con el resto del proyecto |
+
 ## Materiales y mallas hechas para este prototipo
 
-Cristal, pintura de coche, agua, farolas, vegetación simple, cuerpos, coches, arco y fuente son mallas y materiales procedurales originales. No hay modelos de tiendas de assets de pago ni rips.
+Cristal, agua, farolas, vegetación simple, arco y fuente siguen siendo mallas procedurales. El cielo en partida es `ProceduralSkyMaterial`: los colores de mediodía, atardecer y noche los mueve el reloj junto con la luz direccional. El HDRI de Poly Haven sigue en el repositorio como referencia CC0 y ya no es el cielo de la partida. Las fachadas son extrusiones con los PBR de Poly Haven, ventanas, bajo comercial, balcones y cornisas.
 
 ## Fuentes que se pueden usar más adelante
 

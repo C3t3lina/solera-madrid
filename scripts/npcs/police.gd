@@ -93,10 +93,10 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y = 0.0
 	move_and_slide()
-	if wish.length() > 0.2:
-		var visual := get_node_or_null("Visual")
-		if visual:
-			visual.rotation.y = atan2(wish.x, wish.z)
+	var visual := get_node_or_null("Visual")
+	Humanoid.play_locomotion(visual, wish.length(), true)
+	if wish.length() > 0.2 and visual:
+		visual.rotation.y = atan2(wish.x, wish.z)
 	if bool(decision.get("arrest")):
 		arrest_timer += delta
 		if arrest_timer >= GameData.num("wanted.arrest_seconds", 1.35):

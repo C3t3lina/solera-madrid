@@ -1,0 +1,100 @@
+extends Node
+## Sonido corto. Los loops originales y los impactos CC0 de Kenney.
+
+var footsteps: Array = []
+var gun: AudioStream
+var punch: AudioStream
+var engine: AudioStream
+var siren: AudioStream
+var city: AudioStream
+var _step := 0
+
+func _ready() -> void:
+	footsteps = _load_many([
+		"res://assets/audio/kenney/footstep_concrete_000.ogg",
+		"res://assets/audio/kenney/footstep_concrete_001.ogg",
+		"res://assets/audio/kenney/footstep_concrete_002.ogg",
+	])
+	gun = _load_one("res://assets/audio/original/gunshot.wav")
+	punch = _load_one("res://assets/audio/kenney/impact_punch_medium_000.ogg")
+	engine = _loop("res://assets/audio/original/engine_loop.wav")
+	siren = _loop("res://assets/audio/original/siren.wav")
+	city = _loop("res://assets/audio/original/city_ambience.wav")
+
+
+func play_footstep(at: Vector3) -> void:
+	if footsteps.is_empty():
+		return
+	_step = (_step + 1) % footsteps.size()
+	_play_3d(footsteps[_step], at, -4.0)
+
+
+func play_gun(at: Vector3) -> void:
+	_play_3d(gun, at, 0.0)
+
+
+func play_punch(at: Vector3) -> void:
+	_play_3d(punch, at, -2.0)
+
+
+func make_loop(stream: AudioStream, parent: Node, volume_db: float) -> AudioStreamPlayer3D:
+	if stream == null or parent == null:
+		return null
+	var player := AudioStreamPlayer3D.new()
+	player.stream = stream
+	player.volume_db = volume_db
+	player.max_distance = 40.0
+	parent.add_child(player)
+	player.play()
+	return player
+
+
+func engine_stream() -> AudioStream:
+	return engine
+
+
+func siren_stream() -> AudioStream:
+	return siren
+
+
+func city_stream() -> AudioStream:
+	return city
+
+
+func _play_3d(stream: AudioStream, at: Vector3, volume_db: float) -> void:
+	if stream == null:
+		return
+	var host := get_tree().get_first_node_in_group("city")
+	var player := AudioStreamPlayer3D.new()
+	player.stream = stream
+	player.volume_db = volume_db
+	player.max_distance = 36.0
+	if host:
+		host.add_child(player)
+		player.global_position = at
+	else:
+		add_child(player)
+	player.finished.connect(player.queue_free)
+	player.play()
+
+
+func _load_many(paths: Array) -> Array:
+	var out: Array = []
+	for path in paths:
+		var stream := _load_one(str(path))
+		if stream:
+			out.append(stream)
+	return out
+
+
+func _load_one(path: String) -> AudioStream:
+	if not ResourceLoader.exists(path):
+		return null
+	return load(path) as AudioStream
+
+
+func _loop(path: String) -> AudioStream:
+	var stream := _load_one(path)
+	if stream is AudioStreamWAV:
+		stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	return stream

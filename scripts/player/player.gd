@@ -17,6 +17,7 @@ var _reload := 0.0
 var _shot_cd := 0.0
 var _melee_cd := 0.0
 var _bob := 0.0
+var _step_wait := 0.0
 var cam: Camera3D
 var arm: SpringArm3D
 var rig: Node3D
@@ -93,6 +94,7 @@ func _on_foot(delta: float) -> void:
 	move_and_slide()
 	_face_move(wish)
 	_animate(wish.length() * speed)
+	_steps(wish.length() * speed, delta)
 	_update_camera()
 
 
@@ -122,6 +124,7 @@ func _shoot() -> void:
 		return
 	ammo_mag -= 1
 	_shot_cd = GameData.num("player.pistol_interval", 0.42)
+	Sound.play_gun(global_position)
 	var camera := _active_camera()
 	var from := camera.global_position
 	var to := from + (-camera.global_transform.basis.z) * GameData.num("player.pistol_range", 42.0)
@@ -161,6 +164,7 @@ func _melee() -> void:
 		if node.has_method("hurt"):
 			node.hurt(GameData.num("player.melee_damage", 14.0), global_position)
 			hit_any = true
+			Sound.play_punch(global_position)
 	if hit_any:
 		Wanted.commit_crime("assault", _witnessed(origin))
 
@@ -331,7 +335,18 @@ func _face_move(wish: Vector3) -> void:
 	visual.rotation.y = atan2(wish.x, wish.z)
 
 
+func _steps(speed: float, delta: float) -> void:
+	if not is_on_floor() or speed < 0.4:
+		return
+	_step_wait -= delta
+	if _step_wait > 0.0:
+		return
+	_step_wait = 0.42 if speed < 4.5 else 0.3
+	Sound.play_footstep(global_position)
+
+
 func _animate(speed: float) -> void:
+	Humanoid.play_locomotion(get_node_or_null("Visual"), speed, Input.is_action_pressed("run"))
 	_bob += get_physics_process_delta_time() * speed * 1.6
 	var swing := sin(_bob) * clampf(speed / 5.0, 0.0, 0.55)
 	for side in ["Left", "Right"]:

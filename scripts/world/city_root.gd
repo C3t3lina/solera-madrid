@@ -20,8 +20,18 @@ func _ready() -> void:
 	var beacons := preload("res://scripts/world/mission_beacons.gd").new()
 	beacons.name = "MissionBeacons"
 	add_child(beacons)
+	var cycle := preload("res://scripts/world/day_night.gd").new()
+	cycle.name = "DayNight"
+	add_child(cycle)
 	GraphicsSettings.apply_current()
-	EventBus.toast_requested.emit(GameData.t("intro"))
+	cycle._apply(GameClock.hour)
+	if not Engine.has_meta("solera_capture"):
+		EventBus.toast_requested.emit(GameData.t("hint_controls"))
+	if Sound.city_stream():
+		var bed := Sound.make_loop(Sound.city_stream(), self, -16.0)
+		if bed:
+			bed.max_distance = 400.0
+			bed.unit_size = 40.0
 	set_meta("solera_ready", true)
 
 
@@ -35,30 +45,30 @@ func _environment() -> void:
 	env.tonemap_exposure = 1.04
 	env.tonemap_agx_white = 16.29
 	env.ssao_enabled = true
-	env.ssao_radius = 1.4
-	env.ssao_intensity = 1.6
+	env.ssao_radius = 1.25
+	env.ssao_intensity = 1.5
 	env.ssr_enabled = true
 	env.glow_enabled = true
-	env.glow_intensity = 0.35
-	env.glow_bloom = 0.12
-	env.glow_hdr_threshold = 1.05
+	env.glow_intensity = 0.4
+	env.glow_bloom = 0.15
+	env.glow_hdr_threshold = 0.95
 	env.volumetric_fog_enabled = false
-	env.volumetric_fog_density = 0.008
-	env.volumetric_fog_albedo = Color(0.72, 0.66, 0.58)
-	env.volumetric_fog_length = 80.0
+	env.volumetric_fog_density = 0.005
+	env.volumetric_fog_albedo = Color(0.78, 0.72, 0.64)
+	env.volumetric_fog_length = 96.0
+	env.volumetric_fog_ambient_inject = 0.4
 	env.adjustment_enabled = false
 	var sky := Sky.new()
-	var hdri_path := "res://assets/hdri/kloofendal_48d_partly_cloudy_puresky_2k.hdr"
-	if ResourceLoader.exists(hdri_path):
-		var panorama := PanoramaSkyMaterial.new()
-		panorama.panorama = load(hdri_path)
-		sky.sky_material = panorama
-	else:
-		var physical := PhysicalSkyMaterial.new()
-		physical.rayleigh_coefficient = 1.6
-		physical.mie_coefficient = 0.008
-		physical.ground_horizon_color = Color(0.55, 0.45, 0.34)
-		sky.sky_material = physical
+	var procedural := ProceduralSkyMaterial.new()
+	procedural.sky_top_color = Color(0.18, 0.42, 0.78)
+	procedural.sky_horizon_color = Color(0.72, 0.8, 0.88)
+	procedural.sky_curve = 0.12
+	procedural.ground_bottom_color = Color(0.22, 0.18, 0.14)
+	procedural.ground_horizon_color = Color(0.55, 0.45, 0.34)
+	procedural.sun_angle_max = 28.0
+	procedural.sun_curve = 0.12
+	sky.sky_material = procedural
+	env.set_meta("procedural_sky", procedural)
 	env.sky = sky
 	var world := WorldEnvironment.new()
 	world.name = "WorldEnvironment"
@@ -75,6 +85,13 @@ func _environment() -> void:
 	sun.directional_shadow_blend_splits = true
 	sun.add_to_group("sun")
 	add_child(sun)
+	var moon := DirectionalLight3D.new()
+	moon.name = "Moon"
+	moon.light_color = Color(0.65, 0.74, 0.95)
+	moon.light_energy = 0.0
+	moon.shadow_enabled = false
+	moon.add_to_group("moon")
+	add_child(moon)
 
 
 func _population() -> void:

@@ -16,6 +16,8 @@ func _run() -> void:
 		"res://tests/test_traffic.gd",
 		"res://tests/test_actors.gd",
 		"res://tests/test_vehicle.gd",
+		"res://tests/test_day_night.gd",
+		"res://tests/test_assets.gd",
 	]
 	for path in suites:
 		var packed = load(path)

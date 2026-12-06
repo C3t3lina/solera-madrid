@@ -1,9 +1,16 @@
 extends Node
-## Reloj de juego. En esta versión la hora está fija para la luz; los horarios NPC ya la consultan.
+## Reloj de juego. Avanza salvo que esté congelado (capturas y tests).
 
 var hour: float = 16.5
-var frozen: bool = true
-var minutes_per_real_second: float = 0.0
+var frozen: bool = false
+var minutes_per_real_second: float = 1.0
+
+func _ready() -> void:
+	var world: Dictionary = GameData.world
+	hour = float(world.get("start_hour", 16.5))
+	frozen = bool(world.get("frozen", false))
+	minutes_per_real_second = float(world.get("minutes_per_real_second", 1.0))
+
 
 func _process(delta: float) -> void:
 	if frozen:

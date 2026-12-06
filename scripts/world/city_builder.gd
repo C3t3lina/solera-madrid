@@ -126,7 +126,8 @@ func _buildings(parent: Node3D) -> void:
 		var height := float(floors) * 3.15
 		var size := Vector3(rect.size.x, height, rect.size.y)
 		var pos := Vector3(rect.get_center().x, 0.0, rect.get_center().y)
-		var tint := Color(1, 1, 1).lerp(Color(0.78, 0.55, 0.38), float(seed % 7) / 10.0)
+		var ochres := [Color(0.86, 0.62, 0.4), Color(0.72, 0.4, 0.3), Color(0.9, 0.78, 0.58), Color(0.62, 0.34, 0.28)]
+		var tint: Color = ochres[seed % ochres.size()]
 		var material := mats.tint(bases[seed % bases.size()], tint)
 		var body := _solid(parent, pos, size, material)
 		_facade(body, size, seed, floors)
@@ -135,33 +136,66 @@ func _buildings(parent: Node3D) -> void:
 func _facade(body: StaticBody3D, size: Vector3, seed: int, floors: int) -> void:
 	var glass_xf: Array = []
 	var glow_xf: Array = []
+	var frame_xf: Array = []
 	var balcony_xf: Array = []
+	var rail_xf: Array = []
+	var shop_xf: Array = []
 	for face in 4:
 		var span := size.x if face < 2 else size.z
-		var count := maxi(1, int(span / 2.3))
+		var count := maxi(1, int(span / 2.15))
+		for i in count:
+			var along := -span * 0.5 + (float(i) + 0.5) * (span / float(count))
+			shop_xf.append(_face_xf(face, size, along, 1.55, 0.06))
 		for floor_i in range(1, floors):
 			for i in count:
 				var along := -span * 0.5 + (float(i) + 0.5) * (span / float(count))
-				var y := float(floor_i) * 3.15 + 1.2
-				var xf := _face_xf(face, size, along, y, 0.05)
-				if (seed + floor_i + i) % 5 == 0:
+				var y := float(floor_i) * 3.15 + 1.25
+				var xf := _face_xf(face, size, along, y, 0.06)
+				frame_xf.append(_face_xf(face, size, along, y, 0.03))
+				if (seed + floor_i * 3 + i) % 4 == 0:
 					glow_xf.append(xf)
 				else:
 					glass_xf.append(xf)
-				if floor_i % 2 == 0 and i % 2 == 0:
-					balcony_xf.append(_face_xf(face, size, along, float(floor_i) * 3.15 + 0.15, 0.35))
-	_multi(body, MeshFactory.quad(0.78, 1.2), glass_xf, mats.glass)
+				if floor_i % 2 == 1 and i % 2 == 0:
+					var slab := _face_xf(face, size, along, float(floor_i) * 3.15 + 0.08, 0.42)
+					balcony_xf.append(slab)
+					rail_xf.append(_face_xf(face, size, along, float(floor_i) * 3.15 + 0.55, 0.68))
+	var frame_mat := mats.stucco.duplicate() as StandardMaterial3D
+	frame_mat.albedo_color = Color(0.93, 0.88, 0.78)
+	_multi(body, MeshFactory.quad(1.05, 1.55), frame_xf, frame_mat)
+	_multi(body, MeshFactory.quad(0.82, 1.25), glass_xf, mats.glass)
 	var glow := mats.glass.duplicate() as StandardMaterial3D
 	glow.emission_enabled = true
-	glow.emission = Color(1.0, 0.78, 0.45)
-	glow.emission_energy_multiplier = 0.7
-	_multi(body, MeshFactory.quad(0.78, 1.2), glow_xf, glow)
-	_multi(body, MeshFactory.box(Vector3(1.25, 0.08, 0.62), 1.0), balcony_xf, mats.metal)
+	glow.emission = Color(1.0, 0.72, 0.38)
+	glow.emission_energy_multiplier = 1.4
+	_multi(body, MeshFactory.quad(0.82, 1.25), glow_xf, glow)
+	var shop := mats.glass.duplicate() as StandardMaterial3D
+	shop.albedo_color = Color(0.15, 0.18, 0.2, 0.72)
+	shop.emission_enabled = true
+	shop.emission = Color(0.95, 0.78, 0.45)
+	shop.emission_energy_multiplier = 0.35
+	_multi(body, MeshFactory.quad(1.35, 2.15), shop_xf, shop)
+	_multi(body, MeshFactory.box(Vector3(1.35, 0.09, 0.78), 1.0), balcony_xf, mats.painted)
+	_multi(body, MeshFactory.box(Vector3(1.35, 0.55, 0.06), 1.0), rail_xf, mats.metal)
+	var base := MeshInstance3D.new()
+	base.mesh = MeshFactory.box(Vector3(size.x + 0.08, 0.55, size.z + 0.08), 1.6)
+	base.material_override = mats.tint(mats.painted, Color(0.35, 0.28, 0.24))
+	body.add_child(base)
+	var belt := MeshInstance3D.new()
+	belt.mesh = MeshFactory.box(Vector3(size.x + 0.22, 0.28, size.z + 0.22), 1.4)
+	belt.position = Vector3(0, 3.15, 0)
+	belt.material_override = mats.stucco
+	body.add_child(belt)
 	var cornice := MeshInstance3D.new()
-	cornice.mesh = MeshFactory.box(Vector3(size.x + 0.35, 0.45, size.z + 0.35), 2.0)
-	cornice.position = Vector3(0, size.y - 0.2, 0)
+	cornice.mesh = MeshFactory.box(Vector3(size.x + 0.55, 0.62, size.z + 0.55), 2.0)
+	cornice.position = Vector3(0, size.y - 0.15, 0)
 	cornice.material_override = mats.stucco
 	body.add_child(cornice)
+	var parapet := MeshInstance3D.new()
+	parapet.mesh = MeshFactory.box(Vector3(size.x + 0.2, 0.7, size.z + 0.2), 2.0)
+	parapet.position = Vector3(0, size.y + 0.35, 0)
+	parapet.material_override = mats.brick
+	body.add_child(parapet)
 
 
 func _face_xf(face: int, size: Vector3, along: float, y: float, push: float) -> Transform3D:
@@ -279,7 +313,18 @@ func _lamps(parent: Node3D) -> void:
 			bulb.mesh = sphere
 			bulb.position = pos + Vector3(0, 4.7, 0)
 			bulb.material_override = mats.lamp
+			bulb.add_to_group("lamp_bulb")
 			parent.add_child(bulb)
+			var lamp := OmniLight3D.new()
+			lamp.position = bulb.position
+			lamp.light_color = Color(1.0, 0.82, 0.55)
+			lamp.omni_range = 16.0
+			lamp.shadow_enabled = false
+			lamp.light_energy = 0.0
+			lamp.visible = false
+			lamp.set_meta("night_energy", 1.8)
+			lamp.add_to_group("night_light")
+			parent.add_child(lamp)
 		x += 24.0
 
 

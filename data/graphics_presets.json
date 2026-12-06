@@ -16,6 +16,11 @@
       "tonemap": "agx",
       "exposure": 1.0,
       "ssr_steps": 8,
+      "ssao_radius": 0.6,
+      "ssao_intensity": 0.0,
+      "fog_density": 0.0,
+      "sdfgi": false,
+      "sdfgi_cascades": 2,
       "shadow_distance": 0
     },
     "medio": {
@@ -32,6 +37,11 @@
       "tonemap": "agx",
       "exposure": 1.02,
       "ssr_steps": 16,
+      "ssao_radius": 1.0,
+      "ssao_intensity": 1.1,
+      "fog_density": 0.0,
+      "sdfgi": false,
+      "sdfgi_cascades": 2,
       "shadow_distance": 70
     },
     "alto": {
@@ -44,10 +54,15 @@
       "ssil": false,
       "ssr": true,
       "glow": true,
-      "volumetric_fog": false,
+      "volumetric_fog": true,
       "tonemap": "agx",
       "exposure": 1.04,
       "ssr_steps": 48,
+      "ssao_radius": 1.25,
+      "ssao_intensity": 1.5,
+      "fog_density": 0.004,
+      "sdfgi": true,
+      "sdfgi_cascades": 3,
       "shadow_distance": 130
     },
     "ultra": {
@@ -64,6 +79,11 @@
       "tonemap": "agx",
       "exposure": 1.05,
       "ssr_steps": 96,
+      "ssao_radius": 1.35,
+      "ssao_intensity": 2.0,
+      "fog_density": 0.0022,
+      "sdfgi": true,
+      "sdfgi_cascades": 4,
       "shadow_distance": 190
     }
   }

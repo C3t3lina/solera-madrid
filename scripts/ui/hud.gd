@@ -62,7 +62,7 @@ func _toast(text: String) -> void:
 	if text == "":
 		return
 	toast_label.text = text
-	_toast_time = 4.2
+	_toast_time = 3.2
 
 
 func _build() -> void:
@@ -113,12 +113,12 @@ func _build() -> void:
 	speed_label.offset_right = 120
 	speed_label.offset_bottom = -84
 	speed_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	toast_label = _label(root, Vector2(0, 0), 22)
-	toast_label.set_anchors_preset(Control.PRESET_CENTER)
-	toast_label.offset_left = -460
-	toast_label.offset_top = -40
-	toast_label.offset_right = 460
-	toast_label.offset_bottom = 40
+	toast_label = _label(root, Vector2(0, 0), 20)
+	toast_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	toast_label.offset_left = -420
+	toast_label.offset_top = -168
+	toast_label.offset_right = 420
+	toast_label.offset_bottom = -128
 	toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	toast_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	minimap = Minimap.new()

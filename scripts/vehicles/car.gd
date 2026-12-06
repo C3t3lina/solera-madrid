@@ -11,6 +11,8 @@ var hull := 140.0
 var paint := Color(0.45, 0.16, 0.12)
 var _prev_speed := 0.0
 var _hit_cooldown := 0.0
+var engine_audio: AudioStreamPlayer3D
+var siren_audio: AudioStreamPlayer3D
 
 func _ready() -> void:
 	add_to_group("vehicle")
@@ -25,8 +27,10 @@ func _ready() -> void:
 	center_of_mass = Vector3(0, 0.28, 0.05)
 	hull = GameData.num("vehicle.vehicle_health", 140.0)
 	can_sleep = role == "parked"
-	_build_body()
-	_build_wheels()
+	var used_model := _build_body()
+	_build_wheels(not used_model)
+	_build_lights()
+	_build_audio()
 	_build_camera()
 
 
@@ -79,6 +83,11 @@ func pursue(target: Vector3) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if has_meta("forced_engine"):
+		engine_force = float(get_meta("forced_engine"))
+		brake = 0.0
+		steering = 0.0
+		return
 	_hit_cooldown = maxf(0.0, _hit_cooldown - delta)
 	if wrecked:
 		engine_force = 0.0
@@ -94,6 +103,17 @@ func _physics_process(delta: float) -> void:
 		if linear_velocity.length() < 0.4:
 			brake = 2.0
 	_ram_characters()
+	_update_audio()
+
+
+func _update_audio() -> void:
+	var kmh := linear_velocity.length() * 3.6
+	if engine_audio:
+		engine_audio.volume_db = -5.0 if driver != null else -18.0
+		engine_audio.pitch_scale = clampf(0.8 + kmh / 85.0, 0.75, 2.2)
+	if siren_audio:
+		var active := role == "police" and (ai_active or driver != null)
+		siren_audio.volume_db = -2.0 if active else -80.0
 	var speed := linear_velocity.length()
 	if driver != null and _prev_speed - speed > GameData.num("vehicle.crash_speed_threshold", 9.0):
 		var impact := _prev_speed - speed
@@ -160,7 +180,24 @@ func _wreck() -> void:
 		driver.force_exit()
 
 
-func _build_body() -> void:
+func _build_body() -> bool:
+	var model_path := "res://assets/models/cars/sedan.glb"
+	if role == "police":
+		model_path = "res://assets/models/cars/police.glb"
+	elif model_id == "oficial_regional":
+		model_path = "res://assets/models/cars/sedan.glb"
+	elif int(global_position.x) % 2 == 0:
+		model_path = "res://assets/models/cars/taxi.glb"
+	if ResourceLoader.exists(model_path):
+		var packed := load(model_path) as PackedScene
+		if packed:
+			var visual := packed.instantiate()
+			visual.name = "Body"
+			# Kenney: el morro mira a +Z y el coche mide ~2,55 m. El nuestro mira a -Z y ~4,2 m.
+			visual.rotation.y = PI
+			visual.scale = Vector3.ONE * 1.62
+			add_child(visual)
+			return true
 	var lib := MaterialLibrary.new()
 	lib.setup()
 	var paint_mat := lib.car_paint(paint)
@@ -196,16 +233,44 @@ func _build_body() -> void:
 		mark.position = Vector3(0, 1.15, 1.12)
 		mark.modulate = Color(0.1, 0.18, 0.45)
 		add_child(mark)
+	return false
 
 
-func _build_wheels() -> void:
-	_wheel(-0.72, 0.48, -1.38, true)
-	_wheel(0.72, 0.48, -1.38, true)
-	_wheel(-0.72, 0.48, 1.28, false)
-	_wheel(0.72, 0.48, 1.28, false)
+func _build_wheels(show_mesh: bool) -> void:
+	_wheel(-0.72, 0.48, -1.38, true, show_mesh)
+	_wheel(0.72, 0.48, -1.38, true, show_mesh)
+	_wheel(-0.72, 0.48, 1.28, false, show_mesh)
+	_wheel(0.72, 0.48, 1.28, false, show_mesh)
 
 
-func _wheel(x: float, y: float, z: float, steers: bool) -> void:
+func _build_lights() -> void:
+	for x in [-0.55, 0.55]:
+		var spot := SpotLight3D.new()
+		spot.position = Vector3(x, 0.7, -2.05)
+		spot.spot_range = 28.0
+		spot.spot_angle = 28.0
+		spot.light_color = Color(1.0, 0.95, 0.82)
+		spot.shadow_enabled = false
+		spot.light_energy = 0.0
+		spot.visible = false
+		spot.set_meta("night_energy", 6.0)
+		spot.add_to_group("night_light")
+		add_child(spot)
+
+
+func _build_audio() -> void:
+	if Sound.engine_stream():
+		engine_audio = Sound.make_loop(Sound.engine_stream(), self, -8.0)
+		if engine_audio:
+			engine_audio.unit_size = 4.0
+	if role == "police" and Sound.siren_stream():
+		siren_audio = Sound.make_loop(Sound.siren_stream(), self, -2.0)
+		if siren_audio:
+			siren_audio.unit_size = 8.0
+			siren_audio.max_distance = 80.0
+
+
+func _wheel(x: float, y: float, z: float, steers: bool, show_mesh: bool) -> void:
 	var wheel := VehicleWheel3D.new()
 	wheel.position = Vector3(x, y, z)
 	wheel.use_as_steering = steers
@@ -218,6 +283,9 @@ func _wheel(x: float, y: float, z: float, steers: bool) -> void:
 	wheel.damping_compression = 0.88
 	wheel.damping_relaxation = 1.35
 	wheel.wheel_friction_slip = 2.6
+	if not show_mesh:
+		add_child(wheel)
+		return
 	var mesh := MeshInstance3D.new()
 	var cyl := CylinderMesh.new()
 	cyl.top_radius = 0.34

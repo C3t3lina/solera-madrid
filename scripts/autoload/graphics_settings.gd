@@ -94,11 +94,20 @@ func _apply_environment(env_node: WorldEnvironment) -> void:
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX if str(current.get("tonemap", "agx")) == "agx" else Environment.TONE_MAPPER_ACES
 	env.tonemap_exposure = float(current.get("exposure", 1.0))
 	env.ssao_enabled = bool(current.get("ssao", false))
+	env.ssao_radius = float(current.get("ssao_radius", 1.2))
+	env.ssao_intensity = float(current.get("ssao_intensity", 1.4))
 	env.ssil_enabled = bool(current.get("ssil", false))
 	env.ssr_enabled = bool(current.get("ssr", false))
 	env.ssr_max_steps = int(current.get("ssr_steps", 32))
 	env.glow_enabled = bool(current.get("glow", false))
 	env.volumetric_fog_enabled = bool(current.get("volumetric_fog", false))
+	var fog := float(current.get("fog_density", 0.006))
+	env.volumetric_fog_density = fog
+	env.set_meta("fog_density_base", fog)
+	env.sdfgi_enabled = bool(current.get("sdfgi", false))
+	env.sdfgi_cascades = int(current.get("sdfgi_cascades", 4))
+	env.sdfgi_min_cell_size = 0.45
+	env.sdfgi_use_occlusion = true
 
 
 func _apply_sun(sun: DirectionalLight3D) -> void:

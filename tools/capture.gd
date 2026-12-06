@@ -14,37 +14,32 @@ func _ready() -> void:
 	await get_tree().process_frame
 	_log("ciudad lista")
 	GraphicsSettings.apply_preset("ultra")
+	GameClock.frozen = true
 	for _i in 4:
 		await get_tree().process_frame
-	await _view("01_avenida", Vector3(-55, 22, 36), Vector3(15, 3, 0))
-	await _view("02_plaza", Vector3(-62, 16, 18), Vector3(-30, 1.2, 42))
-	await _view("03_arco", Vector3(112, 9, 26), Vector3(150, 5, 0))
+	GameClock.set_hour(12.5)
+	await get_tree().process_frame
+	await _view("01_mediodia", Vector3(-40, 14, 28), Vector3(20, 4, 0))
+	GameClock.set_hour(17.7)
+	await get_tree().process_frame
+	await _view("02_atardecer", Vector3(-20, 8, 22), Vector3(30, 3, 0))
+	GameClock.set_hour(22.5)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	await _view("03_noche", Vector3(-30, 6, 20), Vector3(10, 2, 0))
 	var player := get_tree().get_first_node_in_group("player")
 	if player != null:
-		player.global_position = Vector3(-36, 0.3, 28)
-		player.yaw = PI
-		player._update_camera()
-		player.cam.current = true
+		player.global_position = Vector3(-36, 0.2, 30)
+		var visual = player.get_node_or_null("Visual")
+		if visual:
+			visual.rotation.y = PI
 		await get_tree().process_frame
-		await get_tree().process_frame
-		_save("04_juego")
-		var car := _nearest_car(player.global_position)
-		if car != null:
-			player.global_position = car.global_position + Vector3(1.2, 0.2, 0)
-			player._enter_car(car)
-			for _i in 12:
-				await get_tree().physics_frame
-			_save("05_conduccion")
-			if player.mode == "driving":
-				player.force_exit()
-	var pause = city.get_node_or_null("Pause")
-	GameFlow.set_paused(true)
-	if pause != null:
-		pause.panel.visible = false
-		pause.graphics_panel.visible = true
-		pause.controls_panel.visible = false
+		await _view("04_personaje", player.global_position + Vector3(0, 1.15, 2.4), player.global_position + Vector3(0, 1.15, 0))
+	GameClock.set_hour(12.5)
 	await get_tree().process_frame
-	_save("06_pausa_graficos")
+	await get_tree().process_frame
+	var focus := CityLayout.marker_position(GameData.city, "mission_car")
+	await _view("05_coche", focus + Vector3(0, 3.0, -8.0), focus + Vector3(0, 0.7, 0))
 	_log("fin")
 	get_tree().quit()
 

@@ -60,7 +60,10 @@ Stick izquierdo mover, stick derecho cámara, **A** saltar, **X** interactuar, *
 - Búsqueda de 0 a 5. Los delitos suben el nivel; baja solo si dejas de estar a la vista. A partir de 2 la Guardia de Solera persigue; a partir de 3 dispara; a partir de 4 sale un coche patrulla.
 - Morir o que te detengan quita una parte del dinero. Las cifras están en `data/difficulty.json`.
 - Guardar y cargar posición, dinero, búsqueda y encargos (`user://solera_save.json`), con versión de partida.
-- HUD y pausa en español: salud, aire, dinero, estrellas de búsqueda, velocidad, minimapa, brújula de distrito y reloj.
+- HUD y pausa en español: salud, aire, dinero, estrellas de búsqueda, velocidad, minimapa y reloj. Los controles completos están en el menú de pausa; al empezar solo sale un aviso breve abajo.
+- Ciclo de día y noche: el sol se mueve, el cielo es físico y de noche se encienden farolas y faros.
+- Personajes y coches con modelos CC0 (Quaternius y Kenney), no cajas. Siguen siendo low-poly.
+- Sonido de pasos, motor, disparo, sirena y ambiente.
 
 ## Dificultad
 

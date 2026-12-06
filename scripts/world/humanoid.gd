@@ -3,6 +3,9 @@ extends RefCounted
 ## Cuerpo proporcionado con primitivas. Sin rostros ni parecidos reales.
 
 static func build(palette: Dictionary, height: float) -> Node3D:
+	var rigged := _rigged(palette, height)
+	if rigged:
+		return rigged
 	var root := Node3D.new()
 	root.name = "Visual"
 	var k := height / 1.75
@@ -65,6 +68,45 @@ static func _mat(color: Color, roughness: float) -> StandardMaterial3D:
 	mat.albedo_color = color
 	mat.roughness = roughness
 	return mat
+
+
+static func play_locomotion(visual: Node, speed: float, running: bool) -> void:
+	if visual == null or not visual.has_meta("anim"):
+		return
+	var anim: AnimationPlayer = visual.get_meta("anim")
+	var clip := "Armature|Idle"
+	if running or speed > 5.2:
+		clip = "Armature|Sprint"
+	elif speed > 3.2:
+		clip = "Armature|Jog_Fwd"
+	elif speed > 0.35:
+		clip = "Armature|Walk"
+	if anim.current_animation == clip:
+		return
+	if anim.has_animation(clip):
+		anim.play(clip)
+
+
+static func _rigged(palette: Dictionary, height: float) -> Node3D:
+	var path := "res://assets/models/characters/UAL1_Standard.fbx"
+	if not ResourceLoader.exists(path):
+		return null
+	var packed := load(path) as PackedScene
+	if packed == null:
+		return null
+	var root := Node3D.new()
+	root.name = "Visual"
+	var rig := packed.instantiate()
+	rig.name = "Rig"
+	# El esqueleto en reposo mide cerca de 1,8 m una vez animado.
+	rig.scale = Vector3.ONE * (height / 1.8)
+	root.add_child(rig)
+	var anim := rig.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if anim:
+		root.set_meta("anim", anim)
+		if anim.has_animation("Armature|Idle"):
+			anim.play("Armature|Idle")
+	return root
 
 
 static func _color(palette: Dictionary, key: String, fallback: Color) -> Color:

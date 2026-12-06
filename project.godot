@@ -24,6 +24,7 @@ MissionManager="*res://scripts/autoload/mission_manager.gd"
 SaveGame="*res://scripts/autoload/save_game.gd"
 GraphicsSettings="*res://scripts/autoload/graphics_settings.gd"
 GameFlow="*res://scripts/autoload/game_flow.gd"
+Sound="*res://scripts/autoload/sound.gd"
 
 [display]
 
