@@ -51,18 +51,16 @@ func _car_moves(tree: SceneTree) -> Array:
 		await tree.physics_frame
 	car.can_sleep = false
 	car.sleeping = false
-	var points := PackedVector3Array([Vector3(0, 0.4, -30), Vector3(0, 0.4, -60)])
-	car.activate_ai(points, 0)
+	# Motor negativo: el morro mira a -Z. Sin piloto, para no depender del giro.
+	car.set_meta("forced_engine", -2200.0)
 	var z0 := car.global_position.z
-	for _i in 90:
+	for _i in 60:
 		await tree.physics_frame
 	var speed := car.linear_velocity.length()
-	var forward := car.linear_velocity.dot(-car.global_transform.basis.z)
-	var z1 := car.global_position.z
-	var toward_target := z1 < z0 - 1.0
+	var vel := car.linear_velocity
+	var end := car.global_position
 	tree.root.remove_child(car)
 	car.free()
 	tree.root.remove_child(ground)
 	ground.free()
-	var vel := car.linear_velocity
-	return [TestUtil.check("coche_acelera", speed > 0.8 and (forward > 0.2 or toward_target), "vel=%s avance=%s z0=%s z1=%s v=%s" % [speed, forward, z0, z1, vel])]
+	return [TestUtil.check("coche_acelera", speed > 0.8 and end.z < z0 - 1.0, "vel=%s v=%s pos=%s" % [speed, vel, end])]

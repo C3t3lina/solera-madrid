@@ -197,6 +197,7 @@ func _build_body() -> bool:
 			visual.rotation.y = PI
 			visual.scale = Vector3.ONE * 1.62
 			add_child(visual)
+			_build_hull()
 			return true
 	var lib := MaterialLibrary.new()
 	lib.setup()
@@ -209,6 +210,7 @@ func _build_body() -> bool:
 	shell.position = Vector3(0, 0.38, 0)
 	shell.material_override = paint_mat
 	add_child(shell)
+	_build_hull()
 	var cabin := MeshInstance3D.new()
 	cabin.mesh = MeshFactory.box(Vector3(1.55, 0.58, 2.05), 1.5)
 	cabin.position = Vector3(0, 1.02, 0.15)
@@ -219,12 +221,6 @@ func _build_body() -> bool:
 	glass.position = Vector3(0, 1.08, 0.12)
 	glass.material_override = lib.glass
 	add_child(glass)
-	var shape := CollisionShape3D.new()
-	var box := BoxShape3D.new()
-	box.size = Vector3(1.7, 0.85, 4.3)
-	shape.shape = box
-	shape.position = Vector3(0, 0.7, 0)
-	add_child(shape)
 	if role == "police":
 		var mark := Label3D.new()
 		mark.text = "GUARDIA"
@@ -234,6 +230,15 @@ func _build_body() -> bool:
 		mark.modulate = Color(0.1, 0.18, 0.45)
 		add_child(mark)
 	return false
+
+
+func _build_hull() -> void:
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(1.7, 0.85, 4.3)
+	shape.shape = box
+	shape.position = Vector3(0, 0.7, 0)
+	add_child(shape)
 
 
 func _build_wheels(show_mesh: bool) -> void:
