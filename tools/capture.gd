@@ -37,16 +37,39 @@ func _ready() -> void:
 		await _view("04_personaje", player.global_position + Vector3(0, 1.15, 2.4), player.global_position + Vector3(0, 1.15, 0))
 	GameClock.set_hour(12.5)
 	await get_tree().process_frame
-	await get_tree().process_frame
-	var focus := CityLayout.marker_position(GameData.city, "mission_car")
-	await _view("05_coche", focus + Vector3(0, 3.0, -8.0), focus + Vector3(0, 0.7, 0))
+	var show := _parked_car()
+	if show != null:
+		show.sleeping = true
+		show.linear_velocity = Vector3.ZERO
+		show.angular_velocity = Vector3.ZERO
+		show.global_position = Vector3(-20, 0.75, 0)
+		show.rotation = Vector3(0, -PI * 0.5, 0)
+		await get_tree().physics_frame
+		await get_tree().process_frame
+		_log("coche %s" % show.global_position)
+		await _view("05_coche", Vector3(-13.5, 1.65, -6.4), Vector3(-20, 0.85, 0), 34.0)
 	_log("fin")
 	get_tree().quit()
 
 
-func _view(file_name: String, at: Vector3, look: Vector3) -> void:
+func _parked_car() -> SoleraCar:
+	var fallback: SoleraCar = null
+	for node in get_tree().get_nodes_in_group("vehicle"):
+		if not (node is SoleraCar):
+			continue
+		var car := node as SoleraCar
+		if str(car.role) == "traffic":
+			continue
+		if fallback == null:
+			fallback = car
+		if str(car.role) == "parked":
+			return car
+	return fallback
+
+
+func _view(file_name: String, at: Vector3, look: Vector3, fov: float = 52.0) -> void:
 	var cam := Camera3D.new()
-	cam.fov = 52.0
+	cam.fov = fov
 	cam.current = true
 	add_child(cam)
 	cam.global_position = at
