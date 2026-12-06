@@ -309,19 +309,43 @@ func apply_save_state(state: Dictionary) -> void:
 
 
 func _try_needs() -> bool:
-	var bar := CityLayout.marker_position(GameData.city, "bar")
-	if bar != Vector3.ZERO and global_position.distance_to(bar) < 3.4:
+	if _near_marker("bar", 3.4):
 		if Needs.eat():
 			EventBus.toast_requested.emit("Comes en el bar. La hambre baja.")
 		else:
 			EventBus.toast_requested.emit("No te llega para el menú.")
 		return true
-	var home := CityLayout.marker_position(GameData.city, "piso")
-	if home != Vector3.ZERO and global_position.distance_to(home) < 3.4:
+	if _near_marker("enseres", 3.2):
+		var bought := Needs.buy_next()
+		if bought != "":
+			EventBus.toast_requested.emit("El piso gana: %s." % bought)
+		else:
+			EventBus.toast_requested.emit("No hay más enseres o no llega el dinero.")
+		return true
+	if _near_marker("turno", 3.2):
+		if Needs.work_shift():
+			EventBus.toast_requested.emit("Turno de archivo. Cobras.")
+		else:
+			EventBus.toast_requested.emit("El turno todavía no se abre.")
+		return true
+	if _near_marker("favor", 3.2):
+		if Needs.work_favor(_witnessed(global_position)):
+			EventBus.toast_requested.emit("Favor cerrado. Paga mejor y mancha.")
+		else:
+			EventBus.toast_requested.emit("Ese favor tiene que esperar.")
+		return true
+	if _near_marker("piso", 3.4):
 		Needs.sleep()
-		EventBus.toast_requested.emit("Duermes un rato en el piso.")
+		EventBus.toast_requested.emit("Duermes en el piso. Aseo y energía suben.")
 		return true
 	return false
+
+
+func _near_marker(marker_id: String, reach: float) -> bool:
+	var at := CityLayout.marker_position(GameData.city, marker_id)
+	if at == Vector3.ZERO:
+		return false
+	return global_position.distance_to(at) < reach
 
 
 func _witnessed(at: Vector3) -> bool:

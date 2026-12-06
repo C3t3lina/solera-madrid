@@ -42,7 +42,7 @@ Sustituyen las cajas del primer prototipo. Siguen siendo de estilo low-poly, no 
 | Árboles de alcorque | Simple Nature Pack (`tree1.glb`, `tree2.glb`, `tree3.glb`) | Quaternius | CC0 1.0 |
 | Semáforo | Modular Streets Pack (`traffic_light.glb`) | Quaternius | CC0 1.0 |
 
-Los GLB vestidos no traen clips. La biblioteca de animación usa otros nombres de hueso; al reaplicar Walk, Jog y Sprint el cuerpo quedaba torcido, así que en el juego se ve la pose de reposo del pack. Los clips siguen en el proyecto y los tests comprueban que cargan. Los políticos siguen llamándose Amalia Vesper y Teodoro Llanos solo en `data/characters.json`. No hay caras ni voces de personas reales. Los coches siguen siendo el kit low-poly de Kenney: el juego les pone clearcoat y tinte, y separa las ruedas. No se encontró un pack CC0 de coches más detallado que cupiera con licencia clara.
+Los GLB vestidos no traen clips. Las animaciones de la biblioteca (otro esqueleto, también CC0) se pasan al cuerpo en el espacio del modelo: idle, andar y sprint se ven en el juego. Las manos siguen un poco abiertas y, en el sprint, un pie puede estirarse. Los políticos siguen llamándose Amalia Vesper y Teodoro Llanos solo en `data/characters.json`. No hay caras ni voces de personas reales. Los coches siguen siendo el kit low-poly de Kenney: el juego les pone clearcoat y tinte, y separa las ruedas. No se encontró un pack CC0 de coches más detallado que cupiera con licencia clara.
 
 ## Sonido
 

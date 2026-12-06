@@ -14,6 +14,7 @@ func _ready() -> void:
 	set_meta("road_graph", graph)
 	_population()
 	_player()
+	_flat()
 	var director := preload("res://scripts/npcs/police_director.gd").new()
 	director.name = "PoliceDirector"
 	add_child(director)
@@ -170,6 +171,36 @@ func _population() -> void:
 		var pos: Array = marker.get("position", [0, 0, 0])
 		politician.position = Vector3(float(pos[0]), float(pos[1]), float(pos[2]))
 		add_child(politician)
+
+
+func _process(_delta: float) -> void:
+	for node in get_tree().get_nodes_in_group("enseres"):
+		node.visible = Needs.owned.has(str(node.get_meta("item", "")))
+
+
+func _flat() -> void:
+	var home := CityLayout.marker_position(GameData.city, "piso")
+	if home == Vector3.ZERO:
+		return
+	_piece(home + Vector3(-1.1, 0.0, 0.2), "cama", Vector3(1.7, 0.42, 0.9), Color(0.45, 0.28, 0.22))
+	_piece(home + Vector3(1.0, 0.0, -0.5), "mesa", Vector3(0.85, 0.62, 0.55), Color(0.42, 0.3, 0.18))
+	_piece(home + Vector3(0.15, 0.0, 1.15), "lampara", Vector3(0.12, 1.35, 0.12), Color(0.75, 0.68, 0.4))
+
+
+func _piece(at: Vector3, item: String, size: Vector3, color: Color) -> void:
+	var mesh := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = size
+	mesh.mesh = box
+	mesh.position = at + Vector3(0, size.y * 0.5, 0)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.roughness = 0.7
+	mesh.material_override = mat
+	mesh.visible = false
+	mesh.set_meta("item", item)
+	mesh.add_to_group("enseres")
+	add_child(mesh)
 
 
 func _player() -> void:

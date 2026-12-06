@@ -269,6 +269,44 @@ func _paint_model(visual: Node) -> void:
 			mat.clearcoat = 0.9
 			mat.clearcoat_roughness = 0.16
 		mesh_node.material_override = mat
+	_glass_and_plate(visual)
+
+
+func _glass_and_plate(visual: Node) -> void:
+	var glass := StandardMaterial3D.new()
+	glass.albedo_color = Color(0.55, 0.7, 0.78, 0.28)
+	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glass.roughness = 0.04
+	glass.metallic = 0.05
+	glass.clearcoat_enabled = true
+	glass.clearcoat = 1.0
+	glass.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var cabin := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = Vector3(1.28, 0.46, 1.45)
+	cabin.mesh = box
+	cabin.position = Vector3(0, 1.02, 0.05)
+	cabin.material_override = glass
+	visual.add_child(cabin)
+	var plate := MeshInstance3D.new()
+	var board := BoxMesh.new()
+	board.size = Vector3(0.46, 0.12, 0.03)
+	plate.mesh = board
+	plate.position = Vector3(0, 0.52, -1.22)
+	var white := StandardMaterial3D.new()
+	white.albedo_color = Color(0.92, 0.9, 0.82)
+	white.roughness = 0.45
+	plate.material_override = white
+	visual.add_child(plate)
+	var label := Label3D.new()
+	var serial := absi(int(global_position.x * 3.0) + int(global_position.z)) % 9000 + 1000
+	label.text = "SOL %d" % serial
+	label.font_size = 28
+	label.pixel_size = 0.004
+	label.position = plate.position + Vector3(0, 0, -0.02)
+	label.rotation.y = PI
+	label.modulate = Color(0.12, 0.14, 0.18)
+	visual.add_child(label)
 
 
 func _build_hull() -> void:

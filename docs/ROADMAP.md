@@ -148,7 +148,7 @@ Piezas del diseño:
 - **Tratos:** relación con personajes inventados, solo con nombres de `data/characters.json` o de listas de ficción. Un trato alto abre un favor; uno bajo cierra una puerta.
 - **Rutinas:** los NPC ya tienen franjas en `schedules.json` (paseo de día, casa de noche). La jornada las amplía: comer, trabajar, volver. HILO puede leer la ficha, que sale de esa rutina.
 
-Prototipo ya jugable: hambre y energía, desmayo, comer en el bar (cuesta dinero) y dormir en el piso. Pruebas en `tests/test_needs.gd`. Higiene, ánimo, enseres, canon, turnos y tratos están diseñados aquí y todavía no se juegan.
+Prototipo jugable: hambre, energía, aseo y ánimo; desmayo; comer en el bar; dormir en el piso (sube energía y aseo); comprar cama, mesa y lámpara junto al piso; un turno de archivo y un favor que paga más y sube la búsqueda si te ven; el canon se cobra al cambiar el día. Los peatones trabajan a media mañana y vuelven a casa de noche. Los tratos entre personajes siguen solo en este diseño.
 
 ## Reglas que no cambian
 

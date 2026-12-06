@@ -35,7 +35,9 @@ func _ready() -> void:
 		var visual = player.get_node_or_null("Visual")
 		if visual:
 			visual.rotation.y = PI
-			Humanoid.play_locomotion(visual, 0.0, false)
+			visual.set_meta("phase", 0.48)
+			visual.set_meta("last_ms", Time.get_ticks_msec())
+			Humanoid.play_locomotion(visual, 2.4, false)
 		await get_tree().process_frame
 		await get_tree().process_frame
 		await _view("04_personaje", player.global_position + Vector3(0, 1.35, 2.8), player.global_position + Vector3(0, 1.15, 0), 38.0)

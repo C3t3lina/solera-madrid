@@ -3,12 +3,19 @@ extends Node
 
 var hunger := 78.0
 var energy := 82.0
+var hygiene := 70.0
+var mood := 74.0
 var down := false
 var down_until := 0.0
 var now := 0.0
+var last_hour := -1.0
 var hunger_per_minute := 0.55
 var energy_per_minute := 0.38
+var hygiene_per_minute := 0.22
 var meal_cost := 15
+var rent := 25
+var owned: Array = []
+var shift_until := 0.0
 
 func _ready() -> void:
 	reset()
@@ -17,9 +24,14 @@ func _ready() -> void:
 func reset() -> void:
 	hunger = 78.0
 	energy = 82.0
+	hygiene = 70.0
+	mood = 74.0
 	down = false
 	down_until = 0.0
 	now = 0.0
+	last_hour = -1.0
+	owned = []
+	shift_until = 0.0
 
 
 func _process(delta: float) -> void:
@@ -37,6 +49,12 @@ func apply_minutes(minutes: float) -> void:
 		return
 	hunger = maxf(0.0, hunger - minutes * hunger_per_minute)
 	energy = maxf(0.0, energy - minutes * energy_per_minute)
+	hygiene = maxf(0.0, hygiene - minutes * hygiene_per_minute)
+	if hunger < 30.0 or hygiene < 25.0:
+		mood = maxf(0.0, mood - minutes * 0.4)
+	else:
+		mood = minf(100.0, mood + minutes * 0.15)
+	_rent_if_new_day()
 	if hunger <= 0.0 or energy <= 0.0:
 		faint(6.0)
 
@@ -52,7 +70,7 @@ func note_run(delta: float) -> void:
 func move_factor() -> float:
 	if down:
 		return 0.0
-	if hunger < 28.0 or energy < 28.0:
+	if hunger < 28.0 or energy < 28.0 or hygiene < 22.0 or mood < 22.0:
 		return 0.58
 	return 1.0
 
@@ -74,6 +92,7 @@ func wake() -> void:
 	down = false
 	hunger = maxf(hunger, 22.0)
 	energy = maxf(energy, 22.0)
+	mood = maxf(mood, 30.0)
 
 
 func eat() -> bool:
@@ -81,6 +100,7 @@ func eat() -> bool:
 		return false
 	Economy.debit(meal_cost, "comida")
 	hunger = minf(100.0, hunger + 46.0)
+	mood = minf(100.0, mood + 8.0)
 	if down:
 		wake()
 	return true
@@ -88,10 +108,59 @@ func eat() -> bool:
 
 func sleep() -> void:
 	energy = minf(100.0, energy + 55.0)
+	hygiene = minf(100.0, hygiene + 28.0)
 	hunger = maxf(0.0, hunger - 6.0)
 	if down:
 		wake()
 
 
+func work_shift() -> bool:
+	if now < shift_until:
+		return false
+	shift_until = now + 8.0
+	energy = maxf(0.0, energy - 12.0)
+	Economy.credit(40, "turno")
+	mood = minf(100.0, mood + 4.0)
+	return true
+
+
+func work_favor(witnessed: bool) -> bool:
+	if now < shift_until:
+		return false
+	shift_until = now + 12.0
+	energy = maxf(0.0, energy - 18.0)
+	mood = maxf(0.0, mood - 6.0)
+	Economy.credit(90, "favor")
+	if witnessed:
+		Wanted.commit_crime("favor", true)
+	return true
+
+
+func buy_next() -> String:
+	var catalog := ["cama", "mesa", "lampara"]
+	for item in catalog:
+		if owned.has(item):
+			continue
+		var price := 30 if item == "lampara" else 50
+		if Economy.balance < price:
+			return ""
+		Economy.debit(price, item)
+		owned.append(item)
+		mood = minf(100.0, mood + 6.0)
+		return item
+	return ""
+
+
+func _rent_if_new_day() -> void:
+	var hour := GameClock.hour
+	if last_hour < 0.0:
+		last_hour = hour
+		return
+	if hour + 0.2 < last_hour:
+		Economy.debit(rent, "canon")
+		mood = maxf(0.0, mood - 4.0)
+	last_hour = hour
+
+
 func hud_text() -> String:
-	return "Hambre %d   Energía %d" % [int(hunger), int(energy)]
+	return "Hambre %d  Energía %d  Aseo %d  Ánimo %d" % [int(hunger), int(energy), int(hygiene), int(mood)]

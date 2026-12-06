@@ -128,6 +128,8 @@ static var _clips: Dictionary = {}
 static var _tracks: Dictionary = {}
 static var _src_rest: Dictionary = {}
 static var _lib_ready := false
+static var _source: Node
+static var _src_skel: Skeleton3D
 
 
 static func _rigged(palette: Dictionary, height: float) -> Node3D:
@@ -209,6 +211,10 @@ static func _ensure_library() -> bool:
 	if skel == null or player == null:
 		node.free()
 		return false
+	node.name = "AnimSource"
+	node.visible = false
+	_source = node
+	_src_skel = skel
 	for src_name in BONE_MAP.keys():
 		var idx := skel.find_bone(str(src_name))
 		if idx >= 0:
@@ -229,37 +235,86 @@ static func _ensure_library() -> bool:
 			if BONE_MAP.has(bone):
 				tracks[bone] = i
 		_tracks[clip] = tracks
-	node.free()
 	return not _clips.is_empty()
 
 
-static func _advance_outfit(visual: Node, clip: String, _speed: float) -> void:
-	# El esqueleto vestido no coincide con el de la biblioteca. Aplicar el clip lo deja en una pose rota.
+static func _advance_outfit(visual: Node, clip: String, speed: float) -> void:
+	if _src_skel == null or not _clips.has(clip):
+		return
+	var now := Time.get_ticks_msec()
+	var last := int(visual.get_meta("last_ms", now))
+	var delta := clampf(float(now - last) / 1000.0, 0.0, 0.1)
+	visual.set_meta("last_ms", now)
+	var rate := 1.0
+	if clip == "Armature|Sprint":
+		rate = 1.45
+	elif clip == "Armature|Jog_Fwd":
+		rate = 1.25
+	elif clip == "Armature|Walk":
+		rate = 1.05
+	elif speed < 0.2:
+		rate = 0.85
+	var phase := float(visual.get_meta("phase", 0.0)) + delta * rate
+	visual.set_meta("phase", phase)
 	visual.set_meta("clip", clip)
+	_apply_pose(visual, clip, phase)
+
+
+static func _mount_source() -> void:
+	if _source == null or _source.is_inside_tree():
+		return
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null:
+		return
+	tree.root.add_child(_source)
 
 
 static func _apply_pose(visual: Node, clip: String, phase: float) -> void:
-	if not _clips.has(clip):
+	if _src_skel == null or not _clips.has(clip):
 		return
+	_mount_source()
 	var anim: Animation = _clips[clip]
 	var length := maxf(anim.length, 0.05)
 	var time := fposmod(phase, length)
-	var tracks: Dictionary = _tracks.get(clip, {})
+	_pose_source(anim, time)
 	var skeletons: Array = visual.get_meta("skeletons", [])
 	for skel_ref in skeletons:
 		var skel := skel_ref as Skeleton3D
-		if skel == null:
+		if skel:
+			_retarget(skel)
+
+
+static func _pose_source(anim: Animation, time: float) -> void:
+	_src_skel.reset_bone_poses()
+	for i in anim.get_track_count():
+		var track_path := str(anim.track_get_path(i))
+		var bone := track_path
+		if track_path.contains(":"):
+			bone = track_path.split(":")[1]
+		var idx := _src_skel.find_bone(bone)
+		if idx < 0:
 			continue
-		for src_name in tracks.keys():
-			var dst_name := str(BONE_MAP.get(src_name, ""))
-			var dst := skel.find_bone(dst_name)
-			if dst < 0 or not _src_rest.has(src_name):
-				continue
-			var pose_q: Quaternion = anim.rotation_track_interpolate(int(tracks[src_name]), time)
-			var src_rest: Quaternion = _src_rest[src_name]
-			var delta_q := pose_q * src_rest.inverse()
-			var dst_rest := skel.get_bone_rest(dst).basis.get_rotation_quaternion()
-			skel.set_bone_pose_rotation(dst, delta_q * dst_rest)
+		var kind := anim.track_get_type(i)
+		if kind == Animation.TYPE_ROTATION_3D:
+			_src_skel.set_bone_pose_rotation(idx, anim.rotation_track_interpolate(i, time))
+	_src_skel.force_update_all_bone_transforms()
+
+
+static func _retarget(dst: Skeleton3D) -> void:
+	dst.reset_bone_poses()
+	for src_name in BONE_MAP.keys():
+		var src_i := _src_skel.find_bone(str(src_name))
+		var dst_i := dst.find_bone(str(BONE_MAP[src_name]))
+		if src_i < 0 or dst_i < 0:
+			continue
+		var src_rest := _src_skel.get_bone_global_rest(src_i)
+		var src_pose := _src_skel.get_bone_global_pose(src_i)
+		var dst_rest := dst.get_bone_global_rest(dst_i)
+		var src_rest_q := src_rest.basis.get_rotation_quaternion()
+		var src_pose_q := src_pose.basis.get_rotation_quaternion()
+		var delta := src_pose_q * src_rest_q.inverse()
+		var posed := Basis(delta) * dst_rest.basis.orthonormalized()
+		dst.set_bone_global_pose(dst_i, Transform3D(posed.orthonormalized(), dst_rest.origin))
 
 
 static func _color(palette: Dictionary, key: String, fallback: Color) -> Color:

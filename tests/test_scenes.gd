@@ -30,6 +30,7 @@ func run(tree: SceneTree) -> Array:
 		node.free()
 		await tree.process_frame
 	out.append_array(await _car_moves(tree))
+	out.append_array(await _walk_pose(tree))
 	return out
 
 
@@ -64,3 +65,24 @@ func _car_moves(tree: SceneTree) -> Array:
 	tree.root.remove_child(ground)
 	ground.free()
 	return [TestUtil.check("coche_acelera", speed > 0.8 and end.z < z0 - 1.0, "vel=%s v=%s pos=%s" % [speed, vel, end])]
+
+
+func _walk_pose(tree: SceneTree) -> Array:
+	var visual := Humanoid.build({"outfit": "men_casual2"}, 1.76)
+	if visual == null:
+		return [TestUtil.check("pose_de_andar", false, "sin cuerpo")]
+	tree.root.add_child(visual)
+	await tree.process_frame
+	visual.set_meta("phase", 0.05)
+	visual.set_meta("last_ms", Time.get_ticks_msec())
+	Humanoid.play_locomotion(visual, 0.0, false)
+	var skel: Skeleton3D = visual.get_meta("skeletons")[0]
+	var thigh := skel.find_bone("UpperLeg.L")
+	var idle_q := skel.get_bone_pose_rotation(thigh)
+	visual.set_meta("phase", 0.45)
+	visual.set_meta("last_ms", Time.get_ticks_msec())
+	Humanoid.play_locomotion(visual, 2.4, false)
+	var walk_q := skel.get_bone_pose_rotation(thigh)
+	var moved := idle_q.angle_to(walk_q) > 0.15
+	visual.free()
+	return [TestUtil.check("pose_de_andar", moved, "ang=%s" % idle_q.angle_to(walk_q))]

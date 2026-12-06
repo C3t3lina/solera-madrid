@@ -25,8 +25,22 @@ func run(_tree: SceneTree) -> Array:
 	Economy.balance = 0
 	out.append(TestUtil.check("sin_dinero_no_come", not Needs.eat()))
 	Needs.energy = 15.0
+	Needs.hygiene = 20.0
 	Needs.sleep()
-	out.append(TestUtil.check("dormir_en_casa", Needs.energy > 60.0, str(Needs.energy)))
+	out.append(TestUtil.check("dormir_en_casa", Needs.energy > 60.0 and Needs.hygiene > 40.0, "%s %s" % [Needs.energy, Needs.hygiene]))
+	var before_cash := Economy.balance
+	out.append(TestUtil.check("turno_legal", Needs.work_shift() and Economy.balance == before_cash + 40, str(Economy.balance)))
+	out.append(TestUtil.check("turno_en_enfriamiento", not Needs.work_shift()))
+	Needs.shift_until = 0.0
+	Wanted.reset()
+	out.append(TestUtil.check("favor_ilegal", Needs.work_favor(true) and Wanted.level == 1, str(Wanted.level)))
+	Needs.shift_until = 0.0
+	Economy.balance = 80
+	var bought := Needs.buy_next()
+	out.append(TestUtil.check("amueblar_piso", bought == "cama" and Needs.owned.has("cama"), bought))
+	Needs.hygiene = 10.0
+	out.append(TestUtil.check("aseo_bajo_frena", Needs.move_factor() < 0.7, str(Needs.move_factor())))
 	Needs.reset()
 	Economy.reset()
+	Wanted.reset()
 	return out

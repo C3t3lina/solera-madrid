@@ -4,7 +4,7 @@ var health_bar: ProgressBar
 var stamina_bar: ProgressBar
 var money_label: Label
 var needs_label: Label
-var hilo_label: Label
+var phone: Control
 var speed_label: Label
 var ammo_label: Label
 var objective_label: Label
@@ -37,9 +37,7 @@ func _process(delta: float) -> void:
 	stamina_bar.value = player.stamina
 	money_label.text = Economy.format_money()
 	needs_label.text = Needs.hud_text()
-	var phone := Hilo.hud_text()
-	hilo_label.text = phone
-	hilo_label.visible = phone != ""
+	phone.refresh()
 	var driving := str(player.mode) == "driving" and player.car != null and is_instance_valid(player.car)
 	if driving:
 		var kmh := int(player.car.linear_velocity.length() * 3.6)
@@ -86,15 +84,13 @@ func _build() -> void:
 	stamina_bar = _bar(root, Vector2(24, 48), Color(0.78, 0.62, 0.28))
 	money_label = _label(root, Vector2(24, 78), 22)
 	needs_label = _label(root, Vector2(24, 104), 16)
-	hilo_label = _label(root, Vector2(0, 0), 18)
-	hilo_label.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	hilo_label.offset_left = -420
-	hilo_label.offset_top = -220
-	hilo_label.offset_right = -24
-	hilo_label.offset_bottom = -24
-	hilo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	hilo_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	hilo_label.visible = false
+	phone = preload("res://scripts/ui/phone_panel.gd").new()
+	phone.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	phone.offset_left = -274
+	phone.offset_top = -460
+	phone.offset_right = -16
+	phone.offset_bottom = -28
+	root.add_child(phone)
 	ammo_label = _label(root, Vector2(24, 132), 18)
 	district_label = _label(root, Vector2(0, 22), 20)
 	district_label.set_anchors_preset(Control.PRESET_TOP_RIGHT)

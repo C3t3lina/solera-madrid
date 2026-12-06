@@ -71,7 +71,8 @@
       "shooting": {"stars": 2, "unwitnessed_stars": 2},
       "vehicle_hit": {"stars": 1, "unwitnessed_stars": 1},
       "police_theft": {"stars": 2, "unwitnessed_stars": 2},
-      "hack_visto": {"stars": 1, "unwitnessed_stars": 0}
+      "hack_visto": {"stars": 1, "unwitnessed_stars": 0},
+      "favor": {"stars": 1, "unwitnessed_stars": 0}
     }
   },
   "economy": {

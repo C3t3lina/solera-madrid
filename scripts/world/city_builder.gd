@@ -140,16 +140,75 @@ func _buildings(parent: Node3D) -> void:
 		var rect: Rect2 = lot.rect
 		var seed := int(lot.seed)
 		var avenue := bool(lot.avenue)
-		var floors := (5 + (seed % 4)) if avenue else (3 + (seed % 3))
-		var height := 3.35 + float(floors - 1) * 3.05
-		var size := Vector3(rect.size.x, height, rect.size.y)
+		var floors := (4 + (seed % 6)) if avenue else (3 + (seed % 3))
+		var ground_h := 3.5
+		var floor_h := 3.05
+		var upper_floors := maxi(1, floors - 1)
+		var inset := 0.85 if avenue else 0.35
 		var pos := Vector3(rect.get_center().x, 0.0, rect.get_center().y)
-		var material := mats.tint(bases[seed % bases.size()], washes[seed % washes.size()])
-		var body := _solid(parent, pos, size, material)
-		_facade(body, size, seed, floors, avenue)
+		var wash: Color = washes[seed % washes.size()]
+		var ground_size := Vector3(rect.size.x, ground_h, rect.size.y)
+		var ground := _solid(parent, pos, ground_size, mats.tint(mats.brick, wash))
+		_dress_ground(ground, ground_size, seed, avenue)
+		var upper_size := Vector3(maxf(5.5, ground_size.x - inset * 2.0), float(upper_floors) * floor_h, maxf(5.5, ground_size.z - inset * 2.0))
+		var upper_mat := mats.stucco if seed % 2 == 0 else mats.brick
+		if seed % 5 == 0:
+			upper_mat = mats.stone
+		var upper := _solid(parent, pos + Vector3((seed % 3 - 1) * 0.25, ground_h, 0), upper_size, mats.tint(upper_mat, washes[(seed + 2) % washes.size()]))
+		_facade(upper, upper_size, seed, upper_floors, avenue, false)
+		if avenue:
+			_mirador(upper, upper_size, seed)
+			_attic(parent, upper.position, upper_size, seed)
 
 
-func _facade(body: StaticBody3D, size: Vector3, seed: int, floors: int, avenue: bool) -> void:
+func _dress_ground(body: StaticBody3D, size: Vector3, seed: int, avenue: bool) -> void:
+	var portal := MeshInstance3D.new()
+	portal.mesh = MeshFactory.quad(1.35, 2.35)
+	portal.position = Vector3(0, 1.45, size.z * 0.5 + 0.04)
+	var dark := StandardMaterial3D.new()
+	dark.albedo_color = Color(0.08, 0.07, 0.06)
+	dark.roughness = 0.9
+	portal.material_override = dark
+	body.add_child(portal)
+	var frame := MeshInstance3D.new()
+	frame.mesh = MeshFactory.box(Vector3(1.7, 2.7, 0.12), 1.0)
+	frame.position = Vector3(0, 0.05, size.z * 0.5)
+	frame.material_override = mats.stone
+	body.add_child(frame)
+	if avenue:
+		var sign := Label3D.new()
+		sign.text = _shop_name(seed)
+		sign.font_size = 42
+		sign.pixel_size = 0.011
+		sign.position = Vector3(0, 2.95, size.z * 0.5 + 0.2)
+		sign.modulate = Color(0.96, 0.9, 0.72)
+		sign.outline_size = 8
+		body.add_child(sign)
+
+
+func _mirador(body: StaticBody3D, size: Vector3, seed: int) -> void:
+	var bay := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = Vector3(2.4, 2.5, 0.7)
+	bay.mesh = box
+	bay.position = Vector3((seed % 5 - 2) * 0.8, size.y * 0.45, size.z * 0.5 + 0.28)
+	bay.material_override = mats.glass
+	body.add_child(bay)
+	var mullion := MeshInstance3D.new()
+	mullion.mesh = MeshFactory.box(Vector3(0.06, 2.5, 0.08), 1.0)
+	mullion.position = bay.position + Vector3(0, 0, 0.32)
+	mullion.material_override = mats.stone
+	body.add_child(mullion)
+
+
+func _attic(parent: Node3D, upper_pos: Vector3, upper_size: Vector3, seed: int) -> void:
+	var attic_size := Vector3(upper_size.x * 0.58, 2.35, upper_size.z * 0.55)
+	var attic_pos := upper_pos + Vector3((seed % 3 - 1) * 0.4, upper_size.y, (seed % 2) * 0.3)
+	var mat := mats.tint(mats.stucco, Color(0.95, 0.9, 0.82))
+	_solid(parent, attic_pos, attic_size, mat)
+
+
+func _facade(body: StaticBody3D, size: Vector3, seed: int, floors: int, avenue: bool, shops: bool = true) -> void:
 	var frame_xf: Array = []
 	var glass_xf: Array = []
 	var lit_a: Array = []
@@ -163,16 +222,18 @@ func _facade(body: StaticBody3D, size: Vector3, seed: int, floors: int, avenue: 
 	for face in 4:
 		var span := size.x if face < 2 else size.z
 		var count := maxi(1, int(span / 2.35))
-		for i in count:
-			var along := -span * 0.5 + (float(i) + 0.5) * (span / float(count))
-			var shop_here := _face_xf(face, size, along, 1.7, 0.07)
-			if (seed + i + face) % 5 == 0:
-				shop_lit.append(shop_here)
-			else:
-				shop_xf.append(shop_here)
-			if (seed + i) % 3 != 0:
-				shutter_xf.append(_face_xf(face, size, along, 2.55, 0.1))
-		for floor_i in range(1, floors):
+		if shops:
+			for i in count:
+				var along := -span * 0.5 + (float(i) + 0.5) * (span / float(count))
+				var shop_here := _face_xf(face, size, along, 1.7, 0.07)
+				if (seed + i + face) % 5 == 0:
+					shop_lit.append(shop_here)
+				else:
+					shop_xf.append(shop_here)
+				if (seed + i) % 3 != 0:
+					shutter_xf.append(_face_xf(face, size, along, 2.55, 0.1))
+		var first_floor := 1 if shops else 0
+		for floor_i in range(first_floor, floors):
 			for i in count:
 				var along := -span * 0.5 + (float(i) + 0.5) * (span / float(count))
 				var y := 3.35 + float(floor_i - 1) * 3.05 + 1.45

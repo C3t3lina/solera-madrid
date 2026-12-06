@@ -50,7 +50,10 @@
     {"id": "comisaria", "position": [74, 0.2, 96]},
     {"id": "mission_car", "position": [-16, 0.45, 10.2], "yaw": -1.5708},
     {"id": "bar", "position": [-24, 0.2, -12]},
-    {"id": "piso", "position": [-36, 0.2, 20]}
+    {"id": "piso", "position": [-36, 0.2, 20]},
+    {"id": "enseres", "position": [-40, 0.2, 16]},
+    {"id": "turno", "position": [-52, 0.2, -14]},
+    {"id": "favor", "position": [16, 0.2, 14]}
   ],
   "traffic_loops": [
     {

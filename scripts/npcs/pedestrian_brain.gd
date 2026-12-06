@@ -32,7 +32,7 @@ func update(position: Vector3, delta: float, activity: String) -> Dictionary:
 		if flee_left <= 0.0:
 			state = "wander"
 		return {"velocity": away.normalized() * flee_speed, "state": "flee"}
-	if activity == "idle_home":
+	if activity == "idle_home" or activity == "work":
 		return {"velocity": Vector3.ZERO, "state": "idle"}
 	if route.is_empty():
 		return {"velocity": Vector3.ZERO, "state": "wander"}
