@@ -170,7 +170,7 @@ func _drive_player() -> void:
 func _apply_drive(steer_input: float, throttle: float, brake_input: float, handbrake: bool) -> void:
 	var kmh := linear_velocity.length() * 3.6
 	var top := GameData.num("vehicle.top_speed_kmh", 104.0)
-	steering = steer_input * GameData.num("vehicle.max_steer", 0.52) * clampf(1.0 - kmh / 180.0, 0.32, 1.0)
+	steering = DriveFeel.steer_radians(steer_input, kmh, handbrake, GameData.num("vehicle.max_steer", 0.52))
 	# En Godot el motor positivo empuja hacia +Z. El morro del coche mira a -Z.
 	if throttle >= 0.0 and kmh >= top:
 		engine_force = 0.0
@@ -179,6 +179,9 @@ func _apply_drive(steer_input: float, throttle: float, brake_input: float, handb
 	brake = brake_input * GameData.num("vehicle.brake_force", 16.0)
 	if handbrake:
 		brake = maxf(brake, GameData.num("vehicle.handbrake_force", 28.0))
+	_set_rear_grip(handbrake)
+	_set_brake_lights(DriveFeel.brake_lights(brake_input, handbrake))
+	_pull_camera(kmh)
 
 
 func _ram_characters() -> void:
@@ -368,6 +371,21 @@ func _build_lights() -> void:
 		spot.set_meta("night_energy", 6.0)
 		spot.add_to_group("night_light")
 		add_child(spot)
+	for x in [-0.62, 0.62]:
+		var lamp := MeshInstance3D.new()
+		lamp.name = "BrakeLamp"
+		var box := BoxMesh.new()
+		box.size = Vector3(0.28, 0.1, 0.06)
+		lamp.mesh = box
+		lamp.position = Vector3(x, 0.72, 2.12)
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color(0.35, 0.05, 0.04)
+		mat.emission_enabled = true
+		mat.emission = Color(0.95, 0.08, 0.05)
+		mat.emission_energy_multiplier = 0.0
+		lamp.material_override = mat
+		lamp.add_to_group("brake_lamp")
+		add_child(lamp)
 
 
 func _build_audio() -> void:
@@ -395,6 +413,9 @@ func _wheel(x: float, y: float, z: float, steers: bool, show_mesh: bool) -> void
 	wheel.damping_compression = 0.88
 	wheel.damping_relaxation = 1.35
 	wheel.wheel_friction_slip = 2.6
+	wheel.set_meta("base_slip", 2.6)
+	if not steers:
+		wheel.add_to_group("rear_wheel")
 	if not show_mesh:
 		add_child(wheel)
 		return
@@ -411,6 +432,34 @@ func _wheel(x: float, y: float, z: float, steers: bool, show_mesh: bool) -> void
 	mesh.material_override = rubber
 	wheel.add_child(mesh)
 	add_child(wheel)
+
+
+func _set_rear_grip(handbrake: bool) -> void:
+	for node in get_tree().get_nodes_in_group("rear_wheel"):
+		if node.get_parent() != self or not node is VehicleWheel3D:
+			continue
+		var wheel := node as VehicleWheel3D
+		var base := float(wheel.get_meta("base_slip", 2.6))
+		wheel.wheel_friction_slip = DriveFeel.rear_slip(handbrake, base)
+
+
+func _set_brake_lights(on: bool) -> void:
+	for node in get_children():
+		if not node.is_in_group("brake_lamp") or not node is MeshInstance3D:
+			continue
+		var mat := (node as MeshInstance3D).material_override as StandardMaterial3D
+		if mat == null:
+			continue
+		mat.emission_energy_multiplier = 4.2 if on else 0.0
+		mat.albedo_color = Color(0.95, 0.12, 0.08) if on else Color(0.35, 0.05, 0.04)
+
+
+func _pull_camera(kmh: float) -> void:
+	var mount := get_node_or_null("DriveCam") as Node3D
+	if mount == null or driver == null:
+		return
+	var pull := DriveFeel.camera_pull(10.5, kmh)
+	mount.position = Vector3(0.0, 3.15 + (pull - 10.5) * 0.12, pull)
 
 
 func _build_camera() -> void:
