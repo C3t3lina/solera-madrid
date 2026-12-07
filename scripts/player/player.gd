@@ -482,7 +482,9 @@ func _build_body() -> void:
 	shape.position = Vector3(0, 0.95, 0)
 	add_child(shape)
 	var palette := {"outfit": "men_casual2", "shirt": "#c46b4a", "pants": "#2a2e38", "suit": "#c46b4a", "skin": "#d7a27a", "hair": "#241810"}
-	add_child(Humanoid.build(palette, 1.76))
+	var body := Humanoid.build(palette, 1.76)
+	add_child(body)
+	Humanoid.play_locomotion(body, 0.0, false)
 
 
 func _build_camera() -> void:

@@ -23,7 +23,9 @@ func _ready() -> void:
 	shape.shape = capsule
 	shape.position = Vector3(0, 0.9, 0)
 	add_child(shape)
-	add_child(Humanoid.build(palette, 1.72))
+	var body := Humanoid.build(palette, 1.72)
+	add_child(body)
+	Humanoid.play_locomotion(body, 0.0, false)
 	if not EventBus.gunshot.is_connected(_on_gunshot):
 		EventBus.gunshot.connect(_on_gunshot)
 	set_meta("solera_ready", true)

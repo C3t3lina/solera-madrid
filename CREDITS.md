@@ -53,7 +53,13 @@ Los GLB vestidos no traen clips. Las animaciones de la biblioteca (otro esquelet
 
 ## Transporte
 
-El ferrocarril, el ómnibus y el subterráneo son mallas hechas para este prototipo (cajas, cristal y rótulos). No usan logotipos ni nombres de operadores reales. Los nombres viven en `data/transit.json`.
+| Uso | Recurso | Autor | Licencia |
+| --- | --- | --- | --- |
+| Ferrocarril del Olivar | Train Kit, `train-electric-city-a.glb` | Kenney | CC0 1.0 |
+| Subterráneo S1 | Train Kit, `train-electric-subway-a.glb` | Kenney | CC0 1.0 |
+| Ruedas del ómnibus | Car Kit, `van.glb` (solo las ruedas) | Kenney | CC0 1.0 |
+
+La carrocería del ómnibus (morro, ventanas y puerta) y el tubo del subterráneo son mallas de este prototipo. No hay logotipos ni nombres de operadores reales. Los nombres están en `data/transit.json`.
 
 ## Materiales y mallas hechas para este prototipo
 

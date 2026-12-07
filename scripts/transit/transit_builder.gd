@@ -50,8 +50,45 @@ func _link(parent: Node3D, stops: Array, kind: String) -> void:
 		mat.roughness = 0.8
 		rail.material_override = mat
 		parent.add_child(rail)
+		if kind == "metro":
+			_tunnel(parent, a, b, length, flat)
 		if kind != "bus":
 			break
+
+
+func _tunnel(parent: Node3D, a: Vector3, b: Vector3, length: float, flat: Vector3) -> void:
+	var mid := (a + b) * 0.5
+	var yaw := atan2(flat.x, flat.z)
+	var concrete := StandardMaterial3D.new()
+	concrete.albedo_color = Color(0.34, 0.32, 0.3)
+	concrete.roughness = 0.86
+	var ceiling := MeshInstance3D.new()
+	var slab := BoxMesh.new()
+	slab.size = Vector3(8.2, 0.45, length + 16.0)
+	ceiling.mesh = slab
+	ceiling.position = mid + Vector3(0, 3.55, 0)
+	ceiling.rotation.y = yaw
+	ceiling.material_override = concrete
+	parent.add_child(ceiling)
+	for side in [-3.6, 3.6]:
+		var wall := MeshInstance3D.new()
+		var panel := BoxMesh.new()
+		panel.size = Vector3(0.35, 3.3, length + 16.0)
+		wall.mesh = panel
+		var lateral: Vector3 = Vector3(-flat.z, 0.0, flat.x).normalized() * side
+		wall.position = mid + lateral + Vector3(0, 1.7, 0)
+		wall.rotation.y = yaw
+		wall.material_override = concrete
+		parent.add_child(wall)
+	var steps := maxi(2, int(length / 18.0))
+	for i in steps:
+		var t := float(i) / float(steps - 1)
+		var lamp := OmniLight3D.new()
+		lamp.position = a.lerp(b, t) + Vector3(0, 2.4, 0)
+		lamp.light_color = Color(1.0, 0.84, 0.6)
+		lamp.light_energy = 1.6
+		lamp.omni_range = 12.0
+		parent.add_child(lamp)
 
 
 func _platform(parent: Node3D, stop: Dictionary, kind: String) -> void:

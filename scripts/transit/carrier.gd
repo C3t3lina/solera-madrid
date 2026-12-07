@@ -129,48 +129,115 @@ func _doors_visual() -> void:
 
 
 func _build_body() -> void:
-	var length := 11.0 if kind == "train" else 7.2
-	if kind == "metro":
-		length = 9.0
-	var height := 2.5 if kind != "bus" else 2.7
-	var width := 2.35
-	var shell := MeshInstance3D.new()
-	var box := BoxMesh.new()
-	box.size = Vector3(width, height, length)
-	shell.mesh = box
-	shell.position = Vector3(0, height * 0.5, 0)
-	var paint := StandardMaterial3D.new()
-	paint.albedo_color = body_color
-	paint.roughness = 0.45
-	paint.metallic = 0.15
-	shell.material_override = paint
-	add_child(shell)
-	var glass := StandardMaterial3D.new()
-	glass.albedo_color = Color(0.65, 0.78, 0.84, 0.35)
-	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	glass.roughness = 0.05
-	var window := MeshInstance3D.new()
-	var pane := BoxMesh.new()
-	pane.size = Vector3(width + 0.05, 0.7, length * 0.72)
-	window.mesh = pane
-	window.position = Vector3(0, height * 0.62, 0)
-	window.material_override = glass
-	add_child(window)
+	if kind == "train" and _use_model("res://assets/models/transit/train/train_city.glb", 4.6):
+		pass
+	elif kind == "metro" and _use_model("res://assets/models/transit/train/train_subway.glb", 4.2):
+		pass
+	elif kind == "bus":
+		_build_bus()
+	else:
+		_build_box(7.0, 2.5)
+	_add_sign(3.2 if kind != "bus" else 3.0)
+
+
+func _use_model(path: String, model_scale: float) -> bool:
+	if not ResourceLoader.exists(path):
+		_build_box(8.0, 2.6)
+		return false
+	var packed := load(path) as PackedScene
+	if packed == null:
+		_build_box(8.0, 2.6)
+		return false
+	var model := packed.instantiate()
+	model.name = "Body"
+	# El morro de Kenney mira a +Z. look_at del nodo apunta el -Z hacia la marcha.
+	model.rotation.y = PI
+	model.scale = Vector3.ONE * model_scale
+	add_child(model)
+	_add_door(1.35, 1.15, -1.2)
+	return true
+
+
+func _build_bus() -> void:
+	var paint := _paint(body_color, 0.42)
+	var dark := _paint(body_color.darkened(0.18), 0.55)
+	_mesh(Vector3(2.28, 0.32, 6.8), Vector3(0, 0.5, 0), dark)
+	_mesh(Vector3(2.22, 1.45, 4.7), Vector3(0, 1.4, -0.35), paint)
+	_mesh(Vector3(2.05, 0.72, 1.45), Vector3(0, 0.95, -3.05), paint)
+	var glass := _glass_mat()
+	_mesh(Vector3(1.85, 0.62, 0.06), Vector3(0, 1.55, -3.72), glass)
+	for z in [-1.7, -0.45, 0.8]:
+		_mesh(Vector3(0.05, 0.5, 0.85), Vector3(1.12, 1.65, z), glass)
+		_mesh(Vector3(0.05, 0.5, 0.85), Vector3(-1.12, 1.65, z), glass)
+	_add_door(1.16, 1.7, -1.55)
+	_axles("res://assets/models/transit/road/van.glb")
+
+
+func _axles(path: String) -> void:
+	if not ResourceLoader.exists(path):
+		return
+	var packed := load(path) as PackedScene
+	if packed == null:
+		return
+	for z in [-2.15, 2.05]:
+		var van := packed.instantiate()
+		van.scale = Vector3.ONE * 1.45
+		van.position = Vector3(0, 0.02, z)
+		add_child(van)
+		var body := van.find_child("body", true, false)
+		if body is Node3D:
+			(body as Node3D).visible = false
+
+
+func _build_box(length: float, height: float) -> void:
+	_mesh(Vector3(2.35, height, length), Vector3(0, height * 0.5, 0), _paint(body_color, 0.45))
+	_add_door(1.2, height * 0.7, 0.4)
+
+
+func _add_door(x: float, height: float, z: float) -> void:
 	var door := MeshInstance3D.new()
 	door.name = "Door"
 	var slab := BoxMesh.new()
-	slab.size = Vector3(0.12, 1.7, 1.15)
+	slab.size = Vector3(0.08, height, 1.05)
 	door.mesh = slab
-	door.position = Vector3(0.72, 1.05, length * 0.18)
-	var door_mat := StandardMaterial3D.new()
-	door_mat.albedo_color = body_color.lightened(0.25)
-	door.material_override = door_mat
+	door.position = Vector3(x, height * 0.55 + 0.35, z)
+	door.material_override = _paint(Color(0.93, 0.9, 0.8), 0.4)
 	add_child(door)
+
+
+func _add_sign(height: float) -> void:
 	var sign := Label3D.new()
 	sign.text = line_name
 	sign.font_size = 42
 	sign.pixel_size = 0.01
-	sign.position = Vector3(0, height + 0.15, 0)
+	sign.position = Vector3(0, height, 0)
 	sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	sign.modulate = Color(0.97, 0.93, 0.82)
 	add_child(sign)
+
+
+func _mesh(size: Vector3, at: Vector3, material: Material) -> void:
+	var node := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = size
+	node.mesh = box
+	node.position = at
+	node.material_override = material
+	add_child(node)
+
+
+func _paint(color: Color, rough: float) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.roughness = rough
+	mat.metallic = 0.12
+	return mat
+
+
+func _glass_mat() -> StandardMaterial3D:
+	var glass := StandardMaterial3D.new()
+	glass.albedo_color = Color(0.62, 0.78, 0.86, 0.38)
+	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glass.roughness = 0.04
+	glass.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return glass

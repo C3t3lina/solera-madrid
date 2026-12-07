@@ -130,6 +130,7 @@ static var _src_rest: Dictionary = {}
 static var _lib_ready := false
 static var _source: Node
 static var _src_skel: Skeleton3D
+static var _mount_queued := false
 
 
 static func _rigged(palette: Dictionary, height: float) -> Node3D:
@@ -185,6 +186,7 @@ static func _outfit(palette: Dictionary, height: float) -> Node3D:
 	root.set_meta("phase", 0.0)
 	root.set_meta("last_ms", Time.get_ticks_msec())
 	root.set_meta("clip", "Armature|Idle")
+	_apply_pose(root, "Armature|Idle", 0.4)
 	return root
 
 
@@ -261,12 +263,13 @@ static func _advance_outfit(visual: Node, clip: String, speed: float) -> void:
 
 
 static func _mount_source() -> void:
-	if _source == null or _source.is_inside_tree():
+	if _source == null or _source.is_inside_tree() or _mount_queued:
 		return
 	var tree := Engine.get_main_loop() as SceneTree
 	if tree == null:
 		return
-	tree.root.add_child(_source)
+	_mount_queued = true
+	tree.root.add_child.call_deferred(_source)
 
 
 static func _apply_pose(visual: Node, clip: String, phase: float) -> void:

@@ -26,6 +26,7 @@ func _ready() -> void:
 	var palette := {"suit": "#1d3558", "shirt": "#d9e2ea", "pants": "#121820", "skin": "#c48a6a", "hair": "#1a1a1a"}
 	var visual := Humanoid.build(palette, 1.8)
 	add_child(visual)
+	Humanoid.play_locomotion(visual, 0.0, false)
 	if visual.has_meta("outfit"):
 		set_meta("solera_ready", true)
 		return

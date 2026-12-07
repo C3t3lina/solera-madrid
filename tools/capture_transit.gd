@@ -15,9 +15,10 @@ func _ready() -> void:
 	GameClock.set_hour(12.5)
 	for _i in 6:
 		await get_tree().process_frame
-	await _shot("08_tren", "train", Vector3(16, 7, 12))
-	await _shot("09_bus", "bus", Vector3(14, 6, 12))
-	await _shot("10_metro", "metro", Vector3(14, 5, 8))
+	await _shot("08_tren", "train", Vector3(10, 3.2, 8))
+	await _shot("09_bus", "bus", Vector3(6, 2.4, 5))
+	await _shot("10_metro", "metro", Vector3(7, 1.1, 2.2))
+	await _walker()
 	print("TRANSIT SHOTS")
 	get_tree().quit()
 
@@ -46,6 +47,35 @@ func _shot(file_name: String, kind: String, offset: Vector3) -> void:
 	if image:
 		var path := ProjectSettings.globalize_path(OUT).path_join(file_name + ".png")
 		DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+		image.save_png(path)
+		print("SHOT ", path)
+	cam.queue_free()
+
+
+func _walker() -> void:
+	var player := get_tree().get_first_node_in_group("player")
+	if player == null:
+		return
+	player.set_physics_process(false)
+	player.global_position = Vector3(-55, 0.2, 32)
+	var visual = player.get_node_or_null("Visual")
+	if visual:
+		visual.rotation.y = PI * 0.5
+		visual.set_meta("phase", 0.46)
+		visual.set_meta("last_ms", Time.get_ticks_msec())
+		Humanoid.play_locomotion(visual, 2.6, false)
+	var cam := Camera3D.new()
+	cam.fov = 36
+	add_child(cam)
+	cam.global_position = player.global_position + Vector3(0.2, 1.25, 3.1)
+	cam.look_at(player.global_position + Vector3(0, 1.05, 0), Vector3.UP)
+	cam.current = true
+	await get_tree().process_frame
+	await get_tree().process_frame
+	RenderingServer.force_draw()
+	var image: Image = get_viewport().get_texture().get_image()
+	if image:
+		var path := ProjectSettings.globalize_path(OUT).path_join("11_andando.png")
 		image.save_png(path)
 		print("SHOT ", path)
 	cam.queue_free()
