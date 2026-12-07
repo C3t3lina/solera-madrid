@@ -16,7 +16,7 @@ func _ready() -> void:
 	for _i in 6:
 		await get_tree().process_frame
 	await _shot("08_tren", "train", Vector3(10, 3.2, 8))
-	await _shot("09_bus", "bus", Vector3(6, 2.4, 5))
+	await _shot("09_bus", "bus", Vector3(-5.2, 2.3, -2.6))
 	await _shot("10_metro", "metro", Vector3(7, 1.1, 2.2))
 	await _walker()
 	print("TRANSIT SHOTS")

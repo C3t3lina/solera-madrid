@@ -150,6 +150,18 @@ Piezas del diseño:
 
 Prototipo jugable: hambre, energía, aseo y ánimo; desmayo; comer en el bar; dormir en el piso (sube energía y aseo); comprar cama, mesa y lámpara junto al piso; un turno de archivo y un favor que paga más y sube la búsqueda si te ven; el canon se cobra al cambiar el día. Los peatones trabajan a media mañana y vuelven a casa de noche. Los tratos entre personajes siguen solo en este diseño.
 
+## Transporte — modelos usados
+
+Los tres vehículos son modelos genéricos ya hechos, sin marcas ni libreas de operadores reales. La atribución larga está en `CREDITS.md`.
+
+| Línea | Modelo | Autor | Licencia |
+| --- | --- | --- | --- |
+| Ferrocarril del Olivar | Train Kit, `train-electric-city-a` | Kenney | CC0 1.0 |
+| Ómnibus L1 Mediodía | Public Transport Pack, Bus | Quaternius | CC0 1.0 |
+| Subterráneo S1 | Train Kit, `train-electric-subway-a` | Kenney | CC0 1.0 |
+
+El tubo del subterráneo, con techo, paredes y luz, es geometría del prototipo. No había un vagón de metro con otra licencia clara que mejorara el de Kenney, así que ese es el modelo del subterráneo.
+
 ## Reglas que no cambian
 
 - Nombres de personajes con identidad solo en `data/characters.json`.

@@ -129,18 +129,18 @@ func _doors_visual() -> void:
 
 
 func _build_body() -> void:
-	if kind == "train" and _use_model("res://assets/models/transit/train/train_city.glb", 4.6):
+	if kind == "train" and _use_model("res://assets/models/transit/train/train_city.glb", 4.4, PI):
 		pass
-	elif kind == "metro" and _use_model("res://assets/models/transit/train/train_subway.glb", 4.2):
+	elif kind == "metro" and _use_model("res://assets/models/transit/train/train_subway.glb", 2.8, PI):
 		pass
-	elif kind == "bus":
-		_build_bus()
+	elif kind == "bus" and _use_model("res://assets/models/transit/bus/bus.glb", 1.45, PI * 0.5):
+		pass
 	else:
 		_build_box(7.0, 2.5)
-	_add_sign(3.2 if kind != "bus" else 3.0)
+	_add_sign(3.4 if kind != "bus" else 2.6)
 
 
-func _use_model(path: String, model_scale: float) -> bool:
+func _use_model(path: String, model_scale: float, yaw: float) -> bool:
 	if not ResourceLoader.exists(path):
 		_build_box(8.0, 2.6)
 		return false
@@ -150,11 +150,12 @@ func _use_model(path: String, model_scale: float) -> bool:
 		return false
 	var model := packed.instantiate()
 	model.name = "Body"
-	# El morro de Kenney mira a +Z. look_at del nodo apunta el -Z hacia la marcha.
-	model.rotation.y = PI
+	# look_at del vehículo apunta su -Z hacia la marcha. Cada GLB trae el morro en otro eje.
+	model.rotation.y = yaw
 	model.scale = Vector3.ONE * model_scale
+	if kind == "bus":
+		model.position.y = 1.35
 	add_child(model)
-	_add_door(1.35, 1.15, -1.2)
 	return true
 
 

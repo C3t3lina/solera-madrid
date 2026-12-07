@@ -55,11 +55,11 @@ Los GLB vestidos no traen clips. Las animaciones de la biblioteca (otro esquelet
 
 | Uso | Recurso | Autor | Licencia |
 | --- | --- | --- | --- |
-| Ferrocarril del Olivar | Train Kit, `train-electric-city-a.glb` | Kenney | CC0 1.0 |
-| Subterráneo S1 | Train Kit, `train-electric-subway-a.glb` | Kenney | CC0 1.0 |
-| Ruedas del ómnibus | Car Kit, `van.glb` (solo las ruedas) | Kenney | CC0 1.0 |
+| Ferrocarril del Olivar | Train Kit, `train-electric-city-a` | Kenney (kenney.nl) | CC0 1.0 |
+| Subterráneo S1 | Train Kit, `train-electric-subway-a` | Kenney (kenney.nl) | CC0 1.0 |
+| Ómnibus L1 | Public Transport Pack, modelo Bus | Quaternius (quaternius.com/packs/publictransport.html) | CC0 1.0 |
 
-La carrocería del ómnibus (morro, ventanas y puerta) y el tubo del subterráneo son mallas de este prototipo. No hay logotipos ni nombres de operadores reales. Los nombres están en `data/transit.json`.
+El tubo del subterráneo (techo, paredes y luz) es geometría de este prototipo. No hay logotipos ni libreas de operadores reales. Los nombres de las líneas están en `data/transit.json`.
 
 ## Materiales y mallas hechas para este prototipo
 
