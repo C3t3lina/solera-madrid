@@ -16,6 +16,8 @@ var meal_cost := 15
 var rent := 25
 var owned: Array = []
 var shift_until := 0.0
+var arrears := 0
+var flat_locked := false
 
 func _ready() -> void:
 	reset()
@@ -32,6 +34,8 @@ func reset() -> void:
 	last_hour = -1.0
 	owned = []
 	shift_until = 0.0
+	arrears = 0
+	flat_locked = false
 
 
 func _process(delta: float) -> void:
@@ -57,6 +61,32 @@ func apply_minutes(minutes: float) -> void:
 	_rent_if_new_day()
 	if hunger <= 0.0 or energy <= 0.0:
 		faint(6.0)
+
+
+func can_use_flat() -> bool:
+	return not flat_locked
+
+
+func charge_rent() -> void:
+	if Economy.balance >= rent:
+		Economy.debit(rent, "canon")
+	else:
+		arrears += rent
+		mood = maxf(0.0, mood - 8.0)
+	flat_locked = arrears > 0
+
+
+func pay_arrears() -> bool:
+	if arrears <= 0:
+		flat_locked = false
+		return true
+	if Economy.balance < arrears:
+		return false
+	Economy.debit(arrears, "canon")
+	arrears = 0
+	flat_locked = false
+	mood = minf(100.0, mood + 5.0)
+	return true
 
 
 func note_run(delta: float) -> void:
@@ -110,15 +140,54 @@ func sleep() -> void:
 	energy = minf(100.0, energy + 55.0)
 	hygiene = minf(100.0, hygiene + 28.0)
 	hunger = maxf(0.0, hunger - 6.0)
+	mood = minf(100.0, mood + 6.0)
 	if down:
 		wake()
 
 
+func sleep_floor() -> void:
+	energy = minf(100.0, energy + 24.0)
+	hunger = maxf(0.0, hunger - 4.0)
+	mood = minf(100.0, mood + 2.0)
+	if down:
+		wake()
+
+
+func wash() -> bool:
+	if not can_use_flat():
+		return false
+	hygiene = minf(100.0, hygiene + 42.0)
+	mood = minf(100.0, mood + 3.0)
+	return true
+
+
+func home_meal() -> bool:
+	if not can_use_flat() or not owned.has("mesa"):
+		return false
+	var cost := 8
+	if Economy.balance < cost:
+		return false
+	Economy.debit(cost, "mesa")
+	hunger = minf(100.0, hunger + 28.0)
+	mood = minf(100.0, mood + 5.0)
+	if down:
+		wake()
+	return true
+
+
+func use_lamp() -> bool:
+	if not can_use_flat() or not owned.has("lampara"):
+		return false
+	mood = minf(100.0, mood + 12.0)
+	return true
+
+
 func work_shift() -> bool:
-	if now < shift_until:
+	if now < shift_until or energy < 8.0:
 		return false
 	shift_until = now + 8.0
 	energy = maxf(0.0, energy - 12.0)
+	hunger = maxf(0.0, hunger - 4.0)
 	Economy.credit(40, "turno")
 	mood = minf(100.0, mood + 4.0)
 	return true
@@ -157,10 +226,34 @@ func _rent_if_new_day() -> void:
 		last_hour = hour
 		return
 	if hour + 0.2 < last_hour:
-		Economy.debit(rent, "canon")
-		mood = maxf(0.0, mood - 4.0)
+		charge_rent()
 	last_hour = hour
 
 
+func export_state() -> Dictionary:
+	return {
+		"hunger": hunger,
+		"energy": energy,
+		"hygiene": hygiene,
+		"mood": mood,
+		"owned": owned.duplicate(),
+		"arrears": arrears,
+		"flat_locked": flat_locked,
+	}
+
+
+func import_state(state: Dictionary) -> void:
+	hunger = clampf(float(state.get("hunger", hunger)), 0.0, 100.0)
+	energy = clampf(float(state.get("energy", energy)), 0.0, 100.0)
+	hygiene = clampf(float(state.get("hygiene", hygiene)), 0.0, 100.0)
+	mood = clampf(float(state.get("mood", mood)), 0.0, 100.0)
+	owned = state.get("owned", []).duplicate()
+	arrears = maxi(0, int(state.get("arrears", 0)))
+	flat_locked = bool(state.get("flat_locked", arrears > 0))
+
+
 func hud_text() -> String:
-	return "Hambre %d  Energía %d  Aseo %d  Ánimo %d" % [int(hunger), int(energy), int(hygiene), int(mood)]
+	var line := "Hambre %d  Energía %d  Aseo %d  Ánimo %d" % [int(hunger), int(energy), int(hygiene), int(mood)]
+	if flat_locked:
+		line += "  · Canon %d" % arrears
+	return line

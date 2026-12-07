@@ -140,7 +140,7 @@ func _buildings(parent: Node3D) -> void:
 		var rect: Rect2 = lot.rect
 		var seed := int(lot.seed)
 		var avenue := bool(lot.avenue)
-		var floors := (4 + (seed % 6)) if avenue else (3 + (seed % 3))
+		var floors := (6 + (seed % 6)) if avenue else (4 + (seed % 4))
 		var ground_h := 3.5
 		var floor_h := 3.05
 		var upper_floors := maxi(1, floors - 1)

@@ -42,5 +42,42 @@ func run(_tree: SceneTree) -> Array:
 	out.append(TestUtil.check("aseo_bajo_frena", Needs.move_factor() < 0.7, str(Needs.move_factor())))
 	Needs.reset()
 	Economy.reset()
+	var hour := GameClock.hour
+	Economy.balance = 0
+	Needs.last_hour = 22.0
+	GameClock.hour = 1.0
+	Needs.apply_minutes(1.0)
+	out.append(TestUtil.check("canon_cierra_el_piso", Needs.flat_locked and Needs.arrears == 25 and not Needs.can_use_flat(), str(Needs.arrears)))
+	out.append(TestUtil.check("sin_dinero_no_abre", not Needs.pay_arrears()))
+	Needs.shift_until = 0.0
+	Needs.energy = 40.0
+	var worked := Needs.work_shift()
+	out.append(TestUtil.check("turno_paga", worked and Economy.balance == 40, str(Economy.balance)))
+	out.append(TestUtil.check("pagar_canon_abre", Needs.pay_arrears() and Needs.can_use_flat() and Economy.balance == 15, str(Economy.balance)))
+	Needs.hunger = 20.0
+	out.append(TestUtil.check("comer_despues_de_cobrar", Needs.eat() and Needs.hunger > 50.0 and Economy.balance == 0, "%s %s" % [Needs.hunger, Economy.balance]))
+	Needs.energy = 20.0
+	Needs.owned = ["cama"]
+	Needs.sleep()
+	out.append(TestUtil.check("dormir_despues_de_comer", Needs.energy > 70.0, str(Needs.energy)))
+	Needs.hygiene = 15.0
+	out.append(TestUtil.check("lavarse_en_el_piso", Needs.wash() and Needs.hygiene > 50.0, str(Needs.hygiene)))
+	Needs.mood = 40.0
+	Needs.owned = ["lampara"]
+	out.append(TestUtil.check("lampara_sube_animo", Needs.use_lamp() and Needs.mood > 50.0, str(Needs.mood)))
+	Needs.owned = ["mesa"]
+	Economy.balance = 8
+	Needs.hunger = 30.0
+	out.append(TestUtil.check("mesa_da_de_comer", Needs.home_meal() and Needs.hunger > 50.0 and Economy.balance == 0, str(Needs.hunger)))
+	Economy.balance = 100
+	Needs.arrears = 0
+	Needs.flat_locked = false
+	Needs.last_hour = 22.0
+	GameClock.hour = 2.0
+	Needs.apply_minutes(0.5)
+	out.append(TestUtil.check("canon_al_dia_no_cierra", not Needs.flat_locked and Economy.balance == 75, str(Economy.balance)))
+	GameClock.hour = hour
+	Needs.reset()
+	Economy.reset()
 	Wanted.reset()
 	return out

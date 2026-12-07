@@ -1,7 +1,7 @@
 extends Node
 ## Partida versionada. Las migraciones viven en migrate() para no romper saves viejos.
 
-const CURRENT_VERSION := 1
+const CURRENT_VERSION := 2
 var path: String = "user://solera_save.json"
 
 func collect() -> Dictionary:
@@ -25,6 +25,7 @@ func collect() -> Dictionary:
 		"clock_hour": GameClock.hour,
 		"missions": MissionManager.export_state(),
 		"player": player_state,
+		"jornada": Needs.export_state(),
 	}
 
 
@@ -52,6 +53,18 @@ func migrate(data: Dictionary) -> Dictionary:
 		if typeof(out.get("ledger")) != TYPE_ARRAY:
 			out["ledger"] = []
 		version = 1
+	if version < 2:
+		if typeof(out.get("jornada")) != TYPE_DICTIONARY:
+			out["jornada"] = {
+				"hunger": 78.0,
+				"energy": 82.0,
+				"hygiene": 70.0,
+				"mood": 74.0,
+				"owned": [],
+				"arrears": 0,
+				"flat_locked": false,
+			}
+		version = 2
 	out["save_version"] = CURRENT_VERSION
 	return out
 
@@ -84,6 +97,9 @@ func apply_data(data: Dictionary) -> void:
 	Economy.import_state({"balance": int(data.get("money", 0)), "ledger": data.get("ledger", [])})
 	Wanted.set_level(int(data.get("wanted", 0)))
 	GameClock.set_hour(float(data.get("clock_hour", 16.5)))
+	var jornada = data.get("jornada", {})
+	if typeof(jornada) == TYPE_DICTIONARY:
+		Needs.import_state(jornada)
 	var missions = data.get("missions", {})
 	if typeof(missions) == TYPE_DICTIONARY:
 		MissionManager.import_state(missions)

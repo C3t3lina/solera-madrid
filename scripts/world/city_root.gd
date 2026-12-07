@@ -177,31 +177,109 @@ func _population() -> void:
 func _process(_delta: float) -> void:
 	for node in get_tree().get_nodes_in_group("enseres"):
 		node.visible = Needs.owned.has(str(node.get_meta("item", "")))
+	var shut := Needs.flat_locked
+	for node in get_tree().get_nodes_in_group("piso_puerta"):
+		node.visible = shut
+		if node is CollisionObject3D:
+			(node as CollisionObject3D).collision_layer = Layers.WORLD if shut else 0
 
 
 func _flat() -> void:
 	var home := CityLayout.marker_position(GameData.city, "piso")
 	if home == Vector3.ZERO:
 		return
-	_piece(home + Vector3(-1.1, 0.0, 0.2), "cama", Vector3(1.7, 0.42, 0.9), Color(0.45, 0.28, 0.22))
-	_piece(home + Vector3(1.0, 0.0, -0.5), "mesa", Vector3(0.85, 0.62, 0.55), Color(0.42, 0.3, 0.18))
-	_piece(home + Vector3(0.15, 0.0, 1.15), "lampara", Vector3(0.12, 1.35, 0.12), Color(0.75, 0.68, 0.4))
+	_room(home)
+	_piece(home + Vector3(-1.6, 0.0, -1.15), "cama", Vector3(1.15, 0.42, 2.05), Color(0.55, 0.22, 0.24))
+	_piece(home + Vector3(0.35, 0.0, 1.15), "mesa", Vector3(1.15, 0.72, 0.62), Color(0.42, 0.3, 0.18))
+	_piece(home + Vector3(-1.7, 0.0, 1.05), "lampara", Vector3(0.14, 1.45, 0.14), Color(0.82, 0.7, 0.38))
+	_use(home + Vector3(1.55, 0.0, -1.45), "aseo", Vector3(0.55, 0.72, 0.42), Color(0.72, 0.74, 0.7))
+	_stall(CityLayout.marker_position(GameData.city, "turno"), "Archivo", Color(0.45, 0.32, 0.22))
+	_stall(CityLayout.marker_position(GameData.city, "bar"), "Bar", Color(0.55, 0.18, 0.16))
 
 
-func _piece(at: Vector3, item: String, size: Vector3, color: Color) -> void:
+func _room(home: Vector3) -> void:
+	var plaster := Color(0.86, 0.8, 0.7)
+	var stone := Color(0.55, 0.5, 0.44)
+	_solid_box(home + Vector3(0, 0.03, 0), Vector3(6.3, 0.06, 4.9), stone, false)
+	_solid_box(home + Vector3(0, 2.72, 0), Vector3(6.5, 0.14, 5.1), plaster, true)
+	_solid_box(home + Vector3(-3.2, 1.35, 0), Vector3(0.16, 2.7, 5.1), plaster, true)
+	_solid_box(home + Vector3(0, 1.35, 2.5), Vector3(6.5, 2.7, 0.16), plaster, true)
+	_solid_box(home + Vector3(0, 1.35, -2.5), Vector3(6.5, 2.7, 0.16), plaster, true)
+	_solid_box(home + Vector3(3.2, 1.35, -1.7), Vector3(0.16, 2.7, 1.55), plaster, true)
+	_solid_box(home + Vector3(3.2, 1.35, 1.7), Vector3(0.16, 2.7, 1.55), plaster, true)
+	_solid_box(home + Vector3(3.2, 2.45, 0), Vector3(0.16, 0.5, 1.5), plaster, true)
+	var door := _solid_box(home + Vector3(3.22, 1.1, 0), Vector3(0.1, 2.15, 1.35), Color(0.32, 0.2, 0.12), true)
+	door.visible = false
+	door.collision_layer = 0
+	door.add_to_group("piso_puerta")
+	door.set_meta("accion", "puerta")
+	door.add_to_group("piso_uso")
+	var lamp := OmniLight3D.new()
+	lamp.position = home + Vector3(0, 2.35, 0)
+	lamp.light_color = Color(1.0, 0.82, 0.58)
+	lamp.light_energy = 0.85
+	lamp.omni_range = 8.0
+	add_child(lamp)
+	var sign := Label3D.new()
+	sign.text = "El piso"
+	sign.font_size = 42
+	sign.pixel_size = 0.012
+	sign.position = home + Vector3(3.5, 2.35, 0)
+	sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	sign.modulate = Color(0.96, 0.9, 0.74)
+	add_child(sign)
+
+
+func _stall(at: Vector3, title: String, color: Color) -> void:
+	if at == Vector3.ZERO:
+		return
+	_solid_box(at + Vector3(0, 0.45, 0), Vector3(1.4, 0.9, 0.7), color, true)
+	var sign := Label3D.new()
+	sign.text = title
+	sign.font_size = 48
+	sign.pixel_size = 0.012
+	sign.position = at + Vector3(0, 1.8, 0)
+	sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	sign.modulate = Color(0.97, 0.92, 0.78)
+	add_child(sign)
+
+
+func _solid_box(at: Vector3, size: Vector3, color: Color, collide: bool) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.position = at
+	body.collision_layer = Layers.WORLD if collide else 0
+	body.collision_mask = 0
+	var shape := CollisionShape3D.new()
+	var solid := BoxShape3D.new()
+	solid.size = size
+	shape.shape = solid
+	body.add_child(shape)
 	var mesh := MeshInstance3D.new()
 	var box := BoxMesh.new()
 	box.size = size
 	mesh.mesh = box
-	mesh.position = at + Vector3(0, size.y * 0.5, 0)
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = color
-	mat.roughness = 0.7
+	mat.roughness = 0.78
 	mesh.material_override = mat
-	mesh.visible = false
-	mesh.set_meta("item", item)
-	mesh.add_to_group("enseres")
-	add_child(mesh)
+	body.add_child(mesh)
+	add_child(body)
+	return body
+
+
+func _piece(at: Vector3, item: String, size: Vector3, color: Color) -> void:
+	var body := _solid_box(at + Vector3(0, size.y * 0.5, 0), size, color, false)
+	body.visible = false
+	body.set_meta("item", item)
+	body.set_meta("accion", item)
+	body.add_to_group("enseres")
+	body.add_to_group("piso_uso")
+
+
+func _use(at: Vector3, action: String, size: Vector3, color: Color) -> void:
+	var body := _solid_box(at + Vector3(0, size.y * 0.5, 0), size, color, false)
+	body.set_meta("accion", action)
+	body.add_to_group("piso_uso")
 
 
 func _player() -> void:

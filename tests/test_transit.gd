@@ -16,6 +16,7 @@ func run(tree: SceneTree) -> Array:
 	out.append_array(_ride(tree, "train"))
 	out.append_array(_ride(tree, "bus"))
 	out.append_array(_ride(tree, "metro"))
+	out.append_array(_tunnel(tree))
 	return out
 
 
@@ -83,6 +84,24 @@ func _ride(tree: SceneTree, kind: String) -> Array:
 	away.free()
 	carrier.free()
 	Economy.balance = balance_before
+	return out
+
+
+func _tunnel(tree: SceneTree) -> Array:
+	var out: Array = []
+	var root := Node3D.new()
+	tree.root.add_child(root)
+	preload("res://scripts/transit/transit_builder.gd").new().build(root)
+	var ceiling := root.find_child("TechoMetro", true, false)
+	var lid := root.find_child("TapaMetro", true, false)
+	var lamp := root.find_child("LuzTunel", true, false)
+	var closed := ceiling is MeshInstance3D and lid is MeshInstance3D
+	if closed:
+		var top := (lid as MeshInstance3D).global_position.y + ((lid as MeshInstance3D).mesh as BoxMesh).size.y * 0.5
+		closed = top > -0.3
+	out.append(TestUtil.check("techo_del_metro_cerrado", closed, "techo=%s tapa=%s" % [ceiling != null, lid != null]))
+	out.append(TestUtil.check("luz_tenue_en_el_tunel", lamp is OmniLight3D and (lamp as OmniLight3D).light_energy <= 2.4 and (lamp as OmniLight3D).light_energy >= 1.2, str(lamp)))
+	root.free()
 	return out
 
 

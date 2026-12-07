@@ -364,6 +364,9 @@ func apply_save_state(state: Dictionary) -> void:
 
 
 func _try_needs() -> bool:
+	var piece := _nearest_home_use(2.15)
+	if piece != null:
+		return _use_home(str(piece.get_meta("accion", "")))
 	if _near_marker("bar", 3.4):
 		if Needs.eat():
 			EventBus.toast_requested.emit("Comes en el bar. La hambre baja.")
@@ -379,9 +382,9 @@ func _try_needs() -> bool:
 		return true
 	if _near_marker("turno", 3.2):
 		if Needs.work_shift():
-			EventBus.toast_requested.emit("Turno de archivo. Cobras.")
+			EventBus.toast_requested.emit("Turno de archivo. Cobras %s." % Economy.format_money(40))
 		else:
-			EventBus.toast_requested.emit("El turno todavía no se abre.")
+			EventBus.toast_requested.emit("El turno todavía no se abre, o no te queda aire.")
 		return true
 	if _near_marker("favor", 3.2):
 		if Needs.work_favor(_witnessed(global_position)):
@@ -390,10 +393,65 @@ func _try_needs() -> bool:
 			EventBus.toast_requested.emit("Ese favor tiene que esperar.")
 		return true
 	if _near_marker("piso", 3.4):
-		Needs.sleep()
-		EventBus.toast_requested.emit("Duermes en el piso. Aseo y energía suben.")
-		return true
+		return _use_home("suelo")
 	return false
+
+
+func _nearest_home_use(reach: float) -> Node3D:
+	var best: Node3D = null
+	var best_d := reach
+	for node in get_tree().get_nodes_in_group("piso_uso"):
+		if not node is Node3D:
+			continue
+		if str(node.get_meta("accion", "")) == "puerta" and not Needs.flat_locked:
+			continue
+		var spot := (node as Node3D).global_position
+		var distance := global_position.distance_to(spot)
+		if distance < best_d:
+			best = node
+			best_d = distance
+	return best
+
+
+func _use_home(action: String) -> bool:
+	if action == "puerta":
+		if Needs.pay_arrears():
+			EventBus.toast_requested.emit("Pagas el canon. El piso se abre.")
+		else:
+			EventBus.toast_requested.emit("El canon pendiente es %s." % Economy.format_money(Needs.arrears))
+		return true
+	if not Needs.can_use_flat():
+		EventBus.toast_requested.emit("El piso está cerrado hasta pagar el canon (%s)." % Economy.format_money(Needs.arrears))
+		return true
+	match action:
+		"cama":
+			if Needs.owned.has("cama"):
+				Needs.sleep()
+				EventBus.toast_requested.emit("Duermes en la cama. Energía y aseo suben.")
+			else:
+				Needs.sleep_floor()
+				EventBus.toast_requested.emit("Duermes en el suelo. La cama aún no es tuya.")
+		"mesa":
+			if not Needs.owned.has("mesa"):
+				EventBus.toast_requested.emit("La mesa aún no es tuya.")
+			elif Needs.home_meal():
+				EventBus.toast_requested.emit("Comes en la mesa. Sale más barato que el bar.")
+			else:
+				EventBus.toast_requested.emit("No te llega ni para lo de casa.")
+		"lampara":
+			if Needs.use_lamp():
+				EventBus.toast_requested.emit("Enciendes la lámpara. El ánimo sube.")
+			else:
+				EventBus.toast_requested.emit("La lámpara aún no es tuya.")
+		"aseo":
+			if Needs.wash():
+				EventBus.toast_requested.emit("Te lavas. El aseo sube.")
+		"suelo":
+			Needs.sleep_floor()
+			EventBus.toast_requested.emit("Descansas en el piso. La cama recupera más.")
+		_:
+			return false
+	return true
 
 
 func _near_marker(marker_id: String, reach: float) -> bool:

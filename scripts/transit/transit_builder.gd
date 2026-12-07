@@ -60,34 +60,49 @@ func _tunnel(parent: Node3D, a: Vector3, b: Vector3, length: float, flat: Vector
 	var mid := (a + b) * 0.5
 	var yaw := atan2(flat.x, flat.z)
 	var concrete := StandardMaterial3D.new()
-	concrete.albedo_color = Color(0.34, 0.32, 0.3)
+	concrete.albedo_color = Color(0.48, 0.45, 0.4)
 	concrete.roughness = 0.86
+	var tube_w := 16.0
 	var ceiling := MeshInstance3D.new()
+	ceiling.name = "TechoMetro"
 	var slab := BoxMesh.new()
-	slab.size = Vector3(8.2, 0.45, length + 16.0)
+	slab.size = Vector3(tube_w, 0.5, length + 16.0)
 	ceiling.mesh = slab
-	ceiling.position = mid + Vector3(0, 3.55, 0)
+	ceiling.position = mid + Vector3(0, 3.35, 0)
 	ceiling.rotation.y = yaw
 	ceiling.material_override = concrete
 	parent.add_child(ceiling)
-	for side in [-3.6, 3.6]:
+	var ceiling_top := ceiling.position.y + slab.size.y * 0.5
+	var gap := -0.12 - ceiling_top
+	if gap > 0.25:
+		var lid := MeshInstance3D.new()
+		lid.name = "TapaMetro"
+		var fill := BoxMesh.new()
+		fill.size = Vector3(tube_w, gap, length + 16.0)
+		lid.mesh = fill
+		lid.position = Vector3(mid.x, ceiling_top + gap * 0.5, mid.z)
+		lid.rotation.y = yaw
+		lid.material_override = concrete
+		parent.add_child(lid)
+	for side in [-7.7, 7.7]:
 		var wall := MeshInstance3D.new()
 		var panel := BoxMesh.new()
-		panel.size = Vector3(0.35, 3.3, length + 16.0)
+		panel.size = Vector3(0.4, 3.5, length + 16.0)
 		wall.mesh = panel
 		var lateral: Vector3 = Vector3(-flat.z, 0.0, flat.x).normalized() * side
-		wall.position = mid + lateral + Vector3(0, 1.7, 0)
+		wall.position = mid + lateral + Vector3(0, 1.65, 0)
 		wall.rotation.y = yaw
 		wall.material_override = concrete
 		parent.add_child(wall)
-	var steps := maxi(2, int(length / 18.0))
+	var steps := maxi(3, int(length / 14.0))
 	for i in steps:
 		var t := float(i) / float(steps - 1)
 		var lamp := OmniLight3D.new()
-		lamp.position = a.lerp(b, t) + Vector3(0, 2.4, 0)
-		lamp.light_color = Color(1.0, 0.84, 0.6)
-		lamp.light_energy = 1.6
-		lamp.omni_range = 12.0
+		lamp.name = "LuzTunel"
+		lamp.position = a.lerp(b, t) + Vector3(0, 2.85, 0)
+		lamp.light_color = Color(1.0, 0.8, 0.58)
+		lamp.light_energy = 2.05
+		lamp.omni_range = 16.0
 		parent.add_child(lamp)
 
 
@@ -123,9 +138,9 @@ func _platform(parent: Node3D, stop: Dictionary, kind: String) -> void:
 	if kind == "metro":
 		var lamp := OmniLight3D.new()
 		lamp.position = at + Vector3(0, 2.2, 1.5)
-		lamp.light_color = Color(1.0, 0.86, 0.62)
-		lamp.light_energy = 2.4
-		lamp.omni_range = 14.0
+		lamp.light_color = Color(1.0, 0.8, 0.58)
+		lamp.light_energy = 1.25
+		lamp.omni_range = 12.0
 		parent.add_child(lamp)
 
 

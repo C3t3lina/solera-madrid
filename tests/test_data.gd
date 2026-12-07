@@ -19,6 +19,10 @@ func run(_tree: SceneTree) -> Array:
 	out.append(TestUtil.check("horario_noche", ScheduleBook.activity_at(GameData.schedule("peaton_centro"), 23.0) == "idle_home"))
 	out.append(TestUtil.check("horario_madrugada", ScheduleBook.activity_at(GameData.schedule("peaton_centro"), 3.0) == "idle_home"))
 	out.append(TestUtil.check("input_interactuar", InputMap.has_action("interact") and InputMap.has_action("pause")))
+	var marker_ids: Array = []
+	for marker in GameData.city.get("markers", []):
+		marker_ids.append(str(marker.get("id", "")))
+	out.append(TestUtil.check("bucle_tiene_piso_bar_y_archivo", marker_ids.has("piso") and marker_ids.has("bar") and marker_ids.has("turno") and marker_ids.has("enseres"), str(marker_ids)))
 	return out
 
 

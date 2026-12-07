@@ -3,11 +3,16 @@ extends RefCounted
 func run(tree: SceneTree) -> Array:
 	var out: Array = []
 	var migrated := SaveGame.migrate({"money": 77})
-	out.append(TestUtil.check("migra_version_0", int(migrated.get("save_version")) == 1 and int(migrated.get("money")) == 77 and typeof(migrated.get("missions")) == TYPE_DICTIONARY))
+	out.append(TestUtil.check("migra_version_0", int(migrated.get("save_version")) == 2 and int(migrated.get("money")) == 77 and typeof(migrated.get("missions")) == TYPE_DICTIONARY and typeof(migrated.get("jornada")) == TYPE_DICTIONARY))
 	Economy.reset()
 	MissionManager.reset()
 	Wanted.reset()
 	Economy.credit(25, "test_save")
+	Needs.reset()
+	Needs.owned = ["cama"]
+	Needs.arrears = 25
+	Needs.flat_locked = true
+	Needs.hunger = 41.0
 	MissionManager.start("cronometro_arco")
 	Wanted.set_level(2)
 	var player = load("res://scenes/player/player.tscn").instantiate()
@@ -29,6 +34,7 @@ func run(tree: SceneTree) -> Array:
 	out.append(TestUtil.check("carga_mision", MissionManager.status_of("cronometro_arco") == "active"))
 	out.append(TestUtil.check("carga_posicion", player.global_position.distance_to(Vector3(12, 3, -4)) < 0.2, str(player.global_position)))
 	out.append(TestUtil.check("carga_salud", absf(player.health - 21.0) < 0.01, str(player.health)))
+	out.append(TestUtil.check("carga_jornada", Needs.owned.has("cama") and Needs.arrears == 25 and Needs.flat_locked and absf(Needs.hunger - 41.0) < 0.1, str(Needs.export_state())))
 	player.free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	return out

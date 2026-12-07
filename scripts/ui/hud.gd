@@ -4,6 +4,7 @@ var health_bar: ProgressBar
 var stamina_bar: ProgressBar
 var money_label: Label
 var needs_label: Label
+var needs_bars: Control
 var phone: Control
 var speed_label: Label
 var ammo_label: Label
@@ -37,6 +38,7 @@ func _process(delta: float) -> void:
 	stamina_bar.value = player.stamina
 	money_label.text = Economy.format_money()
 	needs_label.text = Needs.hud_text()
+	needs_bars.queue_redraw()
 	phone.refresh()
 	var riding := str(player.mode) == "transit" and player.carrier != null and is_instance_valid(player.carrier)
 	if riding:
@@ -87,7 +89,12 @@ func _build() -> void:
 	health_bar = _bar(root, Vector2(24, 22), Color(0.72, 0.22, 0.18))
 	stamina_bar = _bar(root, Vector2(24, 48), Color(0.78, 0.62, 0.28))
 	money_label = _label(root, Vector2(24, 78), 22)
-	needs_label = _label(root, Vector2(24, 104), 16)
+	needs_label = _label(root, Vector2(24, 104), 15)
+	needs_bars = NeedsBars.new()
+	needs_bars.position = Vector2(24, 128)
+	needs_bars.custom_minimum_size = Vector2(220, 28)
+	needs_bars.size = Vector2(220, 28)
+	root.add_child(needs_bars)
 	phone = preload("res://scripts/ui/phone_panel.gd").new()
 	phone.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	phone.offset_left = -274
@@ -95,7 +102,7 @@ func _build() -> void:
 	phone.offset_right = -16
 	phone.offset_bottom = -28
 	root.add_child(phone)
-	ammo_label = _label(root, Vector2(24, 132), 18)
+	ammo_label = _label(root, Vector2(24, 162), 18)
 	district_label = _label(root, Vector2(0, 22), 20)
 	district_label.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	district_label.offset_left = -360
@@ -169,6 +176,23 @@ func _label(parent: Control, at: Vector2, size: int) -> Label:
 	label.add_theme_constant_override("outline_size", 6)
 	parent.add_child(label)
 	return label
+
+
+class NeedsBars:
+	extends Control
+
+	func _draw() -> void:
+		var rows := [
+			[Needs.hunger, Color(0.86, 0.46, 0.22)],
+			[Needs.energy, Color(0.46, 0.62, 0.86)],
+			[Needs.hygiene, Color(0.38, 0.7, 0.62)],
+			[Needs.mood, Color(0.78, 0.48, 0.62)],
+		]
+		for i in rows.size():
+			var y := float(i) * 7.0
+			draw_rect(Rect2(0, y, 220, 5), Color(0.12, 0.09, 0.07, 0.72))
+			var amount := clampf(float(rows[i][0]) / 100.0, 0.0, 1.0)
+			draw_rect(Rect2(0, y, 220.0 * amount, 5), rows[i][1] as Color)
 
 
 class Stars:
