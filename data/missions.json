@@ -99,6 +99,50 @@
       "bond_delta": 8,
       "objective": "Vuelve con la respuesta a la Calle del Adobe.",
       "briefing": "La respuesta vuelve al casco, al final de la calle estrecha. Ahí se cierra."
+    },
+    {
+      "id": "olivar_norte",
+      "title": "El olivo del norte",
+      "giver": "guarda_olivar",
+      "type": "reach_point",
+      "marker": "olivar_norte",
+      "radius": 8.0,
+      "time_limit": 0,
+      "reward": 60,
+      "bond_id": "guarda_olivar",
+      "bond_delta": 4,
+      "objective": "Llega al olivo del norte del parque.",
+      "briefing": "El parque grande del norte está vacío. Empieza por el olivo del lado norte."
+    },
+    {
+      "id": "olivar_este",
+      "title": "El claro del este",
+      "giver": "guarda_olivar",
+      "type": "reach_point",
+      "marker": "olivar_este",
+      "radius": 8.0,
+      "time_limit": 0,
+      "requires": "olivar_norte",
+      "reward": 90,
+      "bond_id": "guarda_olivar",
+      "bond_delta": 4,
+      "objective": "Cruza el parque hasta el claro del este.",
+      "briefing": "Sigue entre los árboles hasta el claro del este. No hace falta correr."
+    },
+    {
+      "id": "olivar_vuelta",
+      "title": "La vuelta al olivar",
+      "giver": "guarda_olivar",
+      "type": "reach_point",
+      "marker": "olivar_vuelta",
+      "radius": 8.0,
+      "time_limit": 0,
+      "requires": "olivar_este",
+      "reward": 140,
+      "bond_id": "guarda_olivar",
+      "bond_delta": 6,
+      "objective": "Vuelve al sendero junto al banco del olivar.",
+      "briefing": "Cierra el paseo en el sendero, junto al banco. Ahí se cobra."
     }
   ]
 }

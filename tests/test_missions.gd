@@ -88,6 +88,23 @@ func run(_tree: SceneTree) -> Array:
 	var closing_cash := Economy.balance
 	MissionManager.tick(0.1, _reach(CityLayout.marker_position(GameData.city, "archivo_casco")))
 	out.append(TestUtil.check("cadena_paga_al_cerrar", MissionManager.status_of("pozo_cierre") == "completed" and Economy.balance == closing_cash + 180, str(Economy.balance)))
+	MissionManager.reset()
+	Economy.reset()
+	Bonds.reset()
+	var norte := CityLayout.marker_position(GameData.city, "olivar_norte")
+	var este := CityLayout.marker_position(GameData.city, "olivar_este")
+	var vuelta := CityLayout.marker_position(GameData.city, "olivar_vuelta")
+	out.append(TestUtil.check("olivar_esta_en_el_parque", CityLayout.district_at(GameData.city, norte.x, norte.z).id == "parque" and CityLayout.district_at(GameData.city, este.x, este.z).id == "parque" and CityLayout.district_at(GameData.city, vuelta.x, vuelta.z).id == "parque"))
+	var paseo := MissionManager.offer_from_giver("guarda_olivar")
+	out.append(TestUtil.check("olivar_empieza_al_norte", paseo == "olivar_norte", paseo))
+	out.append(TestUtil.check("olivar_no_salta", MissionManager.offer_from_giver("guarda_olivar") == ""))
+	MissionManager.tick(0.1, _reach(norte))
+	out.append(TestUtil.check("olivar_sigue_al_este", MissionManager.offer_from_giver("guarda_olivar") == "olivar_este"))
+	MissionManager.tick(0.1, _reach(este))
+	out.append(TestUtil.check("olivar_pide_la_vuelta", MissionManager.offer_from_giver("guarda_olivar") == "olivar_vuelta"))
+	var olivar_cash := Economy.balance
+	MissionManager.tick(0.1, _reach(vuelta))
+	out.append(TestUtil.check("olivar_paga_al_volver", MissionManager.status_of("olivar_vuelta") == "completed" and Economy.balance == olivar_cash + 140, str(Economy.balance)))
 	return out
 
 

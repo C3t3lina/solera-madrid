@@ -75,7 +75,11 @@
     {"id": "plaza_pozo", "position": [-112, 0.2, 154]},
     {"id": "dehesa_banco", "position": [78, 0.2, 176]},
     {"id": "archivo_casco", "position": [-150, 0.2, 178]},
-    {"id": "archivero", "position": [-158, 0.2, 136], "character_id": "archivero_pozo"}
+    {"id": "archivero", "position": [-158, 0.2, 136], "character_id": "archivero_pozo"},
+    {"id": "guarda_olivar", "position": [-30, 0.2, -110], "character_id": "guarda_olivar"},
+    {"id": "olivar_norte", "position": [-50, 0.2, -130]},
+    {"id": "olivar_este", "position": [90, 0.2, -118]},
+    {"id": "olivar_vuelta", "position": [-8, 0.2, -96]}
   ],
   "traffic_loops": [
     {

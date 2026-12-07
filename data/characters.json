@@ -57,6 +57,20 @@
         "skin": "#c99578",
         "hair": "#3a3028"
       }
+    },
+    "guarda_olivar": {
+      "display_name": "Remedios Hojal",
+      "title": "Guarda del Olivar",
+      "archetype": "warden",
+      "height": 1.7,
+      "body": "casual_f",
+      "palette": {
+        "suit": "#3f6b3a",
+        "shirt": "#efe6d2",
+        "pants": "#3a3428",
+        "skin": "#c99578",
+        "hair": "#2a241c"
+      }
     }
   }
 }
