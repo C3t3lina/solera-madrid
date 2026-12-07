@@ -51,6 +51,10 @@ Los GLB vestidos no traen clips. Las animaciones de la biblioteca (otro esquelet
 | Pasos en hormigón y puñetazo | Impact Sounds (`footstep_concrete_*.ogg`, `impact_punch_medium_000.ogg`) | Kenney | CC0 1.0 |
 | Motor, disparo, sirena y cama urbana | `assets/audio/original/*.wav` | Generados para SOLERA (no son grabaciones de terceros) | Código y audio originales, MIT con el resto del proyecto |
 
+## Transporte
+
+El ferrocarril, el ómnibus y el subterráneo son mallas hechas para este prototipo (cajas, cristal y rótulos). No usan logotipos ni nombres de operadores reales. Los nombres viven en `data/transit.json`.
+
 ## Materiales y mallas hechas para este prototipo
 
 Cristal, agua, farolas, bancos, papeleras, bolardos, arco y fuente siguen siendo mallas hechas para este prototipo. El cielo en partida es `ProceduralSkyMaterial`: mediodía, atardecer y noche los mueve el reloj, con una luz de relleno para que las fachadas no queden negras cuando el GI no ha convergido. El HDRI de Poly Haven sigue en el repositorio y no es el cielo de la partida. Las fachadas son bloques con zócalo de piedra, bajo comercial, persianas, rótulos inventados, balcones de barrotes y cornisas.

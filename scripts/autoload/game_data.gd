@@ -14,6 +14,7 @@ var weapons: Dictionary = {}
 var crowd: Dictionary = {}
 var signs: Dictionary = {}
 var world: Dictionary = {}
+var transit: Dictionary = {}
 
 func _ready() -> void:
 	reload()
@@ -36,6 +37,7 @@ func reload() -> void:
 	crowd = _load("res://data/crowd.json")
 	signs = _load("res://data/signs.json")
 	world = _load("res://data/world.json")
+	transit = _load("res://data/transit.json")
 
 
 func _load(path: String) -> Dictionary:

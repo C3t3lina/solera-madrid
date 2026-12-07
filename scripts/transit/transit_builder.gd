@@ -1,0 +1,140 @@
+extends RefCounted
+## Coloca vías, paradas, bocas y los tres vehículos a partir de data/transit.json.
+
+const CARRIER := preload("res://scripts/transit/carrier.gd")
+
+
+func build(parent: Node3D) -> void:
+	var data: Dictionary = GameData.transit
+	for line in data.get("lines", []):
+		_dress(parent, line)
+		var carrier := CARRIER.new()
+		carrier.name = "Transit_%s" % str(line.get("id", "linea"))
+		parent.add_child(carrier)
+		carrier.setup(line)
+
+
+func _dress(parent: Node3D, line: Dictionary) -> void:
+	var kind := str(line.get("kind", "bus"))
+	var stops: Array = line.get("stops", [])
+	if stops.size() >= 2:
+		_link(parent, stops, kind)
+	for stop in stops:
+		_platform(parent, stop, kind)
+	for mouth in line.get("mouths", []):
+		_mouth(parent, mouth)
+
+
+func _link(parent: Node3D, stops: Array, kind: String) -> void:
+	for i in stops.size():
+		var a := _vec(stops[i])
+		var b := _vec(stops[(i + 1) % stops.size()])
+		if kind != "bus" and i == stops.size() - 1 and stops.size() == 2:
+			pass
+		var mid := (a + b) * 0.5
+		var flat := Vector3(b.x - a.x, 0.0, b.z - a.z)
+		var length := flat.length()
+		if length < 1.0:
+			continue
+		var rail := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		var width := 3.2 if kind == "train" else 2.4
+		if kind == "metro":
+			width = 3.6
+		box.size = Vector3(width, 0.12, length)
+		rail.mesh = box
+		rail.position = mid
+		rail.rotation.y = atan2(flat.x, flat.z)
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color(0.22, 0.2, 0.18) if kind != "metro" else Color(0.16, 0.15, 0.14)
+		mat.roughness = 0.8
+		rail.material_override = mat
+		parent.add_child(rail)
+		if kind != "bus":
+			break
+
+
+func _platform(parent: Node3D, stop: Dictionary, kind: String) -> void:
+	var at := _vec(stop)
+	var pad := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = Vector3(4.2, 0.28, 10.0) if kind != "bus" else Vector3(1.4, 0.18, 3.2)
+	pad.mesh = box
+	pad.position = at + Vector3(0, 0.12, 2.2 if kind != "bus" else 2.0)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.72, 0.68, 0.6) if kind != "metro" else Color(0.55, 0.5, 0.42)
+	pad.material_override = mat
+	parent.add_child(pad)
+	var body := StaticBody3D.new()
+	body.collision_layer = Layers.WORLD
+	body.collision_mask = 0
+	body.position = pad.position
+	var shape := CollisionShape3D.new()
+	var solid := BoxShape3D.new()
+	solid.size = box.size
+	shape.shape = solid
+	body.add_child(shape)
+	parent.add_child(body)
+	var sign := Label3D.new()
+	sign.text = str(stop.get("name", "Parada"))
+	sign.font_size = 48
+	sign.pixel_size = 0.012
+	sign.position = at + Vector3(0, 2.4, 2.4)
+	sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	sign.modulate = Color(0.96, 0.9, 0.72)
+	parent.add_child(sign)
+	if kind == "metro":
+		var lamp := OmniLight3D.new()
+		lamp.position = at + Vector3(0, 2.2, 1.5)
+		lamp.light_color = Color(1.0, 0.86, 0.62)
+		lamp.light_energy = 2.4
+		lamp.omni_range = 14.0
+		parent.add_child(lamp)
+
+
+func _mouth(parent: Node3D, mouth: Dictionary) -> void:
+	var at := _vec(mouth)
+	var head := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = Vector3(3.4, 2.8, 2.2)
+	head.mesh = box
+	head.position = at + Vector3(0, 1.4, 0)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.78, 0.5, 0.18)
+	mat.roughness = 0.55
+	head.material_override = mat
+	parent.add_child(head)
+	var sign := Label3D.new()
+	sign.text = str(mouth.get("name", "Boca"))
+	sign.font_size = 40
+	sign.pixel_size = 0.012
+	sign.position = at + Vector3(0, 3.3, 0)
+	sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	parent.add_child(sign)
+	var depth := 8
+	for step in depth:
+		var t := float(step) / float(depth - 1)
+		var stair := StaticBody3D.new()
+		stair.collision_layer = Layers.WORLD
+		stair.collision_mask = 0
+		stair.position = at + Vector3(0, -t * 8.0, -t * 12.0)
+		var shape := CollisionShape3D.new()
+		var solid := BoxShape3D.new()
+		solid.size = Vector3(2.4, 0.35, 1.6)
+		shape.shape = solid
+		stair.add_child(shape)
+		parent.add_child(stair)
+		var mesh := MeshInstance3D.new()
+		var step_box := BoxMesh.new()
+		step_box.size = solid.size
+		mesh.mesh = step_box
+		mesh.position = stair.position
+		var stone := StandardMaterial3D.new()
+		stone.albedo_color = Color(0.62, 0.58, 0.5)
+		mesh.material_override = stone
+		parent.add_child(mesh)
+
+
+func _vec(stop: Dictionary) -> Vector3:
+	var pos: Array = stop.get("position", [0, 0, 0])
+	return Vector3(float(pos[0]), float(pos[1]), float(pos[2]))

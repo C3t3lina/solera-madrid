@@ -2,6 +2,7 @@ extends CharacterBody3D
 
 var mode := "foot"
 var car: SoleraCar = null
+var carrier: Node = null
 var health := 55.0
 var max_health := 55.0
 var stamina := 7.5
@@ -78,9 +79,16 @@ func _physics_process(delta: float) -> void:
 		if Input.is_action_just_pressed("interact"):
 			_exit_car(false)
 		return
+	if mode == "transit":
+		_update_camera()
+		if Input.is_action_just_pressed("interact"):
+			_leave_transit()
+		return
 	_on_foot(delta)
 	if Input.is_action_just_pressed("interact"):
 		if _try_needs():
+			return
+		if _try_transit():
 			return
 		_try_enter_or_talk()
 
@@ -200,6 +208,53 @@ func _begin_reload() -> void:
 	ammo_reserve -= take
 	ammo_mag += take
 	EventBus.toast_requested.emit(GameData.t("reloading"))
+
+
+func _try_transit() -> bool:
+	var best: Node = null
+	var best_d := 6.5
+	for node in get_tree().get_nodes_in_group("transit"):
+		if not node.has_method("can_board") or not node.can_board(self):
+			continue
+		var dist := global_position.distance_to(node.global_position)
+		if dist < best_d:
+			best = node
+			best_d = dist
+	if best == null:
+		return false
+	if not best.board(self):
+		return false
+	var note := "Subes a %s." % str(best.line_name)
+	if Wanted.level > 0:
+		note += " La búsqueda sigue a bordo."
+	EventBus.toast_requested.emit(note)
+	return true
+
+
+func _leave_transit() -> void:
+	if carrier == null or not is_instance_valid(carrier):
+		mode = "foot"
+		carrier = null
+		return
+	if not carrier.can_alight():
+		EventBus.toast_requested.emit("Las puertas están cerradas.")
+		return
+	var spot: Vector3 = carrier.alight_spot()
+	var city := get_tree().get_first_node_in_group("city")
+	if city == null:
+		city = get_tree().current_scene
+	reparent(city)
+	global_position = spot
+	velocity = Vector3.ZERO
+	mode = "foot"
+	collision_layer = Layers.PLAYER
+	collision_mask = Layers.WORLD | Layers.VEHICLE | Layers.CHARACTER
+	var where := ""
+	if carrier.has_method("current_stop_name"):
+		where = str(carrier.current_stop_name())
+	carrier.rider = null
+	carrier = null
+	EventBus.toast_requested.emit("Bajas en %s." % where)
 
 
 func _try_enter_or_talk() -> void:
@@ -367,7 +422,7 @@ func _look_pad(delta: float) -> void:
 		look_y = 0.0
 	yaw -= look_x * 2.2 * delta
 	pitch = clampf(pitch - look_y * 1.6 * delta, -0.85, 0.45)
-	if mode == "foot":
+	if mode == "foot" or mode == "transit":
 		_update_camera()
 	elif car != null and is_instance_valid(car) and car.has_node("DriveCam"):
 		car.get_node("DriveCam").rotation.x = -0.22 + pitch * 0.35

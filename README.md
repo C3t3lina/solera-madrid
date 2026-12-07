@@ -35,7 +35,7 @@ Luego ábrela con clic derecho → Abrir.
 | Zoom | Rueda |
 | Correr | Shift (gasta aire) |
 | Saltar | Espacio |
-| Hablar, subir o bajar del coche, comer o dormir | E |
+| Hablar, subir o bajar del coche, del tren, del ómnibus o del subterráneo, comer o dormir | E |
 | Móvil HILO | H, y E sobre un nudo |
 | Golpear | F |
 | Disparar | Clic izquierdo |

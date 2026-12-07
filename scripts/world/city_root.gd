@@ -15,6 +15,7 @@ func _ready() -> void:
 	_population()
 	_player()
 	_flat()
+	preload("res://scripts/transit/transit_builder.gd").new().build(self)
 	var director := preload("res://scripts/npcs/police_director.gd").new()
 	director.name = "PoliceDirector"
 	add_child(director)

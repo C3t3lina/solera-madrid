@@ -38,12 +38,16 @@ func _process(delta: float) -> void:
 	money_label.text = Economy.format_money()
 	needs_label.text = Needs.hud_text()
 	phone.refresh()
+	var riding := str(player.mode) == "transit" and player.carrier != null and is_instance_valid(player.carrier)
+	if riding:
+		speed_label.visible = true
+		speed_label.text = str(player.carrier.hud_line())
 	var driving := str(player.mode) == "driving" and player.car != null and is_instance_valid(player.car)
 	if driving:
 		var kmh := int(player.car.linear_velocity.length() * 3.6)
 		speed_label.text = "%d %s" % [kmh, GameData.t("kmh")]
 		speed_label.visible = true
-	else:
+	elif not riding:
 		speed_label.visible = false
 	if str(player.weapon) == "pistol":
 		ammo_label.visible = true
