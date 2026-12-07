@@ -43,7 +43,7 @@ static func exposure(hour: float) -> float:
 	var night := night_amount(hour)
 	var elev := elevation(hour)
 	var dusk := clampf(1.0 - absf(elev) * 1.5, 0.0, 1.0) * (1.0 - night)
-	return lerpf(1.22, 0.7, night) + dusk * 0.05
+	return lerpf(1.1, 0.64, night) + dusk * 0.08
 
 
 static func grade(hour: float) -> Dictionary:

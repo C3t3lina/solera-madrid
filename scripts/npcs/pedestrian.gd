@@ -5,6 +5,7 @@ var schedule_id := "peaton_centro"
 var palette: Dictionary = {}
 var brain := PedestrianBrain.new()
 var health := 36.0
+var places: Dictionary = {}
 
 func _ready() -> void:
 	add_to_group("npc")
@@ -35,6 +36,10 @@ func set_route(points: PackedVector3Array) -> void:
 	brain.set_route(points)
 
 
+func set_places(home: Vector3, work: Vector3, eat: Vector3) -> void:
+	places = {"home": home, "work": work, "eat": eat}
+
+
 func hurt(amount: float, from: Vector3) -> void:
 	health -= amount
 	brain.flee_from(from, GameData.num("npc.flee_seconds", 5.5))
@@ -44,7 +49,7 @@ func hurt(amount: float, from: Vector3) -> void:
 
 func _physics_process(delta: float) -> void:
 	var activity := GameClock.activity(schedule_id)
-	var step: Dictionary = brain.update(global_position, delta, activity)
+	var step: Dictionary = brain.update(global_position, delta, activity, places)
 	var wish: Vector3 = step.get("velocity", Vector3.ZERO)
 	velocity.x = wish.x
 	velocity.z = wish.z

@@ -34,8 +34,12 @@ func start(mission_id: String) -> bool:
 
 
 func offer_from_giver(character_id: String) -> String:
+	if Bonds.refuses(character_id):
+		return ""
 	for mission in GameData.missions:
 		if str(mission.get("giver", "")) != character_id:
+			continue
+		if not _unlocked(mission):
 			continue
 		var mission_id := str(mission.get("id", ""))
 		var status := str(states.get(mission_id, {}).get("status", ""))
@@ -60,6 +64,10 @@ func tick(delta: float, ctx: Dictionary) -> void:
 			_tick_deliver(mission, delta, ctx)
 		elif kind == "reach_point":
 			_tick_reach(mission, delta, ctx)
+		elif kind == "hilo":
+			_tick_hilo(mission, ctx)
+		elif kind == "reach_clean":
+			_tick_reach_clean(mission, ctx)
 
 
 func active_marker_positions() -> Array:
@@ -68,7 +76,10 @@ func active_marker_positions() -> Array:
 		var mission_id := str(mission.get("id", ""))
 		if status_of(mission_id) != "active":
 			continue
-		points.append(CityLayout.marker_position(GameData.city, str(mission.get("marker", ""))))
+		var marker_id := str(mission.get("marker", ""))
+		if marker_id == "":
+			continue
+		points.append(CityLayout.marker_position(GameData.city, marker_id))
 	return points
 
 
@@ -145,10 +156,42 @@ func _tick_reach(mission: Dictionary, delta: float, ctx: Dictionary) -> void:
 		_complete(mission)
 
 
+func _tick_hilo(mission: Dictionary, ctx: Dictionary) -> void:
+	if str(ctx.get("hilo_kind", "")) != str(mission.get("hilo_kind", "")):
+		return
+	if str(ctx.get("hilo_kind", "")) == "":
+		return
+	_complete(mission)
+
+
+func _tick_reach_clean(mission: Dictionary, ctx: Dictionary) -> void:
+	var target: Vector3 = CityLayout.marker_position(GameData.city, str(mission.get("marker", "")))
+	var player_pos: Vector3 = ctx.get("player_position", Vector3(99999, 0, 99999))
+	if player_pos.distance_to(target) > float(mission.get("radius", 6.0)):
+		return
+	if int(ctx.get("wanted_level", 0)) > 0:
+		return
+	_complete(mission)
+
+
+func _unlocked(mission: Dictionary) -> bool:
+	var required := str(mission.get("requires", ""))
+	if required != "" and status_of(required) != "completed":
+		return false
+	var min_bond := int(mission.get("min_bond", 0))
+	if min_bond <= 0:
+		return true
+	var bond_id := str(mission.get("bond_id", mission.get("giver", "")))
+	return Bonds.score_of(bond_id) >= min_bond
+
+
 func _complete(mission: Dictionary) -> void:
 	var mission_id := str(mission.get("id", ""))
 	states[mission_id]["status"] = "completed"
 	Economy.credit(int(mission.get("reward", 0)), "mision:%s" % mission_id)
+	var bond_id := str(mission.get("bond_id", ""))
+	if bond_id != "":
+		Bonds.add(bond_id, int(mission.get("bond_delta", 0)))
 	EventBus.mission_completed.emit(mission_id)
 	EventBus.toast_requested.emit("%s %s" % [GameData.t("mission_ok"), str(mission.get("title", ""))])
 
@@ -172,6 +215,8 @@ func _world_context() -> Dictionary:
 		"vehicle_position": Vector3.ZERO,
 		"vehicle_speed": 0.0,
 		"mission_vehicle_alive": _mission_vehicle_alive(),
+		"hilo_kind": Hilo.recent_kind(),
+		"wanted_level": Wanted.level,
 	}
 	var car = player.get("car")
 	if car != null and is_instance_valid(car) and str(player.get("mode")) == "driving":

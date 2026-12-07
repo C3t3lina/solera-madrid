@@ -29,6 +29,20 @@
         "skin": "#d7a27a",
         "hair": "#4a4038"
       }
+    },
+    "vecina_teja": {
+      "display_name": "Casilda Requena",
+      "title": "Vecina de la Teja",
+      "archetype": "neighbor",
+      "height": 1.66,
+      "body": "casual_f",
+      "palette": {
+        "suit": "#8a5a3a",
+        "shirt": "#f0e2c8",
+        "pants": "#3e342c",
+        "skin": "#c99578",
+        "hair": "#2c241c"
+      }
     }
   }
 }

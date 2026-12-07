@@ -256,18 +256,23 @@ func _paint_model(visual: Node) -> void:
 		var existing := mesh_node.get_active_material(0)
 		if existing is StandardMaterial3D:
 			mat = (existing as StandardMaterial3D).duplicate() as StandardMaterial3D
-		if str(mesh_node.name).contains("wheel"):
+		if str(mesh_node.name).to_lower().contains("wheel"):
 			mat.albedo_color = Color(0.08, 0.08, 0.09)
 			mat.metallic = 0.05
 			mat.roughness = 0.86
 			mat.clearcoat_enabled = false
 		else:
-			mat.albedo_color = lifted
-			mat.metallic = 0.25
-			mat.roughness = 0.32
+			if mat.albedo_texture == null:
+				mat.albedo_color = lifted
+			else:
+				mat.albedo_color = paint.lerp(Color.WHITE, 0.35)
+			mat.metallic = 0.62
+			mat.roughness = 0.3
 			mat.clearcoat_enabled = true
-			mat.clearcoat = 0.9
-			mat.clearcoat_roughness = 0.16
+			mat.clearcoat = 1.0
+			mat.clearcoat_roughness = 0.12
+			mat.rim_enabled = true
+			mat.rim = 0.16
 		mesh_node.material_override = mat
 	_glass_and_plate(visual)
 

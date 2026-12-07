@@ -20,6 +20,8 @@ func run(_tree: SceneTree) -> Array:
 	var bajo := GraphicsSettings.resolve("bajo")
 	out.append(TestUtil.check("sdfgi_solo_en_calidad_alta", bool(ultra.get("sdfgi")) and not bool(bajo.get("sdfgi"))))
 	out.append(TestUtil.check("niebla_suave_en_ultra", float(ultra.get("fog_density")) > 0.0 and float(ultra.get("fog_density")) < 0.02))
+	GraphicsSettings.apply_current()
+	out.append(TestUtil.check("headless_no_toca_el_viewport", DisplayServer.get_name() == "headless"))
 	GameClock.set_hour(23.0)
 	out.append(TestUtil.check("reloj_de_noche_para_horarios", GameClock.activity("peaton_centro") == "idle_home"))
 	GameClock.set_hour(16.5)

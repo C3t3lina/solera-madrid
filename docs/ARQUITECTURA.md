@@ -48,7 +48,7 @@ Una entrada en `data/vehicles.json` (nombre) y, si cambia el rendimiento, númer
 
 ## Guardado
 
-`save_version` actual: **2**. Campos: dinero, libro, búsqueda, hora, misiones, pose del jugador (posición, vida, munición, arma, aire) y la jornada (hambre, energía, aseo, ánimo, enseres, canon pendiente).
+`save_version` actual: **3**. Campos: dinero, libro, búsqueda, hora, misiones, pose del jugador (posición, vida, munición, arma, aire), la jornada (hambre, energía, aseo, ánimo, enseres, canon pendiente) y el trato (puntuación por id de personaje).
 
 Para la versión 2: en `SaveGame.migrate`, si `version < 2`, rellena los campos nuevos y sube `CURRENT_VERSION`. Añade un test con un JSON viejo. No borres el camino desde la versión 0.
 

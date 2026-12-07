@@ -53,7 +53,9 @@
     {"id": "piso", "position": [-36, 0.2, 20]},
     {"id": "enseres", "position": [-40, 0.2, 16]},
     {"id": "turno", "position": [-52, 0.2, -14]},
-    {"id": "favor", "position": [16, 0.2, 14]}
+    {"id": "favor", "position": [16, 0.2, 14]},
+    {"id": "vecina", "position": [-28, 0.2, 30], "character_id": "vecina_teja"},
+    {"id": "banco_olivo", "position": [10, 0.2, -108]}
   ],
   "traffic_loops": [
     {

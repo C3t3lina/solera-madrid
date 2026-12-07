@@ -61,13 +61,8 @@ func apply_current() -> void:
 func _apply_viewport(viewport: Viewport) -> void:
 	var scale := clampf(float(current.get("scale", 1.0)), 0.5, 1.0)
 	viewport.scaling_3d_scale = scale
-	match str(current.get("fsr", "off")):
-		"fsr1":
-			viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR
-		"fsr2":
-			viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2
-		_:
-			viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
+	viewport.scaling_3d_mode = _scaling_mode(str(current.get("fsr", "off")))
+	viewport.use_debanding = bool(current.get("ssao", false))
 	match str(current.get("aa", "off")):
 		"fxaa":
 			viewport.msaa_3d = Viewport.MSAA_DISABLED
@@ -95,19 +90,52 @@ func _apply_environment(env_node: WorldEnvironment) -> void:
 	env.tonemap_exposure = float(current.get("exposure", 1.0))
 	env.ssao_enabled = bool(current.get("ssao", false))
 	env.ssao_radius = float(current.get("ssao_radius", 1.2))
-	env.ssao_intensity = float(current.get("ssao_intensity", 1.4))
+	env.ssao_intensity = float(current.get("ssao_intensity", 1.0))
+	env.ssao_power = 1.4
+	env.ssao_light_affect = 0.35
 	env.ssil_enabled = bool(current.get("ssil", false))
+	env.ssil_radius = float(current.get("ssil_radius", 3.5))
+	env.ssil_intensity = float(current.get("ssil_intensity", 0.35))
 	env.ssr_enabled = bool(current.get("ssr", false))
 	env.ssr_max_steps = int(current.get("ssr_steps", 32))
+	env.ssr_fade_in = 0.08
+	env.ssr_fade_out = 1.6
 	env.glow_enabled = bool(current.get("glow", false))
+	env.glow_intensity = float(current.get("glow_intensity", 0.3))
+	env.glow_bloom = float(current.get("glow_bloom", 0.08))
+	env.glow_hdr_threshold = 1.05
+	env.glow_hdr_scale = 1.1
 	env.volumetric_fog_enabled = bool(current.get("volumetric_fog", false))
-	var fog := float(current.get("fog_density", 0.006))
+	var fog := float(current.get("fog_density", 0.004))
 	env.volumetric_fog_density = fog
+	env.volumetric_fog_albedo = Color(0.74, 0.68, 0.58)
+	env.volumetric_fog_length = 128.0
+	env.volumetric_fog_ambient_inject = 0.28
+	env.volumetric_fog_gi_inject = 0.55 if bool(current.get("sdfgi", false)) else 0.0
 	env.set_meta("fog_density_base", fog)
 	env.sdfgi_enabled = bool(current.get("sdfgi", false))
 	env.sdfgi_cascades = int(current.get("sdfgi_cascades", 4))
-	env.sdfgi_min_cell_size = 0.45
+	env.sdfgi_min_cell_size = 0.55 if bool(current.get("sdfgi", false)) else 0.8
 	env.sdfgi_use_occlusion = true
+	env.sdfgi_energy = float(current.get("sdfgi_energy", 1.0))
+	env.sdfgi_bounce_feedback = 0.45
+	env.sdfgi_y_scale = Environment.SDFGI_Y_SCALE_75_PERCENT
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+
+
+func _scaling_mode(requested: String) -> int:
+	# MetalFX solo existe como escalado real en macOS. En el resto, FSR2.
+	if requested == "fsr2" and OS.get_name() == "macOS":
+		return Viewport.SCALING_3D_MODE_METALFX_TEMPORAL
+	match requested:
+		"fsr1":
+			return Viewport.SCALING_3D_MODE_FSR
+		"fsr2":
+			return Viewport.SCALING_3D_MODE_FSR2
+		"metalfx":
+			return Viewport.SCALING_3D_MODE_METALFX_TEMPORAL
+		_:
+			return Viewport.SCALING_3D_MODE_BILINEAR
 
 
 func _apply_sun(sun: DirectionalLight3D) -> void:

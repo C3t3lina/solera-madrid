@@ -94,6 +94,8 @@ Entregas comprobables:
 
 ## Fase 11 — Realismo gráfico
 
+El prototipo ya enciende, según el preset: SDFGI, SSR, SSAO, SSIL, niebla volumétrica, glow, tonemap AgX y TAA. Bajo y Medio bajan eso. El escalado es FSR; en macOS, FSR2 del preset Alto pasa a MetalFX temporal. Siguiente en esta fase:
+
 - Personajes con mallas reales. Mientras no haya modelos CC0 riggeados, se puede usar Mixamo **solo si el autor del proyecto los descarga con su cuenta de Adobe**. El juego no debe fallar si esa carpeta está vacía: el cuerpo procedural sigue siendo el respaldo.
 - LOD por distancia en fachadas, coches y árboles.
 - Streaming de distritos: cargar y soltar manzanas según el jugador, con un presupuesto de memoria.
@@ -148,7 +150,7 @@ Piezas del diseño:
 - **Tratos:** relación con personajes inventados, solo con nombres de `data/characters.json` o de listas de ficción. Un trato alto abre un favor; uno bajo cierra una puerta.
 - **Rutinas:** los NPC ya tienen franjas en `schedules.json` (paseo de día, casa de noche). La jornada las amplía: comer, trabajar, volver. HILO puede leer la ficha, que sale de esa rutina.
 
-Prototipo jugable: hambre, energía, aseo y ánimo en el HUD; desmayo; comer en el bar o en la mesa; lavarse en el piso; dormir en la cama (o en el suelo, que recupera menos); comprar cama, mesa y lámpara; un turno de archivo que paga y un favor que paga más y sube la búsqueda si te ven. El canon se cobra al cambiar el día. Si no llega el dinero, el piso se cierra hasta pagar la deuda en la puerta. El bucle es archivo, cobrar, comer, dormir y pagar. Los peatones trabajan a media mañana y vuelven a casa de noche. Los tratos entre personajes siguen solo en este diseño.
+Prototipo jugable: hambre, energía, aseo y ánimo en el HUD; desmayo; comer en el bar o en la mesa; lavarse en el piso; dormir en la cama (o en el suelo, que recupera menos); comprar cama, mesa y lámpara; un turno de archivo que paga y un favor que paga más y sube la búsqueda si te ven. El canon se cobra al cambiar el día. Si no llega el dinero, el piso se cierra hasta pagar la deuda en la puerta. El bucle es archivo, cobrar, comer, dormir y pagar. Los peatones van al trabajo por la mañana, al bar a media tarde y a casa de noche. Hablar sube el trato; llegar con búsqueda alta lo baja, y si queda muy bajo cierra la puerta. La vecina da dos encargos opcionales: apagar una caja de la manzana con HILO, y después un paseo hasta el banco del parque sin estrellas.
 
 ## Transporte — modelos usados
 

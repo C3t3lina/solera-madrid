@@ -155,8 +155,28 @@ func _use_model(path: String, model_scale: float, yaw: float) -> bool:
 	model.scale = Vector3.ONE * model_scale
 	if kind == "bus":
 		model.position.y = 1.35
+	_touch_pbr(model)
 	add_child(model)
 	return true
+
+
+func _touch_pbr(model: Node) -> void:
+	for node in model.find_children("*", "MeshInstance3D", true, false):
+		var mesh_node := node as MeshInstance3D
+		var existing := mesh_node.get_active_material(0)
+		if not existing is StandardMaterial3D:
+			continue
+		var mat := (existing as StandardMaterial3D).duplicate() as StandardMaterial3D
+		if mat.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+			mat.roughness = minf(mat.roughness, 0.08)
+			mat.metallic = maxf(mat.metallic, 0.04)
+		else:
+			mat.roughness = clampf(mat.roughness, 0.28, 0.72)
+			mat.metallic = maxf(mat.metallic, 0.12)
+			mat.clearcoat_enabled = true
+			mat.clearcoat = 0.35
+			mat.clearcoat_roughness = 0.22
+		mesh_node.material_override = mat
 
 
 func _build_bus() -> void:

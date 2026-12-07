@@ -270,12 +270,53 @@ func _try_enter_or_talk() -> void:
 	if best != null:
 		_enter_car(best)
 		return
+	var person := _nearest_talk(2.4)
+	if person != null and person.has_method("talk"):
+		person.talk()
+
+
+func interact_hint() -> String:
+	var piece := _nearest_home_use(2.15)
+	if piece != null:
+		match str(piece.get_meta("accion", "")):
+			"puerta":
+				return "E  Canon"
+			"cama":
+				return "E  Cama"
+			"mesa":
+				return "E  Mesa"
+			"lampara":
+				return "E  Lámpara"
+			"aseo":
+				return "E  Lavabo"
+	if _near_marker("bar", 3.4):
+		return "E  Bar"
+	if _near_marker("enseres", 3.2):
+		return "E  Enseres"
+	if _near_marker("turno", 3.2):
+		return "E  Archivo"
+	if _near_marker("favor", 3.2):
+		return "E  Favor"
+	if _near_marker("piso", 3.4):
+		return "E  Descansar"
+	var person := _nearest_talk(2.4)
+	if person != null:
+		Bonds.focus_id = str(person.get("character_id"))
+		return "E  Hablar"
+	return ""
+
+
+func _nearest_talk(reach: float) -> Node3D:
+	var best: Node3D = null
+	var best_d := reach
 	for node in get_tree().get_nodes_in_group("politician"):
-		if node.global_position.distance_to(global_position) > 2.4:
+		if not node is Node3D:
 			continue
-		if node.has_method("talk"):
-			node.talk()
-			return
+		var distance := global_position.distance_to((node as Node3D).global_position)
+		if distance < best_d:
+			best = node
+			best_d = distance
+	return best
 
 
 func _enter_car(next: SoleraCar) -> void:

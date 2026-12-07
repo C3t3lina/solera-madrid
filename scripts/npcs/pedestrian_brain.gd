@@ -22,7 +22,7 @@ func flee_from(origin: Vector3, seconds: float) -> void:
 	flee_left = maxf(flee_left, seconds)
 
 
-func update(position: Vector3, delta: float, activity: String) -> Dictionary:
+func update(position: Vector3, delta: float, activity: String, anchors_in: Dictionary = {}) -> Dictionary:
 	if state == "flee":
 		flee_left -= delta
 		var away := position - threat
@@ -32,7 +32,18 @@ func update(position: Vector3, delta: float, activity: String) -> Dictionary:
 		if flee_left <= 0.0:
 			state = "wander"
 		return {"velocity": away.normalized() * flee_speed, "state": "flee"}
-	if activity == "idle_home" or activity == "work":
+	var anchors: Dictionary = {}
+	if anchors_in.size() > 0:
+		anchors = anchors_in
+	var place := _place_for(activity)
+	if place != "" and anchors.has(place):
+		var goal: Vector3 = anchors[place]
+		var toward := goal - position
+		toward.y = 0.0
+		if toward.length() < 1.35:
+			return {"velocity": Vector3.ZERO, "state": "idle"}
+		return {"velocity": toward.normalized() * walk_speed, "state": place}
+	if activity == "idle_home" or activity == "work" or activity == "eat":
 		return {"velocity": Vector3.ZERO, "state": "idle"}
 	if route.is_empty():
 		return {"velocity": Vector3.ZERO, "state": "wander"}
@@ -53,3 +64,13 @@ func update(position: Vector3, delta: float, activity: String) -> Dictionary:
 	if to.length() < 0.05:
 		return {"velocity": Vector3.ZERO, "state": "wander"}
 	return {"velocity": to.normalized() * walk_speed, "state": "wander"}
+
+
+func _place_for(activity: String) -> String:
+	if activity == "work":
+		return "work"
+	if activity == "idle_home":
+		return "home"
+	if activity == "eat":
+		return "eat"
+	return ""

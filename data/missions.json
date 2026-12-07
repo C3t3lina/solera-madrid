@@ -28,6 +28,33 @@
       "fail_if_destroyed": false,
       "objective": "Llega al arco de la glorieta antes de que se agote el tiempo.",
       "briefing": "Cruza hasta el arco. El reloj no perdona y la Guardia tampoco."
+    },
+    {
+      "id": "nudo_manzana",
+      "title": "La caja de la manzana",
+      "giver": "vecina_teja",
+      "type": "hilo",
+      "hilo_kind": "manzana",
+      "reward": 160,
+      "bond_id": "vecina_teja",
+      "bond_delta": 16,
+      "objective": "Apaga una caja de la manzana con HILO.",
+      "briefing": "Quiere la manzana a oscuras. HILO, nudo manzana. Si te ven, la búsqueda sube."
+    },
+    {
+      "id": "paseo_limpio",
+      "title": "El paseo sin estrellas",
+      "giver": "vecina_teja",
+      "type": "reach_clean",
+      "marker": "banco_olivo",
+      "radius": 7.0,
+      "requires": "nudo_manzana",
+      "min_bond": 50,
+      "bond_id": "vecina_teja",
+      "bond_delta": 8,
+      "reward": 240,
+      "objective": "Llega al banco del parque sin que te busquen.",
+      "briefing": "Si traes estrellas, ni te acerques. El banco del parque, limpio."
     }
   ]
 }

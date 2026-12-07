@@ -4,7 +4,8 @@
     "peaton_centro": [
       {"from": 7, "to": 9, "activity": "wander"},
       {"from": 9, "to": 14, "activity": "work"},
-      {"from": 14, "to": 21, "activity": "wander"},
+      {"from": 14, "to": 16, "activity": "eat"},
+      {"from": 16, "to": 21, "activity": "wander"},
       {"from": 21, "to": 7, "activity": "idle_home"}
     ],
     "politico_jornada": [

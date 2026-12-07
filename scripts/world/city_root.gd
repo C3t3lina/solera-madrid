@@ -163,6 +163,10 @@ func _population() -> void:
 			ped.position = at + Vector3(float(n) * 6.0, 0.1, 0)
 			add_child(ped)
 			ped.set_route(pts)
+			var home := pts[0] + Vector3(float(n) * 1.4, 0, 1.2)
+			var work := pts[pts.size() - 1] + Vector3(float(n) * 1.4, 0, -1.2)
+			var eat := CityLayout.marker_position(GameData.city, "bar") + Vector3(float(ped_i) * 0.7, 0, 1.4)
+			ped.set_places(home, work, eat)
 			ped_i += 1
 	for marker in GameData.city.get("markers", []):
 		if not marker.has("character_id"):

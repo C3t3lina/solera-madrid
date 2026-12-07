@@ -60,11 +60,18 @@ func setup() -> void:
 func car_paint(color: Color) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = color
-	mat.metallic = 0.7
-	mat.roughness = 0.28
+	mat.metallic = 0.78
+	mat.roughness = 0.22
 	mat.clearcoat_enabled = true
 	mat.clearcoat = 1.0
-	mat.clearcoat_roughness = 0.14
+	mat.clearcoat_roughness = 0.1
+	mat.rim_enabled = true
+	mat.rim = 0.18
+	mat.rim_tint = 0.4
+	var rough := _tex("res://assets/textures/painted/roughness.jpg")
+	if rough != null:
+		mat.roughness_texture = rough
+		mat.roughness = 0.55
 	return mat
 
 
@@ -80,6 +87,8 @@ func _pbr(folder: String, tint: Color, roughness_value: float) -> StandardMateri
 	mat.roughness = roughness_value
 	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.uv1_scale = Vector3(2.4, 2.4, 2.4)
+	mat.uv1_triplanar = false
 	var color := _tex("%s/color.jpg" % folder)
 	if color != null:
 		mat.albedo_texture = color
@@ -88,7 +97,7 @@ func _pbr(folder: String, tint: Color, roughness_value: float) -> StandardMateri
 	if normal != null:
 		mat.normal_enabled = true
 		mat.normal_texture = normal
-		mat.normal_scale = 0.7
+		mat.normal_scale = 1.05
 	var rough := _tex("%s/roughness.jpg" % folder)
 	if rough != null:
 		mat.roughness_texture = rough

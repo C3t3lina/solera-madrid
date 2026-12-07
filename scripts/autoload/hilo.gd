@@ -20,6 +20,8 @@ var profile_until := 0.0
 var status_line := ""
 var aim_kind := ""
 var aim_label := ""
+var last_kind := ""
+var last_stamp := -1.0
 
 const COSTS := {
 	"cruce": 28.0,
@@ -63,6 +65,8 @@ func reset() -> void:
 	status_line = ""
 	aim_kind = ""
 	aim_label = ""
+	last_kind = ""
+	last_stamp = -1.0
 
 
 func _process(delta: float) -> void:
@@ -102,6 +106,12 @@ func order_for(at: Vector3, role: String) -> String:
 	return ""
 
 
+func recent_kind() -> String:
+	if last_kind == "" or now - last_stamp > 0.4:
+		return ""
+	return last_kind
+
+
 func profile_for(seed: int) -> Dictionary:
 	var roll := absi(seed)
 	return {
@@ -123,6 +133,8 @@ func try_action(kind: String, witnessed: bool, at: Vector3) -> Dictionary:
 	charge -= cost
 	cooldowns[kind] = now + float(COOLDOWNS.get(kind, 4.0))
 	_effect(kind, at)
+	last_kind = kind
+	last_stamp = now
 	if witnessed:
 		Wanted.commit_crime("hack_visto", true)
 	status_line = _label(kind)

@@ -43,6 +43,37 @@ func run(_tree: SceneTree) -> Array:
 	var id := MissionManager.offer_from_giver("national_president")
 	out.append(TestUtil.check("politico_ofrece_mision", id == "cronometro_arco"))
 	out.append(TestUtil.check("marcador_tiene_posicion", goal.length() > 1.0))
+	Bonds.reset()
+	Wanted.reset()
+	MissionManager.reset()
+	Economy.reset()
+	var offered := MissionManager.offer_from_giver("vecina_teja")
+	out.append(TestUtil.check("vecina_ofrece_hilo", offered == "nudo_manzana", offered))
+	out.append(TestUtil.check("hilo_sin_faro", MissionManager.active_marker_positions().is_empty()))
+	var cash := Economy.balance
+	MissionManager.tick(0.1, _reach(Vector3.ZERO))
+	out.append(TestUtil.check("sin_nudo_no_cobra", MissionManager.status_of("nudo_manzana") == "active" and Economy.balance == cash))
+	var hacked := _reach(Vector3.ZERO)
+	hacked["hilo_kind"] = "manzana"
+	MissionManager.tick(0.1, hacked)
+	out.append(TestUtil.check("nudo_paga_y_sube_trato", MissionManager.status_of("nudo_manzana") == "completed" and Economy.balance == cash + 160 and Bonds.score_of("vecina_teja") >= 50, "dinero=%s trato=%s" % [Economy.balance, Bonds.score_of("vecina_teja")]))
+	var second := MissionManager.offer_from_giver("vecina_teja")
+	out.append(TestUtil.check("luego_ofrece_el_paseo", second == "paseo_limpio", second))
+	var bench := CityLayout.marker_position(GameData.city, "banco_olivo")
+	var dirty := _reach(bench)
+	dirty["wanted_level"] = 2
+	MissionManager.tick(0.1, dirty)
+	out.append(TestUtil.check("con_busqueda_no_cierra", MissionManager.status_of("paseo_limpio") == "active"))
+	var clean := _reach(bench)
+	clean["wanted_level"] = 0
+	var before_clean := Economy.balance
+	MissionManager.tick(0.1, clean)
+	out.append(TestUtil.check("paseo_limpio_paga", MissionManager.status_of("paseo_limpio") == "completed" and Economy.balance == before_clean + 240, str(Economy.balance)))
+	Bonds.add("vecina_teja", -80)
+	MissionManager.reset()
+	out.append(TestUtil.check("trato_bajo_cierra_puerta", MissionManager.offer_from_giver("vecina_teja") == "" and Bonds.refuses("vecina_teja")))
+	Bonds.reset()
+	Wanted.reset()
 	return out
 
 

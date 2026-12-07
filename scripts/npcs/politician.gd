@@ -39,13 +39,26 @@ func hurt(amount: float, from: Vector3) -> void:
 
 
 func talk() -> void:
+	var reaction := Bonds.react(character_id, Wanted.level)
+	if reaction == "refuse":
+		EventBus.toast_requested.emit("No quiere tratar contigo.")
+		return
+	if reaction == "down":
+		EventBus.toast_requested.emit("Se aparta. El trato baja.")
+		return
+	if reaction == "wait":
+		EventBus.toast_requested.emit("Ahora no tiene más que decir.")
+		return
+	if reaction == "mend" and Bonds.refuses(character_id):
+		EventBus.toast_requested.emit("El trato es demasiado bajo.")
+		return
 	var started := MissionManager.offer_from_giver(character_id)
 	if started == "":
 		var any_done := false
 		for mission in GameData.missions:
 			if str(mission.get("giver", "")) == character_id and MissionManager.status_of(str(mission.get("id", ""))) == "completed":
 				any_done = true
-		EventBus.toast_requested.emit(GameData.t("talk_done") if any_done else "")
+		EventBus.toast_requested.emit(GameData.t("talk_done") if any_done else "El trato es demasiado bajo.")
 		return
 	var mission := GameData.mission(started)
 	EventBus.toast_requested.emit(str(mission.get("briefing", mission.get("objective", ""))))

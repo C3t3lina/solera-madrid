@@ -19,17 +19,25 @@ func _apply(hour: float) -> void:
 	var fill := get_tree().get_first_node_in_group("fill") as DirectionalLight3D
 	if fill and sun:
 		fill.rotation = Vector3(-0.95, sun.rotation.y + PI * 0.5, 0.0)
-		fill.light_energy = lerpf(1.35, 0.1, night)
+		var gi := false
+		var env_now := get_tree().get_first_node_in_group("world_environment") as WorldEnvironment
+		if env_now and env_now.environment:
+			gi = env_now.environment.sdfgi_enabled
+		var day_fill := 0.38 if gi else 0.95
+		fill.light_energy = lerpf(day_fill, 0.08, night)
 		fill.light_color = Color(0.72, 0.8, 0.92).lerp(Color(0.45, 0.52, 0.7), night)
 	var env_node := get_tree().get_first_node_in_group("world_environment") as WorldEnvironment
 	if env_node and env_node.environment:
 		var env := env_node.environment
 		env.background_energy_multiplier = lerpf(1.25, 0.08, night)
 		env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-		env.ambient_light_energy = lerpf(1.35, 0.18, night)
-		env.ambient_light_sky_contribution = 1.0
+		var gi_on := env.sdfgi_enabled
+		var day_ambient := 0.46 if gi_on else 1.05
+		env.ambient_light_energy = lerpf(day_ambient, 0.16, night)
+		env.ambient_light_sky_contribution = 0.85 if gi_on else 1.0
 		env.tonemap_mode = Environment.TONE_MAPPER_AGX
-		env.tonemap_exposure = DayCycle.exposure(hour)
+		var preset_exposure := float(GraphicsSettings.current.get("exposure", 1.0))
+		env.tonemap_exposure = DayCycle.exposure(hour) * preset_exposure
 		var grade: Dictionary = DayCycle.grade(hour)
 		env.adjustment_enabled = true
 		env.adjustment_brightness = float(grade.get("brightness", 1.0))

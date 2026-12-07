@@ -5,6 +5,9 @@ var stamina_bar: ProgressBar
 var money_label: Label
 var needs_label: Label
 var needs_bars: Control
+var prompt_label: Label
+var bond_label: Label
+var bond_bar: Control
 var phone: Control
 var speed_label: Label
 var ammo_label: Label
@@ -39,6 +42,15 @@ func _process(delta: float) -> void:
 	money_label.text = Economy.format_money()
 	needs_label.text = Needs.hud_text()
 	needs_bars.queue_redraw()
+	var hint := ""
+	if player.has_method("interact_hint") and str(player.mode) == "foot":
+		hint = str(player.interact_hint())
+	prompt_label.text = hint
+	prompt_label.visible = hint != ""
+	bond_label.text = Bonds.hud_line()
+	bond_label.visible = bond_label.text != ""
+	bond_bar.queue_redraw()
+	bond_bar.visible = bond_label.visible
 	phone.refresh()
 	var riding := str(player.mode) == "transit" and player.carrier != null and is_instance_valid(player.carrier)
 	if riding:
@@ -95,6 +107,19 @@ func _build() -> void:
 	needs_bars.custom_minimum_size = Vector2(220, 28)
 	needs_bars.size = Vector2(220, 28)
 	root.add_child(needs_bars)
+	bond_label = _label(root, Vector2(24, 160), 15)
+	bond_bar = BondBar.new()
+	bond_bar.position = Vector2(110, 166)
+	bond_bar.custom_minimum_size = Vector2(130, 8)
+	bond_bar.size = Vector2(130, 8)
+	root.add_child(bond_bar)
+	prompt_label = _label(root, Vector2(0, 0), 26)
+	prompt_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	prompt_label.offset_left = -280
+	prompt_label.offset_top = -210
+	prompt_label.offset_right = 280
+	prompt_label.offset_bottom = -172
+	prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	phone = preload("res://scripts/ui/phone_panel.gd").new()
 	phone.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	phone.offset_left = -274
@@ -102,7 +127,7 @@ func _build() -> void:
 	phone.offset_right = -16
 	phone.offset_bottom = -28
 	root.add_child(phone)
-	ammo_label = _label(root, Vector2(24, 162), 18)
+	ammo_label = _label(root, Vector2(24, 188), 18)
 	district_label = _label(root, Vector2(0, 22), 20)
 	district_label.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	district_label.offset_left = -360
@@ -176,6 +201,17 @@ func _label(parent: Control, at: Vector2, size: int) -> Label:
 	label.add_theme_constant_override("outline_size", 6)
 	parent.add_child(label)
 	return label
+
+
+class BondBar:
+	extends Control
+
+	func _draw() -> void:
+		if Bonds.focus_id == "":
+			return
+		draw_rect(Rect2(0, 0, size.x, 6), Color(0.12, 0.09, 0.07, 0.72))
+		var amount := clampf(float(Bonds.score_of(Bonds.focus_id)) / 100.0, 0.0, 1.0)
+		draw_rect(Rect2(0, 0, size.x * amount, 6), Color(0.72, 0.55, 0.86))
 
 
 class NeedsBars:

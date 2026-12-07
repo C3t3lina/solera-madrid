@@ -17,7 +17,7 @@
   "paused": "Pausa",
   "preset": "Calidad",
   "resolution_scale": "Escala de resolución",
-  "fsr": "FSR",
+  "fsr": "Escalado (FSR o MetalFX)",
   "shadows": "Sombras",
   "aa": "Antialiasing",
   "apply": "Aplicar",
