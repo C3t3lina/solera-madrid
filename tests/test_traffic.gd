@@ -33,4 +33,19 @@ func run(_tree: SceneTree) -> Array:
 	var arch := CityLayout.district_at(GameData.city, 148, 0)
 	var avenue := CityLayout.district_at(GameData.city, 0, 0)
 	out.append(TestUtil.check("distritos", plaza.id == "plaza" and park.id == "parque" and arch.id == "glorieta" and avenue.id == "avenida", "%s %s %s %s" % [plaza.id, park.id, arch.id, avenue.id]))
+	var casco := CityLayout.district_at(GameData.city, -110, 155)
+	var dehesa := CityLayout.district_at(GameData.city, 40, 160)
+	out.append(TestUtil.check("barrio_casco_y_dehesa", casco.id == "casco" and dehesa.id == "dehesa", "%s %s" % [casco.id, dehesa.id]))
+	var linked := false
+	var bus_reaches := false
+	for road in GameData.city.get("roads", []):
+		if str(road.get("id", "")) == "calle_teja_sur":
+			linked = true
+	for line in GameData.transit.get("lines", []):
+		if str(line.get("id", "")) != "l1":
+			continue
+		for stop in line.get("stops", []):
+			if str(stop.get("name", "")) == "Parada del Pozo":
+				bus_reaches = true
+	out.append(TestUtil.check("casco_unido_por_calle_y_bus", linked and bus_reaches))
 	return out

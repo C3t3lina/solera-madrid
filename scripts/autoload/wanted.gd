@@ -4,6 +4,7 @@ extends Node
 var level: int = 0
 var time_since_seen: float = 0.0
 var decay_accum: float = 0.0
+var heat_district := ""
 
 func _ready() -> void:
 	reset()
@@ -13,6 +14,7 @@ func reset() -> void:
 	level = 0
 	time_since_seen = 0.0
 	decay_accum = 0.0
+	heat_district = ""
 
 
 func commit_crime(crime_id: String, witnessed: bool) -> void:
@@ -34,6 +36,22 @@ func set_level(value: int) -> void:
 	level = next
 	decay_accum = 0.0
 	EventBus.wanted_changed.emit(level)
+
+
+func escape_scale(district_id: String, in_transit: bool) -> float:
+	if in_transit:
+		return 2.6
+	if heat_district != "" and district_id != "" and district_id != heat_district:
+		return 1.9
+	return 1.0
+
+
+func note_place(district_id: String, in_transit: bool, seen: bool, delta: float) -> void:
+	if seen and not in_transit:
+		heat_district = district_id
+		notify_seen(true, delta)
+		return
+	notify_seen(false, delta * escape_scale(district_id, in_transit))
 
 
 func notify_seen(seen: bool, delta: float) -> void:

@@ -17,6 +17,12 @@ const PATHS := [
 	"res://assets/audio/original/gunshot.wav",
 	"res://assets/audio/original/siren.wav",
 	"res://assets/audio/original/city_ambience.wav",
+	"res://assets/audio/original/traffic.wav",
+	"res://assets/audio/original/crowd.wav",
+	"res://assets/audio/original/birds.wav",
+	"res://assets/audio/original/metro.wav",
+	"res://assets/audio/original/door.wav",
+	"res://assets/audio/original/menu.wav",
 ]
 
 func run(tree: SceneTree) -> Array:

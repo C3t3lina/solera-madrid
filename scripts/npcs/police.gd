@@ -8,6 +8,9 @@ var shot_cd := 0.0
 var repath := 0.0
 var path := PackedVector3Array()
 var path_index := 0
+var last_seen := Vector3.ZERO
+var has_seen := false
+var search_wander := Vector3.ZERO
 
 func _ready() -> void:
 	add_to_group("police")
@@ -59,12 +62,23 @@ func _physics_process(delta: float) -> void:
 	var eyes := global_position + Vector3(0, 1.5, 0)
 	var chest := player.global_position + Vector3(0, 1.1, 0)
 	sees_player = _sees(eyes, chest)
+	if sees_player:
+		has_seen = true
+		last_seen = player.global_position
+		search_wander = Vector3.ZERO
+	elif not has_seen:
+		last_seen = global_position
+	var chase := brain.pursuit_point(player.global_position, last_seen, sees_player)
+	if not sees_player and has_seen and global_position.distance_to(last_seen) < 4.5:
+		if search_wander == Vector3.ZERO:
+			search_wander = last_seen + Vector3(9.0, 0.0, -7.0)
+		chase = search_wander
 	repath -= delta
 	if repath <= 0.0:
 		repath = 0.75
 		var graph := _graph()
 		if graph != null:
-			path = graph.path(global_position, player.global_position)
+			path = graph.path(global_position, chase)
 			path_index = 0
 	var wanted := Wanted.level
 	var distance := global_position.distance_to(player.global_position)
@@ -80,7 +94,7 @@ func _physics_process(delta: float) -> void:
 		"arrest_range": GameData.num("wanted.arrest_range", 1.85),
 		"arrest_speed": GameData.num("wanted.arrest_speed", 2.1),
 	})
-	var target := player.global_position
+	var target := chase
 	if path_index < path.size():
 		target = path[path_index]
 		if global_position.distance_to(target) < 1.7:

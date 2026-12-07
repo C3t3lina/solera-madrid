@@ -49,7 +49,7 @@ Los GLB vestidos no traen clips. Las animaciones de la biblioteca (otro esquelet
 | Uso | Recurso | Autor | Licencia |
 | --- | --- | --- | --- |
 | Pasos en hormigón y puñetazo | Impact Sounds (`footstep_concrete_*.ogg`, `impact_punch_medium_000.ogg`) | Kenney | CC0 1.0 |
-| Motor, disparo, sirena y cama urbana | `assets/audio/original/*.wav` | Generados para SOLERA (no son grabaciones de terceros) | Código y audio originales, MIT con el resto del proyecto |
+| Motor, disparo, sirena, ambiente, tráfico, gente, pájaros, metro, puerta y música de menú | `assets/audio/original/*.wav` | Generados para SOLERA (no son grabaciones de terceros) | Código y audio originales, MIT con el resto del proyecto |
 
 ## Transporte
 

@@ -23,3 +23,9 @@ func decide(ctx: Dictionary) -> Dictionary:
 		mode = "arrest"
 		arrest = true
 	return {"mode": mode, "shoot": shoot, "arrest": arrest}
+
+
+func pursuit_point(player_pos: Vector3, last_seen: Vector3, sees: bool) -> Vector3:
+	if sees:
+		return player_pos
+	return last_seen

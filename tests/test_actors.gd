@@ -27,4 +27,7 @@ func run(_tree: SceneTree) -> Array:
 	out.append(TestUtil.check("policia_busca_si_no_ve", search.mode == "search" and not bool(search.shoot)))
 	var low: Dictionary = police.decide({"wanted": 2, "distance": 8, "sees": true, "player_in_vehicle": false, "player_speed": 3, "shoot_min_level": 3, "shoot_range": 26, "arrest_range": 1.8, "arrest_speed": 2.0})
 	out.append(TestUtil.check("nivel_2_no_dispara_aun", not bool(low.shoot) and low.mode == "approach"))
+	var hunt := police.pursuit_point(Vector3(10, 0, 0), Vector3(2, 0, 0), false)
+	var chase := police.pursuit_point(Vector3(10, 0, 0), Vector3(2, 0, 0), true)
+	out.append(TestUtil.check("patrulla_busca_el_ultimo_punto", hunt.distance_to(Vector3(2, 0, 0)) < 0.1 and chase.distance_to(Vector3(10, 0, 0)) < 0.1, str(hunt)))
 	return out

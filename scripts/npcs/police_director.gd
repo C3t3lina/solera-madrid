@@ -13,8 +13,10 @@ func _process(delta: float) -> void:
 		return
 	_match_count(player)
 	_match_car(player)
-	var seen := _player_seen(player)
-	Wanted.notify_seen(seen, delta)
+	var in_transit := str(player.get("mode")) == "transit"
+	var seen := _player_seen(player) and not in_transit
+	var district := CityLayout.district_at(GameData.city, player.global_position.x, player.global_position.z)
+	Wanted.note_place(str(district.get("id", "")), in_transit, seen, delta)
 
 
 func _match_count(player: Node3D) -> void:

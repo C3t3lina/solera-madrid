@@ -65,6 +65,8 @@ Entregas ya comprobables:
 - Textos en datos, sin cinemáticas de vídeo al principio: viñetas de diálogo.
 - Prueba: el capítulo 2 no arranca si el 1 no está completado; el guardado migra el campo `chapter`.
 
+El prototipo ya tiene el Casco del Pozo (calles estrechas y la Plaza del Pozo) y el Parque de la Dehesa, unidos a la avenida por la Calle del Pozo y por el ómnibus. El ambiente cambia con la hora y el barrio. La búsqueda baja antes si cambias de barrio o viajas en el transporte, y la patrulla busca el último punto en el que te vio.
+
 ## Fase 8 — Distritos nuevos, todavía ficticios
 
 - Más barrios con nombres inventados, misma tubería que `city_layout.json` (calles, manzanas, horarios).

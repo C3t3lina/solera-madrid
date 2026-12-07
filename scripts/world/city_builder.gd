@@ -115,16 +115,14 @@ func _roundabout(parent: Node3D) -> void:
 func _plaza_and_park(parent: Node3D) -> void:
 	var plaza: Dictionary = city.get("plaza", {})
 	if not plaza.is_empty():
-		var size := Vector3(float(plaza.get("w", 40)), 0.05, float(plaza.get("h", 30)))
-		var pos := Vector3(float(plaza.get("x", 0)) + size.x * 0.5, 0.045, float(plaza.get("z", 0)) + size.z * 0.5)
-		_visual(parent, pos, size, mats.plaza, 3.0)
+		_paint_plaza(parent, plaza)
+	for extra_plaza in city.get("plazas", []):
+		_paint_plaza(parent, extra_plaza)
 	var park: Dictionary = city.get("park", {})
 	if not park.is_empty():
-		var size := Vector3(float(park.get("w", 40)), 0.04, float(park.get("h", 30)))
-		var pos := Vector3(float(park.get("x", 0)) + size.x * 0.5, 0.03, float(park.get("z", 0)) + size.z * 0.5)
-		_visual(parent, pos, size, mats.grass, 6.0)
-		_visual(parent, pos, Vector3(3.2, 0.05, size.z), mats.plaza, 2.0)
-		_visual(parent, pos, Vector3(size.x, 0.05, 3.2), mats.plaza, 2.0)
+		_paint_park(parent, park)
+	for extra_park in city.get("parks", []):
+		_paint_park(parent, extra_park)
 
 
 func _buildings(parent: Node3D) -> void:
@@ -140,7 +138,10 @@ func _buildings(parent: Node3D) -> void:
 		var rect: Rect2 = lot.rect
 		var seed := int(lot.seed)
 		var avenue := bool(lot.avenue)
+		var low := bool(lot.get("low", false))
 		var floors := (6 + (seed % 6)) if avenue else (4 + (seed % 4))
+		if low:
+			floors = 2 + (seed % 2)
 		var ground_h := 3.5
 		var floor_h := 3.05
 		var upper_floors := maxi(1, floors - 1)
@@ -152,8 +153,8 @@ func _buildings(parent: Node3D) -> void:
 		_dress_ground(ground, ground_size, seed, avenue)
 		var upper_size := Vector3(maxf(5.5, ground_size.x - inset * 2.0), float(upper_floors) * floor_h, maxf(5.5, ground_size.z - inset * 2.0))
 		var upper_mat := mats.stucco if seed % 2 == 0 else mats.brick
-		if seed % 5 == 0:
-			upper_mat = mats.stone
+		if low or seed % 5 == 0:
+			upper_mat = mats.stone if seed % 2 == 0 else mats.stucco
 		var upper := _solid(parent, pos + Vector3((seed % 3 - 1) * 0.25, ground_h, 0), upper_size, mats.tint(upper_mat, washes[(seed + 2) % washes.size()]))
 		_facade(upper, upper_size, seed, upper_floors, avenue, false)
 		if avenue:
@@ -504,14 +505,37 @@ func _fountain(parent: Node3D) -> void:
 	parent.add_child(body)
 
 
+func _paint_plaza(parent: Node3D, plaza: Dictionary) -> void:
+	var size := Vector3(float(plaza.get("w", 40)), 0.05, float(plaza.get("h", 30)))
+	var pos := Vector3(float(plaza.get("x", 0)) + size.x * 0.5, 0.045, float(plaza.get("z", 0)) + size.z * 0.5)
+	_visual(parent, pos, size, mats.plaza, 3.0)
+
+
+func _paint_park(parent: Node3D, park: Dictionary) -> void:
+	var size := Vector3(float(park.get("w", 40)), 0.04, float(park.get("h", 30)))
+	var pos := Vector3(float(park.get("x", 0)) + size.x * 0.5, 0.03, float(park.get("z", 0)) + size.z * 0.5)
+	_visual(parent, pos, size, mats.grass, 6.0)
+	_visual(parent, pos, Vector3(3.2, 0.05, size.z), mats.plaza, 2.0)
+	_visual(parent, pos, Vector3(size.x, 0.05, 3.2), mats.plaza, 2.0)
+
+
 func _trees(parent: Node3D) -> void:
-	var park: Dictionary = city.get("park", {})
-	if park.is_empty():
-		return
+	var areas: Array = []
+	var main_park: Dictionary = city.get("park", {})
+	if not main_park.is_empty():
+		areas.append(main_park)
+	for extra in city.get("parks", []):
+		areas.append(extra)
+	for park in areas:
+		_trees_in(parent, park)
+
+
+func _trees_in(parent: Node3D, park: Dictionary) -> void:
 	var x0 := float(park.get("x", 0))
 	var z0 := float(park.get("z", 0))
 	var x1 := x0 + float(park.get("w", 10))
 	var z1 := z0 + float(park.get("h", 10))
+	var step := float(park.get("spacing", 9.0))
 	var trunks: Array = []
 	var crowns: Array = []
 	var rng := RandomNumberGenerator.new()
@@ -525,8 +549,8 @@ func _trees(parent: Node3D) -> void:
 				var at := Vector3(x, 0, z) + jitter
 				trunks.append(Transform3D(Basis.IDENTITY, at))
 				crowns.append(Transform3D(Basis.IDENTITY, at + Vector3(0, 3.3, 0)))
-			z += 9.0
-		x += 9.0
+			z += step
+		x += step
 	var trunk_mesh := CylinderMesh.new()
 	trunk_mesh.top_radius = 0.18
 	trunk_mesh.bottom_radius = 0.28

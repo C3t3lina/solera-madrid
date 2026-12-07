@@ -7,6 +7,13 @@ var punch: AudioStream
 var engine: AudioStream
 var siren: AudioStream
 var city: AudioStream
+var traffic: AudioStream
+var crowd: AudioStream
+var birds: AudioStream
+var metro: AudioStream
+var door: AudioStream
+var menu: AudioStream
+var menu_player: AudioStreamPlayer
 var _step := 0
 
 func _ready() -> void:
@@ -20,6 +27,16 @@ func _ready() -> void:
 	engine = _loop("res://assets/audio/original/engine_loop.wav")
 	siren = _loop("res://assets/audio/original/siren.wav")
 	city = _loop("res://assets/audio/original/city_ambience.wav")
+	traffic = _loop("res://assets/audio/original/traffic.wav")
+	crowd = _loop("res://assets/audio/original/crowd.wav")
+	birds = _loop("res://assets/audio/original/birds.wav")
+	metro = _loop("res://assets/audio/original/metro.wav")
+	door = _load_one("res://assets/audio/original/door.wav")
+	menu = _loop("res://assets/audio/original/menu.wav")
+	menu_player = AudioStreamPlayer.new()
+	menu_player.stream = menu
+	menu_player.volume_db = -10.0
+	add_child(menu_player)
 
 
 func play_footstep(at: Vector3) -> void:
@@ -35,6 +52,19 @@ func play_gun(at: Vector3) -> void:
 
 func play_punch(at: Vector3) -> void:
 	_play_3d(punch, at, -2.0)
+
+
+func play_door(at: Vector3) -> void:
+	_play_3d(door, at, -6.0)
+
+
+func set_menu(playing: bool) -> void:
+	if menu_player == null or menu == null:
+		return
+	if playing and not menu_player.playing:
+		menu_player.play()
+	elif not playing and menu_player.playing:
+		menu_player.stop()
 
 
 func make_loop(stream: AudioStream, parent: Node, volume_db: float) -> AudioStreamPlayer3D:

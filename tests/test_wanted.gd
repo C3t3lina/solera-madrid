@@ -31,6 +31,19 @@ func run(_tree: SceneTree) -> Array:
 	out.append(TestUtil.check("coche_de_mision_no_es_robo", not WitnessQuery.theft_is_illegal("mission", true)))
 	out.append(TestUtil.check("coche_aparcado_es_robo", WitnessQuery.theft_is_illegal("parked", false)))
 	out.append(TestUtil.check("policia_aparece_desde_nivel_2", _counts()))
+	Wanted.reset()
+	Wanted.set_level(3)
+	Wanted.heat_district = "avenida"
+	Wanted.note_place("avenida", false, false, 15.0)
+	out.append(TestUtil.check("mismo_barrio_aun_busca", Wanted.level == 3, str(Wanted.level)))
+	Wanted.note_place("casco", false, false, 4.0)
+	out.append(TestUtil.check("otro_barrio_baja_antes", Wanted.level == 2, str(Wanted.level)))
+	Wanted.reset()
+	Wanted.set_level(3)
+	Wanted.heat_district = "avenida"
+	Wanted.note_place("avenida", false, false, 15.0)
+	Wanted.note_place("avenida", true, false, 4.0)
+	out.append(TestUtil.check("el_transporte_ayuda_a_perderla", Wanted.level == 2, str(Wanted.level)))
 	return out
 
 

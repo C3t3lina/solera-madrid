@@ -19,6 +19,7 @@ func _ready() -> void:
 
 func _on_pause(is_paused: bool) -> void:
 	visible = is_paused
+	Sound.set_menu(is_paused)
 	if is_paused:
 		_show_main()
 		_sync_graphics_widgets()

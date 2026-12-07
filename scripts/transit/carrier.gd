@@ -60,6 +60,8 @@ func tick(delta: float) -> void:
 		global_position = target
 		state = "dwell"
 		dwell_left = dwell_time
+		if not doors_open:
+			Sound.play_door(global_position)
 		doors_open = true
 		_doors_visual()
 		return

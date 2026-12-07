@@ -51,6 +51,7 @@ static func building_lots(city: Dictionary) -> Array:
 			lots.append({
 				"rect": lot,
 				"avenue": avenue,
+				"low": bool(block.get("low", false)),
 				"seed": int(city.get("seed", 1)) * 17 + index * 13,
 			})
 			index += 1

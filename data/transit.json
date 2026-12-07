@@ -27,7 +27,9 @@
         {"name": "Parada Olivo", "position": [48, 0.5, 8.4]},
         {"name": "Parada Glorieta", "position": [108, 0.5, 6.2]},
         {"name": "Parada Norte", "position": [70, 0.5, -8.2]},
-        {"name": "Parada Duero", "position": [-40, 0.5, -8.2]}
+        {"name": "Parada Duero", "position": [-40, 0.5, -8.2]},
+        {"name": "Parada Enlace", "position": [-80, 0.5, 24]},
+        {"name": "Parada del Pozo", "position": [-80, 0.5, 168]}
       ]
     },
     {
