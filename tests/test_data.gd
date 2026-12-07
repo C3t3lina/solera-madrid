@@ -6,7 +6,7 @@ func run(_tree: SceneTree) -> Array:
 	out.append(TestUtil.check("policia_agresiva_en_config", GameData.integer("wanted.police_spawn_min_level") <= 2 and GameData.num("wanted.police_run_speed") > GameData.num("player.run_speed")))
 	var regional: Dictionary = GameData.character("regional_president")
 	var national: Dictionary = GameData.character("national_president")
-	out.append(TestUtil.check("dos_caricatos", regional.get("title") == "Presidenta de la Comunidad" and national.get("title") == "Presidente del Gobierno"))
+	out.append(TestUtil.check("dos_caricatos", regional.get("title") == "Presidenta de la Meseta" and national.get("title") == "Canciller"))
 	out.append(TestUtil.check("nombres_solo_en_fichero", _names_only_in_character_file(), "un nombre propio aparece fuera de characters.json"))
 	out.append(TestUtil.check("ciudad_sin_marcas_ajenas", not _banned_in_city()))
 	var labels := GraphicsSettings.preset_labels()
@@ -24,7 +24,31 @@ func run(_tree: SceneTree) -> Array:
 	for marker in GameData.city.get("markers", []):
 		marker_ids.append(str(marker.get("id", "")))
 	out.append(TestUtil.check("bucle_tiene_piso_bar_y_archivo", marker_ids.has("piso") and marker_ids.has("bar") and marker_ids.has("turno") and marker_ids.has("enseres"), str(marker_ids)))
+	out.append(TestUtil.check("sin_cargos_reales", _no_real_offices(), "vuelve un cargo o una marca retirados"))
 	return out
+
+
+func _no_real_offices() -> bool:
+	var banned := [
+		"Presidenta de la Comunidad",
+		"Presidente del Gobierno",
+		"Hispano Meseta",
+		"Hispano-Suiza",
+		"com.solera.ciudad",
+	]
+	var files := _files("res://scripts") + _files("res://data")
+	files.append("res://README.md")
+	files.append("res://export_presets.cfg")
+	files.append("res://CREDITS.md")
+	for path in files:
+		if not FileAccess.file_exists(path):
+			continue
+		var text := FileAccess.get_file_as_string(path)
+		for phrase in banned:
+			if phrase in text:
+				print("cargo prohibido ", phrase, " en ", path)
+				return false
+	return true
 
 
 func _names_only_in_character_file() -> bool:

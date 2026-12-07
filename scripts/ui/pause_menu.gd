@@ -3,6 +3,8 @@ extends CanvasLayer
 var panel: PanelContainer
 var graphics_panel: PanelContainer
 var controls_panel: PanelContainer
+var licenses_panel: PanelContainer
+var licenses_body: TextEdit
 var preset_button: OptionButton
 var scale_slider: HSlider
 var fsr_check: CheckBox
@@ -29,6 +31,7 @@ func _show_main() -> void:
 	panel.visible = true
 	graphics_panel.visible = false
 	controls_panel.visible = false
+	licenses_panel.visible = false
 
 
 func _build() -> void:
@@ -48,6 +51,7 @@ func _build() -> void:
 		panel.visible = false
 		controls_panel.visible = true
 	)
+	_button(panel, GameData.t("licenses"), _show_licenses)
 	_button(panel, GameData.t("quit"), func(): get_tree().quit())
 	graphics_panel = _column()
 	graphics_panel.visible = false
@@ -97,6 +101,20 @@ func _build() -> void:
 	body.add_theme_color_override("font_color", Color(0.96, 0.92, 0.84))
 	controls_panel.add_child(body)
 	_button(controls_panel, GameData.t("back"), _show_main)
+	licenses_panel = _column()
+	licenses_panel.offset_left = -380
+	licenses_panel.offset_right = 380
+	licenses_panel.offset_top = -300
+	licenses_panel.offset_bottom = 300
+	licenses_panel.visible = false
+	_title(licenses_panel, GameData.t("licenses"))
+	licenses_body = TextEdit.new()
+	licenses_body.editable = false
+	licenses_body.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
+	licenses_body.custom_minimum_size = Vector2(700, 460)
+	licenses_body.add_theme_color_override("font_color", Color(0.96, 0.92, 0.84))
+	licenses_panel.get_child(0).add_child(licenses_body)
+	_button(licenses_panel, GameData.t("back"), _show_main)
 
 
 func _sync_graphics_widgets() -> void:
@@ -127,6 +145,35 @@ func _on_preset(index: int) -> void:
 	var ids: Array = GraphicsSettings.preset_ids()
 	GraphicsSettings.apply_preset(str(ids[index]))
 	_sync_graphics_widgets()
+
+
+func _show_licenses() -> void:
+	panel.visible = false
+	graphics_panel.visible = false
+	controls_panel.visible = false
+	licenses_panel.visible = true
+	if licenses_body.text == "":
+		licenses_body.text = _license_text()
+
+
+func _license_text() -> String:
+	var parts: PackedStringArray = PackedStringArray()
+	parts.append(_read_res("res://LICENSE"))
+	parts.append("\n\n--- CREDITS ---\n\n")
+	parts.append(_read_res("res://CREDITS.md"))
+	parts.append("\n\n--- GODOT ENGINE ---\n\n")
+	parts.append(Engine.get_license_text())
+	parts.append("\n")
+	var info: Dictionary = Engine.get_license_info()
+	for key in info.keys():
+		parts.append("%s: %s\n" % [str(key), str(info[key])])
+	return "\n".join(parts)
+
+
+func _read_res(path: String) -> String:
+	if not FileAccess.file_exists(path):
+		return ""
+	return FileAccess.get_file_as_string(path)
 
 
 func _save() -> void:

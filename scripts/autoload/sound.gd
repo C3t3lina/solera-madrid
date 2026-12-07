@@ -22,17 +22,17 @@ func _ready() -> void:
 		"res://assets/audio/kenney/footstep_concrete_001.ogg",
 		"res://assets/audio/kenney/footstep_concrete_002.ogg",
 	])
-	gun = _load_one("res://assets/audio/original/gunshot.wav")
+	gun = _load_one("res://assets/audio/kenney/laser_large_000.ogg")
 	punch = _load_one("res://assets/audio/kenney/impact_punch_medium_000.ogg")
-	engine = _loop("res://assets/audio/original/engine_loop.wav")
-	siren = _loop("res://assets/audio/original/siren.wav")
-	city = _loop("res://assets/audio/original/city_ambience.wav")
-	traffic = _loop("res://assets/audio/original/traffic.wav")
-	crowd = _loop("res://assets/audio/original/crowd.wav")
-	birds = _loop("res://assets/audio/original/birds.wav")
-	metro = _loop("res://assets/audio/original/metro.wav")
-	door = _load_one("res://assets/audio/original/door.wav")
-	menu = _loop("res://assets/audio/original/menu.wav")
+	engine = _loop("res://assets/audio/kenney/engine_circular_000.ogg")
+	siren = _loop("res://assets/audio/kenney/force_field_000.ogg")
+	city = _loop("res://assets/audio/kenney/computer_noise_000.ogg")
+	traffic = _loop("res://assets/audio/kenney/space_engine_low_000.ogg")
+	crowd = _loop("res://assets/audio/kenney/computer_noise_002.ogg")
+	birds = _loop("res://assets/audio/kenney/confirmation_002.ogg")
+	metro = _loop("res://assets/audio/kenney/space_engine_small_000.ogg")
+	door = _load_one("res://assets/audio/kenney/door_open_1.ogg")
+	menu = _loop("res://assets/audio/kenney/jingles_nes00.ogg")
 	menu_player = AudioStreamPlayer.new()
 	menu_player.stream = menu
 	menu_player.volume_db = -10.0
@@ -127,4 +127,6 @@ func _loop(path: String) -> AudioStream:
 	var stream := _load_one(path)
 	if stream is AudioStreamWAV:
 		stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	elif stream is AudioStreamOggVorbis:
+		stream.loop = true
 	return stream

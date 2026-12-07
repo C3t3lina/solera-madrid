@@ -56,7 +56,7 @@ Stick izquierdo mover, stick derecho cámara, **A** saltar, **X** interactuar, *
 
 - Avenida del Gran Paseo, Plaza del Mediodía, Parque de los Olivos y Glorieta del Arco.
 - Tráfico que sigue bucles de puntos y peatones que pasean o huyen.
-- Dos caricatos con nombres inventados, solo en `data/characters.json`: la Presidenta de la Comunidad y el Presidente del Gobierno. Dan los encargos.
+- Dos caricatos con nombres inventados, solo en `data/characters.json`: la Presidenta de la Meseta y el Canciller. Dan los encargos.
 - Encargos: llevar la berlina oficial a la glorieta, y llegar al arco antes de que se agote el tiempo.
 - Búsqueda de 0 a 5. Los delitos suben el nivel; baja solo si dejas de estar a la vista. A partir de 2 la Guardia de Solera persigue; a partir de 3 dispara; a partir de 4 sale un coche patrulla.
 - Morir o que te detengan quita una parte del dinero. Las cifras están en `data/difficulty.json`.

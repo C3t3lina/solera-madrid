@@ -1,89 +1,71 @@
-# Créditos y licencias
+# Créditos y licencias — SOLERA
 
-SOLERA es un prototipo original. No usa nombres, mapas, interfaz, música ni modelos extraídos de juegos comerciales.
+SOLERA es un prototipo original de Eduardo Herraiz García. No usa nombres, mapas, interfaz, música ni modelos extraídos de juegos comerciales. La ciudad, los personajes, los comercios y los operadores de transporte son ficticios.
 
 ## Código
 
-El código de este repositorio (GDScript, Python y escenas) es original y se publica bajo la licencia MIT. Ver el aviso al final de este archivo.
+© 2026 Eduardo Herraiz García. Licencia MIT, ver [`LICENSE`](LICENSE). La licencia MIT cubre el código; los assets de terceros conservan sus propias licencias (abajo).
 
 ## Motor
 
-- Godot Engine 4.7.2 — licencia MIT. https://godotengine.org
+**Godot Engine 4.7.2** — licencia MIT. © 2014-present Godot Engine contributors; © 2007-2014 Juan Linietsky, Ariel Manzur. https://godotengine.org/license
+Godot incluye componentes de terceros con sus propias licencias (FreeType, ENet, mbedTLS, HarfBuzz, fuentes por defecto, etc.), recogidos en `GODOT_COPYRIGHT.txt` (copia del `COPYRIGHT.txt` de Godot 4.7.2), que se distribuye con cada exportación.
 
-## Texturas y cielo (CC0)
+## Texturas y cielo — Poly Haven (CC0 1.0)
 
-Todas las texturas y el HDRI vienen de [Poly Haven](https://polyhaven.com), dominio público CC0. La atribución no es obligatoria; se incluye igualmente.
+Licencia: https://polyhaven.com/license. Atribución no obligatoria; se incluye por cortesía.
 
-| Uso en el juego | Recurso | Autores | Enlace |
-| --- | --- | --- | --- |
-| Asfalto | Asphalt 02 | Rob Tuytel | https://polyhaven.com/a/asphalt_02 |
-| Fachada de ladrillo | Brick Wall 001 | Dimitrios Savva (foto), Rob Tuytel (proceso) | https://polyhaven.com/a/brick_wall_001 |
-| Estuco | Plastered Wall 04 | Rob Tuytel | https://polyhaven.com/a/plastered_wall_04 |
-| Aceras | Concrete Floor Worn 001 | Dimitrios Savva (foto), Rico Cilliers (proceso) | https://polyhaven.com/a/concrete_floor_worn_001 |
-| Plaza | Cobblestone Floor 01 | Rob Tuytel | https://polyhaven.com/a/cobblestone_floor_01 |
-| Parque | Forest Floor | eye-candy.xyz | https://polyhaven.com/a/forest_floor |
-| Corteza | Bark Brown 02 | Rob Tuytel | https://polyhaven.com/a/bark_brown_02 |
-| Metal | Metal Plate | Rob Tuytel | https://polyhaven.com/a/metal_plate |
-| Hormigón pintado | Painted Concrete | Dimitrios Savva (foto), Dario Barresi (proceso) | https://polyhaven.com/a/painted_concrete |
-| Zócalo y molduras de piedra | Stone Wall 02, 1K | Charlotte Baglioni (foto), Dario Barresi (proceso) | https://polyhaven.com/a/stone_wall_02 |
-| Cielo | Kloofendal 48d Partly Cloudy (Pure Sky), 2K | Greg Zaal, Jarod Guest | https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky |
+| Archivos | Recurso | Autores | Fuente | Licencia |
+|---|---|---|---|---|
+| `assets/textures/asphalt/*` | Asphalt 02 | Rob Tuytel | https://polyhaven.com/a/asphalt_02 | CC0 1.0 |
+| `assets/textures/brick/*` | Brick Wall 001 | Dimitrios Savva (foto), Rob Tuytel (proceso) | https://polyhaven.com/a/brick_wall_001 | CC0 1.0 |
+| `assets/textures/stucco/*` | Plastered Wall 04 | Rob Tuytel | https://polyhaven.com/a/plastered_wall_04 | CC0 1.0 |
+| `assets/textures/sidewalk/*` | Concrete Floor Worn 001 | Dimitrios Savva (foto), Rico Cilliers (proceso) | https://polyhaven.com/a/concrete_floor_worn_001 | CC0 1.0 |
+| `assets/textures/plaza/*` | Cobblestone Floor 01 | Rob Tuytel | https://polyhaven.com/a/cobblestone_floor_01 | CC0 1.0 |
+| `assets/textures/grass/*` | Forest Floor | eye-candy.xyz | https://polyhaven.com/a/forest_floor | CC0 1.0 |
+| `assets/textures/bark/*` | Bark Brown 02 | Rob Tuytel | https://polyhaven.com/a/bark_brown_02 | CC0 1.0 |
+| `assets/textures/metal/*` | Metal Plate | Rob Tuytel | https://polyhaven.com/a/metal_plate | CC0 1.0 |
+| `assets/textures/painted/*` | Painted Concrete | Dimitrios Savva (foto), Dario Barresi (proceso) | https://polyhaven.com/a/painted_concrete | CC0 1.0 |
+| `assets/textures/stone/*` (1K) | Stone Wall 02 | Charlotte Baglioni (foto), Dario Barresi (proceso) | https://polyhaven.com/a/stone_wall_02 | CC0 1.0 |
+| `assets/hdri/kloofendal_48d_partly_cloudy_puresky_2k.hdr` | Kloofendal 48d Partly Cloudy (Pure Sky) | Greg Zaal, Jarod Guest | https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky | CC0 1.0 |
 
-Resolución descargada: 2K JPG (texturas) y 2K HDR (cielo).
+## Modelos 3D
 
-## Modelos 3D (CC0)
+| Archivos | Recurso | Autor | Fuente | Licencia |
+|---|---|---|---|---|
+| `assets/models/cars/sedan.glb`, `taxi.glb`, `police.glb` + `*_colormap.png` | Car Kit 3.1 | Kenney (www.kenney.nl) | https://kenney.nl/assets/car-kit | CC0 1.0 |
+| `assets/models/transit/road/van.glb` + `Textures/colormap.png` | Car Kit (furgoneta) | Kenney | https://kenney.nl/assets/car-kit | CC0 1.0 |
+| `assets/models/transit/train/train_city.glb` (`train-electric-city-a`) | Train Kit 1.1 | Kenney | https://kenney.nl/assets/train-kit | CC0 1.0 |
+| `assets/models/transit/train/train_subway.glb` (`train-electric-subway-a`) + `Textures/colormap.png` | Train Kit 1.1 | Kenney | https://kenney.nl/assets/train-kit | CC0 1.0 |
+| `assets/models/transit/bus/bus.glb` | Public Transport Pack (Bus) | Quaternius | https://quaternius.com/packs/publictransport.html | CC0 1.0 |
+| `assets/models/characters/outfits/men_*.glb` | Ultimate Modular Men Pack | Quaternius | https://quaternius.com/packs/ultimatemodularcharacters.html | CC0 1.0 |
+| `assets/models/characters/outfits/women_*.glb` | Ultimate Modular Women Pack | Quaternius | https://quaternius.com/packs/ultimatemodularwomen.html | CC0 1.0 |
+| `assets/models/characters/UAL1_Standard.fbx` (clips Idle, Walk, Jog_Fwd, Sprint) | Universal Animation Library (versión gratuita) | Quaternius | https://quaternius.com/packs/universalanimationlibrary.html | CC0 1.0 |
+| `assets/models/street/tree1.glb`, `tree2.glb`, `tree3.glb` | Simple Nature Pack | Quaternius | https://quaternius.com/packs/simplenature.html | CC0 1.0 |
+| `assets/models/street/traffic_light.glb` | Modular Streets Pack | Quaternius | https://quaternius.com/packs/modularstreets.html | CC0 1.0 |
 
-Sustituyen las cajas del primer prototipo. Siguen siendo de estilo low-poly, no escaneos realistas.
-
-| Uso | Recurso | Autor | Licencia |
-| --- | --- | --- | --- |
-| Berlina, taxi y patrulla | Car Kit 3.1 (`sedan.glb`, `taxi.glb`, `police.glb`) | Kenney (www.kenney.nl) | CC0 1.0 |
-| Clips Idle, Walk, Jog_Fwd y Sprint | Universal Animation Library, `UAL1_Standard.fbx` | Quaternius | CC0 1.0 |
-| Cuerpos vestidos | Ultimate Modular Men y Ultimate Modular Women (`assets/models/characters/outfits/`) | Quaternius | CC0 1.0 |
-| Árboles de alcorque | Simple Nature Pack (`tree1.glb`, `tree2.glb`, `tree3.glb`) | Quaternius | CC0 1.0 |
-| Semáforo | Modular Streets Pack (`traffic_light.glb`) | Quaternius | CC0 1.0 |
-
-Los GLB vestidos no traen clips. Las animaciones de la biblioteca (otro esqueleto, también CC0) se pasan al cuerpo en el espacio del modelo: idle, andar y sprint se ven en el juego. Las manos siguen un poco abiertas y, en el sprint, un pie puede estirarse. Los políticos siguen llamándose Amalia Vesper y Teodoro Llanos solo en `data/characters.json`. No hay caras ni voces de personas reales. Los coches siguen siendo el kit low-poly de Kenney: el juego les pone clearcoat y tinte, y separa las ruedas. No se encontró un pack CC0 de coches más detallado que cupiera con licencia clara.
+Cristal, agua, farolas, bancos, papeleras, bolardos, arco, fuente, fachadas y el túnel del subterráneo son geometría creada para SOLERA (MIT, con el código).
 
 ## Sonido
 
-| Uso | Recurso | Autor | Licencia |
-| --- | --- | --- | --- |
-| Pasos en hormigón y puñetazo | Impact Sounds (`footstep_concrete_*.ogg`, `impact_punch_medium_000.ogg`) | Kenney | CC0 1.0 |
-| Motor, disparo, sirena, ambiente, tráfico, gente, pájaros, metro, puerta y música de menú | `assets/audio/original/*.wav` | Generados para SOLERA (no son grabaciones de terceros) | Código y audio originales, MIT con el resto del proyecto |
+Los diez WAV de `assets/audio/original/` se quitaron: no había script que demostrara su procedencia. En su lugar se usan clips CC0 de los packs oficiales de Kenney, descargados de kenney.nl. No son grabaciones de ciudad: el juego los usa como cama de motor, disparo, sirena, ambiente, tráfico, gente, parque, metro, puerta y menú.
 
-## Transporte
+| Archivos | Recurso | Autor | Fuente | Licencia | Uso en el juego |
+|---|---|---|---|---|---|
+| `footstep_concrete_000-002.ogg`, `impact_punch_medium_000.ogg`, `impact_metal_medium_000.ogg` | Impact Sounds | Kenney | https://kenney.nl/assets/impact-sounds | CC0 1.0 | Pasos, puñetazo, golpe de metal |
+| `engine_circular_000.ogg`, `laser_large_000.ogg`, `force_field_000.ogg`, `computer_noise_000.ogg`, `computer_noise_002.ogg`, `space_engine_low_000.ogg`, `space_engine_small_000.ogg` | Sci-fi Sounds | Kenney | https://kenney.nl/assets/sci-fi-sounds | CC0 1.0 | Motor, disparo, sirena, cama de ciudad, gente, tráfico y metro |
+| `door_open_1.ogg` | RPG Audio | Kenney | https://kenney.nl/assets/rpg-audio | CC0 1.0 | Puerta del transporte |
+| `confirmation_002.ogg` | Interface Sounds | Kenney | https://kenney.nl/assets/interface-sounds | CC0 1.0 | Acento del parque |
+| `jingles_nes00.ogg` | Music Jingles | Kenney | https://kenney.nl/assets/music-jingles | CC0 1.0 | Música del menú de pausa |
 
-| Uso | Recurso | Autor | Licencia |
-| --- | --- | --- | --- |
-| Ferrocarril del Olivar | Train Kit, `train-electric-city-a` | Kenney (kenney.nl) | CC0 1.0 |
-| Subterráneo S1 | Train Kit, `train-electric-subway-a` | Kenney (kenney.nl) | CC0 1.0 |
-| Ómnibus L1 | Public Transport Pack, modelo Bus | Quaternius (quaternius.com/packs/publictransport.html) | CC0 1.0 |
+## Icono y capturas
 
-El tubo del subterráneo (techo, paredes y luz) es geometría de este prototipo. No hay logotipos ni libreas de operadores reales. Los nombres de las líneas están en `data/transit.json`.
-
-## Materiales y mallas hechas para este prototipo
-
-Cristal, agua, farolas, bancos, papeleras, bolardos, arco y fuente siguen siendo mallas hechas para este prototipo. El cielo en partida es `ProceduralSkyMaterial`: mediodía, atardecer y noche los mueve el reloj, con una luz de relleno para que las fachadas no queden negras cuando el GI no ha convergido. El HDRI de Poly Haven sigue en el repositorio y no es el cielo de la partida. Las fachadas son bloques con zócalo de piedra, bajo comercial, persianas, rótulos inventados, balcones de barrotes y cornisas.
-
-## Fuentes que se pueden usar más adelante
-
-- CC0 preferente: Poly Haven, ambientCG, Kenney, Quaternius.
-- CC-BY solo con la atribución escrita en este archivo.
-- Mixamo (personajes y animaciones) queda para una fase posterior. El autor del proyecto tendría que descargarlos con su cuenta de Adobe. Este prototipo no depende de ellos y no los incluye.
-- Nunca se incorporarán assets extraídos de juegos comerciales.
+`icon.svg` y `docs/screenshots/*` son obra del proyecto (las capturas muestran assets CC0 de arriba).
 
 ## OpenStreetMap
 
-La ciudad jugable de esta versión es ficticia (Solera) y no contiene datos de OSM.
+La ciudad actual es ficticia y no contiene datos de OSM. Si en el futuro se generan datos con `tools/osm/import_osm.py`: «Datos de mapa © colaboradores de OpenStreetMap, disponibles bajo la Open Database License (ODbL 1.0) — https://www.openstreetmap.org/copyright».
 
-`tools/osm/import_osm.py` puede descargar más adelante calles y huellas de edificios. Esos datos son © colaboradores de OpenStreetMap y se distribuyen bajo la licencia ODbL 1.0 (https://www.openstreetmap.org/copyright). Si se generan y se versionan, hay que repetir esa atribución aquí y en el README. El importador no copia nombres de comercios. El archivo `tools/osm/sample_synthetic.json` es un fixture inventado para tests: no es un extracto de OSM.
+## Agradecimientos
 
-## Aviso MIT del código
-
-Copyright (c) 2026 SOLERA prototype contributors
-
-Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+Gracias a Kenney, Quaternius y Poly Haven (y a sus mecenas) por publicar sus recursos en CC0.

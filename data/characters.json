@@ -4,7 +4,7 @@
   "characters": {
     "regional_president": {
       "display_name": "Amalia Vesper",
-      "title": "Presidenta de la Comunidad",
+      "title": "Presidenta de la Meseta",
       "archetype": "regional_president",
       "height": 1.68,
       "body": "suit_f",
@@ -18,7 +18,7 @@
     },
     "national_president": {
       "display_name": "Teodoro Llanos",
-      "title": "Presidente del Gobierno",
+      "title": "Canciller",
       "archetype": "national_president",
       "height": 1.84,
       "body": "suit_m",
