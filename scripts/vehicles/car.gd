@@ -5,6 +5,8 @@ var model_id := "berlina"
 var role := "parked"
 var driver: Node = null
 var pilot: TrafficPilot = null
+var _people: Array = []
+var _people_wait := 0.0
 var ai_active := false
 var wrecked := false
 var hull := 140.0
@@ -98,7 +100,17 @@ func _physics_process(delta: float) -> void:
 	if driver != null:
 		_drive_player()
 	elif ai_active and pilot != null:
-		var cmd := pilot.command(global_position, -global_transform.basis.z)
+		var forward := -global_transform.basis.z
+		var cmd := pilot.command(global_position, forward)
+		_people_wait -= delta
+		if _people_wait <= 0.0:
+			_people_wait = 0.2
+			_people = _people_near()
+		var phase := TrafficRules.phase(float(Time.get_ticks_msec()) / 1000.0)
+		var signals: Array = GameData.city.get("signals", [])
+		if TrafficRules.holds_for_light(global_position, forward, phase, signals) or TrafficRules.person_ahead(global_position, forward, _people):
+			cmd["throttle"] = 0.0
+			cmd["brake"] = 1.0
 		_apply_drive(float(cmd.steering), float(cmd.throttle), float(cmd.brake), false)
 	else:
 		engine_force = 0.0
@@ -106,6 +118,19 @@ func _physics_process(delta: float) -> void:
 			brake = 2.0
 	_ram_characters()
 	_update_audio()
+
+
+func _people_near() -> Array:
+	var found: Array = []
+	for node in get_tree().get_nodes_in_group("npc"):
+		if not node is Node3D or node.is_in_group("police"):
+			continue
+		if global_position.distance_to((node as Node3D).global_position) > 10.0:
+			continue
+		found.append((node as Node3D).global_position)
+		if found.size() >= 6:
+			break
+	return found
 
 
 func _update_audio() -> void:

@@ -25,6 +25,7 @@ func build(parent: Node3D) -> void:
 	_signs(parent)
 	_light_bank(parent)
 	_avenue_props(parent)
+	_signals(parent)
 
 
 func _ground(parent: Node3D) -> void:
@@ -384,6 +385,31 @@ func _bin(parent: Node3D, at: Vector3) -> void:
 	_visual(parent, at + Vector3(0, 0.35, 0), Vector3(0.42, 0.7, 0.42), mats.iron, 1.0)
 
 
+func _signals(parent: Node3D) -> void:
+	for sig in city.get("signals", []):
+		var raw: Array = sig.get("position", [0, 0, 0])
+		var at := Vector3(float(raw[0]), 0.0, float(raw[2] if raw.size() > 2 else 0.0))
+		var node := Node3D.new()
+		node.position = at
+		node.add_to_group("signal")
+		node.set_meta("open", str(sig.get("open", "ew")))
+		parent.add_child(node)
+		_visual(node, Vector3(2.2, 1.7, 0), Vector3(0.1, 3.4, 0.1), mats.iron, 1.0)
+		var bulb := MeshInstance3D.new()
+		bulb.name = "Bulb"
+		var sphere := SphereMesh.new()
+		sphere.radius = 0.16
+		bulb.mesh = sphere
+		bulb.position = Vector3(2.45, 3.05, 0)
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color(0.9, 0.15, 0.08)
+		mat.emission_enabled = true
+		mat.emission = mat.albedo_color
+		mat.emission_energy_multiplier = 2.2
+		bulb.material_override = mat
+		node.add_child(bulb)
+
+
 func _traffic_pair(parent: Node3D, at: Vector3, packed) -> void:
 	var node := _gadget(parent, at + Vector3(0, 0.0, 0), "cruce", "Cruce")
 	if packed is PackedScene:
@@ -558,8 +584,8 @@ func _trees_in(parent: Node3D, park: Dictionary) -> void:
 	var crown_mesh := SphereMesh.new()
 	crown_mesh.radius = 1.7
 	crown_mesh.height = 3.2
-	_multi(parent, trunk_mesh, trunks, mats.bark)
-	_multi(parent, crown_mesh, crowns, mats.leaf)
+	_multi(parent, trunk_mesh, trunks, mats.bark, 140.0)
+	_multi(parent, crown_mesh, crowns, mats.leaf, 140.0)
 
 
 func _lamps(parent: Node3D) -> void:
@@ -626,6 +652,13 @@ func _solid(parent: Node3D, pos: Vector3, size: Vector3, material: Material) -> 
 	shape.shape = box
 	shape.position = Vector3(0, size.y * 0.5, 0)
 	body.add_child(shape)
+	if size.y > 2.5:
+		var occ := OccluderInstance3D.new()
+		var box_occ := BoxOccluder3D.new()
+		box_occ.size = size
+		occ.occluder = box_occ
+		occ.position = Vector3(0, size.y * 0.5, 0)
+		body.add_child(occ)
 	parent.add_child(body)
 	return body
 
@@ -639,7 +672,7 @@ func _visual(parent: Node3D, pos: Vector3, size: Vector3, material: Material, ti
 	return mesh
 
 
-func _multi(parent: Node, mesh: Mesh, transforms: Array, material: Material) -> void:
+func _multi(parent: Node, mesh: Mesh, transforms: Array, material: Material, view_end: float = 82.0) -> void:
 	if transforms.is_empty():
 		return
 	var multi := MultiMesh.new()
@@ -651,4 +684,7 @@ func _multi(parent: Node, mesh: Mesh, transforms: Array, material: Material) -> 
 	var node := MultiMeshInstance3D.new()
 	node.multimesh = multi
 	node.material_override = material
+	if view_end > 0.0:
+		node.visibility_range_end = view_end
+		node.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 	parent.add_child(node)

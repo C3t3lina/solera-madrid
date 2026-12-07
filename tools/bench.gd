@@ -13,13 +13,13 @@ func _ready() -> void:
 	_line("CIUDAD")
 	GameClock.frozen = true
 	GameClock.set_hour(12.5)
-	for preset in ["medio", "ultra"]:
+	for preset in ["bajo", "medio", "alto", "ultra"]:
 		GraphicsSettings.apply_preset(preset)
 		_line("PRESET " + preset)
-		for _i in 3:
+		for _i in 8:
 			await get_tree().process_frame
 		var total := 0.0
-		var frames := 6
+		var frames := 12
 		for _j in frames:
 			var t := Time.get_ticks_msec()
 			await get_tree().process_frame

@@ -72,7 +72,10 @@
     {"id": "favor", "position": [16, 0.2, 14]},
     {"id": "vecina", "position": [-28, 0.2, 30], "character_id": "vecina_teja"},
     {"id": "banco_olivo", "position": [10, 0.2, -108]},
-    {"id": "plaza_pozo", "position": [-112, 0.2, 154]}
+    {"id": "plaza_pozo", "position": [-112, 0.2, 154]},
+    {"id": "dehesa_banco", "position": [78, 0.2, 176]},
+    {"id": "archivo_casco", "position": [-150, 0.2, 178]},
+    {"id": "archivero", "position": [-158, 0.2, 136], "character_id": "archivero_pozo"}
   ],
   "traffic_loops": [
     {
@@ -82,6 +85,10 @@
     {
       "id": "loop_oeste",
       "points": [[90, -5.2], [-120, -5.2], [-145, -8], [-145, -70], [40, -70], [40, -8]]
+    },
+    {
+      "id": "loop_pozo",
+      "points": [[-80, 128], [-80, 182], [-150, 150], [-55, 150]]
     }
   ],
   "ped_routes": [
@@ -89,6 +96,10 @@
     {"id": "acera_norte", "schedule": "peaton_centro", "points": [[96, -14.2], [-120, -14.2]]},
     {"id": "plaza", "schedule": "peaton_centro", "points": [[-82, 24], [-8, 24], [-8, 58], [-82, 58]]},
     {"id": "casco", "schedule": "peaton_centro", "points": [[-150, 150], [-96, 150], [-96, 178], [-150, 178]]}
+  ],
+  "signals": [
+    {"id": "teja", "position": [-30, 0, 0], "open": "ew"},
+    {"id": "pozo", "position": [-80, 0, 150], "open": "ns"}
   ],
   "lot": {"depth": 12, "width": 14}
 }

@@ -74,6 +74,20 @@ func run(_tree: SceneTree) -> Array:
 	out.append(TestUtil.check("trato_bajo_cierra_puerta", MissionManager.offer_from_giver("vecina_teja") == "" and Bonds.refuses("vecina_teja")))
 	Bonds.reset()
 	Wanted.reset()
+	MissionManager.reset()
+	Economy.reset()
+	var first := MissionManager.offer_from_giver("archivero_pozo")
+	out.append(TestUtil.check("cadena_empieza_en_el_pozo", first == "pozo_plaza", first))
+	out.append(TestUtil.check("cadena_no_salta", MissionManager.offer_from_giver("archivero_pozo") == ""))
+	MissionManager.tick(0.1, _reach(CityLayout.marker_position(GameData.city, "plaza_pozo")))
+	var toward_park := MissionManager.offer_from_giver("archivero_pozo")
+	out.append(TestUtil.check("cadena_sigue_a_la_dehesa", toward_park == "pozo_dehesa" and MissionManager.status_of("pozo_plaza") == "completed", toward_park))
+	MissionManager.tick(0.1, _reach(CityLayout.marker_position(GameData.city, "dehesa_banco")))
+	var third := MissionManager.offer_from_giver("archivero_pozo")
+	out.append(TestUtil.check("cadena_vuelve_al_adobe", third == "pozo_cierre", third))
+	var closing_cash := Economy.balance
+	MissionManager.tick(0.1, _reach(CityLayout.marker_position(GameData.city, "archivo_casco")))
+	out.append(TestUtil.check("cadena_paga_al_cerrar", MissionManager.status_of("pozo_cierre") == "completed" and Economy.balance == closing_cash + 180, str(Economy.balance)))
 	return out
 
 

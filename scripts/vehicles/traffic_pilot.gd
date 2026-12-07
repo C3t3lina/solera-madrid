@@ -22,7 +22,7 @@ func command(position: Vector3, forward: Vector3) -> Dictionary:
 	advance(position)
 	if points.is_empty():
 		return {"steering": 0.0, "throttle": 0.0, "brake": 1.0}
-	return command_toward(position, forward, points[index])
+	return command_toward(position, forward, TrafficRules.lane_point(position, points[index]))
 
 
 static func command_toward(position: Vector3, forward: Vector3, target: Vector3) -> Dictionary:

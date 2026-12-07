@@ -22,6 +22,9 @@ func _ready() -> void:
 	var beacons := preload("res://scripts/world/mission_beacons.gd").new()
 	beacons.name = "MissionBeacons"
 	add_child(beacons)
+	var lights := preload("res://scripts/world/signal_clock.gd").new()
+	lights.name = "SignalClock"
+	add_child(lights)
 	var ambience := preload("res://scripts/world/ambience.gd").new()
 	ambience.name = "Ambience"
 	add_child(ambience)

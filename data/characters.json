@@ -43,6 +43,20 @@
         "skin": "#c99578",
         "hair": "#2c241c"
       }
+    },
+    "archivero_pozo": {
+      "display_name": "Lázaro Quijano",
+      "title": "Archivero del Pozo",
+      "archetype": "clerk",
+      "height": 1.74,
+      "body": "suit_m",
+      "palette": {
+        "suit": "#5c4632",
+        "shirt": "#efe6d4",
+        "pants": "#2c241c",
+        "skin": "#c99578",
+        "hair": "#3a3028"
+      }
     }
   }
 }

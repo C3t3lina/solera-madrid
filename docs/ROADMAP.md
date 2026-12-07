@@ -96,7 +96,7 @@ Entregas comprobables:
 
 ## Fase 11 — Realismo gráfico
 
-El prototipo ya enciende, según el preset: SDFGI, SSR, SSAO, SSIL, niebla volumétrica, glow, tonemap AgX y TAA. Bajo y Medio bajan eso. El escalado es FSR; en macOS, FSR2 del preset Alto pasa a MetalFX temporal. Siguiente en esta fase:
+El prototipo ya enciende, según el preset: SDFGI, SSR, SSAO, SSIL, niebla volumétrica, glow, tonemap AgX y TAA. Bajo y Medio bajan eso. El escalado es FSR; en macOS, FSR2 del preset Alto pasa a MetalFX temporal. Las fachadas y los árboles dejan de dibujarse de cerca a lejos (`visibility_range`) y los bloques tapan lo que queda detrás (oclusión). En esta VM, con lavapipe a 1280×720, la medición dio Bajo 3.4 FPS, Medio 2.2, Alto 1.4 y Ultra 1.4: es software, no un Mac, y solo sirve para ver que bajar el preset sube los fotogramas. Siguiente en esta fase:
 
 - Personajes con mallas reales. Mientras no haya modelos CC0 riggeados, se puede usar Mixamo **solo si el autor del proyecto los descarga con su cuenta de Adobe**. El juego no debe fallar si esa carpeta está vacía: el cuerpo procedural sigue siendo el respaldo.
 - LOD por distancia en fachadas, coches y árboles.

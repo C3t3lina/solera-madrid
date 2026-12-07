@@ -55,6 +55,50 @@
       "reward": 240,
       "objective": "Llega al banco del parque sin que te busquen.",
       "briefing": "Si traes estrellas, ni te acerques. El banco del parque, limpio."
+    },
+    {
+      "id": "pozo_plaza",
+      "title": "El pliego del Pozo",
+      "giver": "archivero_pozo",
+      "type": "reach_point",
+      "marker": "plaza_pozo",
+      "radius": 7.0,
+      "time_limit": 0,
+      "reward": 80,
+      "bond_id": "archivero_pozo",
+      "bond_delta": 6,
+      "objective": "Deja el pliego en la Plaza del Pozo.",
+      "briefing": "El pliego no puede salir del casco en un coche. A pie, hasta la plaza."
+    },
+    {
+      "id": "pozo_dehesa",
+      "title": "El banco de la Dehesa",
+      "giver": "archivero_pozo",
+      "type": "reach_point",
+      "marker": "dehesa_banco",
+      "radius": 8.0,
+      "time_limit": 0,
+      "requires": "pozo_plaza",
+      "reward": 120,
+      "bond_id": "archivero_pozo",
+      "bond_delta": 6,
+      "objective": "Cruza el paseo hasta el banco de la Dehesa.",
+      "briefing": "Alguien espera en el parque nuevo. El paseo sale del casco hacia el este."
+    },
+    {
+      "id": "pozo_cierre",
+      "title": "La respuesta del Adobe",
+      "giver": "archivero_pozo",
+      "type": "reach_point",
+      "marker": "archivo_casco",
+      "radius": 7.0,
+      "time_limit": 0,
+      "requires": "pozo_dehesa",
+      "reward": 180,
+      "bond_id": "archivero_pozo",
+      "bond_delta": 8,
+      "objective": "Vuelve con la respuesta a la Calle del Adobe.",
+      "briefing": "La respuesta vuelve al casco, al final de la calle estrecha. Ahí se cierra."
     }
   ]
 }
