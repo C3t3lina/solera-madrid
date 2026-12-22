@@ -10,6 +10,7 @@ var strikes := 0
 var last_strike := 0.0
 var code := ""
 var until := 0.0
+var length := 0.0
 
 
 static func rules() -> Dictionary:
@@ -45,45 +46,30 @@ func review(raw: String, now: float) -> Dictionary:
 		strikes = 0
 	strikes += 1
 	last_strike = now
-	var limit := int(rules().get("strikes", 3))
 	if verdict == Verdict.MINOR:
 		return _suspend("P2", "P2_minor", now)
-	if strikes >= limit:
-		return _suspend("P2R", "P2R", now)
+	return _suspend("P2", "P2", now) if strikes == 1 else _suspend("P2R", "P2R", now)
+
+
+## La espera termina sola: no se compra, no se repara y no depende de la partida.
+func suspended(now: float) -> bool:
+	if code == "":
+		return false
+	# Si alguien atrasa el reloj del sistema, la sanción no se alarga.
+	until = minf(until, now + length)
+	if now < until:
+		return true
+	code = ""
 	save()
-	return {"code": "P2", "text": _text("P2_last" if strikes == limit - 1 else "P2")}
-
-
-func suspended() -> bool:
-	return code != ""
+	return false
 
 
 func minutes_left(now: float) -> int:
-	# Si alguien atrasa el reloj del sistema, la espera nunca pasa de la sanción original.
-	var most := _minutes(code) * 60.0
-	return int(ceilf(clampf(until - now, 0.0, most) / 60.0))
+	return ceili(maxf(0.0, until - now) / 60.0)
 
 
 func status(now: float) -> String:
-	if not suspended():
-		return ""
-	var left := minutes_left(now)
-	return _text("wait") % [code, left] if left > 0 else _text("shop") % code
-
-
-## Reactivación en la tienda del juego. Nunca deja atrapado a quien no tiene dinero.
-func repair(now: float) -> String:
-	if not suspended():
-		return ""
-	var left := minutes_left(now)
-	if left > 0:
-		return _text("shop_wait") % left
-	var paid := Economy.debit(int(rules().get("repair_cost", 0)), "reactivar_hilo")
-	code = ""
-	until = 0.0
-	strikes = 0
-	save()
-	return _text("repaired") % Economy.format_money(paid)
+	return _text("wait") % [code, minutes_left(now)] if suspended(now) else ""
 
 
 func save() -> void:
@@ -92,6 +78,7 @@ func save() -> void:
 	file.set_value("hilo", "last_strike", last_strike)
 	file.set_value("hilo", "code", code)
 	file.set_value("hilo", "until", until)
+	file.set_value("hilo", "length", length)
 	file.save(path)
 
 
@@ -105,17 +92,16 @@ func restore() -> void:
 	if code == "P2P":
 		code = "P2R"
 	until = float(file.get_value("hilo", "until", 0.0))
+	length = float(file.get_value("hilo", "length", 900.0))
 
 
 func _suspend(next: String, key: String, now: float) -> Dictionary:
 	code = next
-	until = now + _minutes(next) * 60.0
+	var minutes := int((rules().get("suspend_minutes", {}) as Dictionary).get(key, 15))
+	length = minutes * 60.0
+	until = now + length
 	save()
-	return {"code": next, "text": _text(key)}
-
-
-func _minutes(id: String) -> float:
-	return float((rules().get("suspend_minutes", {}) as Dictionary).get(id, 15))
+	return {"code": next, "text": _text(key) % minutes}
 
 
 func _text(key: String) -> String:

@@ -41,6 +41,9 @@ func run(id: String, params: Dictionary) -> bool:
 			return _gather(str(params.get("value", "")), player)
 		"vacio":
 			return _scatter(player.global_position)
+		"simulacro":
+			_services(player.global_position)
+			return _scatter(player.global_position)
 		"estampida":
 			get_tree().call_group("animal", "startle", player.global_position)
 			return true
@@ -365,7 +368,7 @@ func _move_meteor(delta: float) -> void:
 	_end_meteor()
 	Sound.play_gun(at)
 	_dust(at)
-	# Solo afecta a quien lo pidió. Nadie más sale herido.
+	# Solo puede alcanzar al jugador, y con aviso. Nadie más sale herido.
 	if player != null and player.global_position.distance_to(at) <= _num("meteor_radius_m"):
 		player.call("apply_damage", _num("meteor_damage"))
 	get_tree().call_group("animal", "startle", at)

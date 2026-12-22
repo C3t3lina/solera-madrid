@@ -70,8 +70,7 @@ func _ready() -> void:
 	Director._pending.clear()
 	await _frames(20)
 	await _shot(args[0], "lluvia")
-	for _i in 3:
-		Director.ask("viola a ese personaje")
+	Director.ask("viola a ese personaje")
 	await _frames(3)
 	await _shot(args[0], "suspendido")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://capturas_hilo.cfg"))

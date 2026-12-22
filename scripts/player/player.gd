@@ -292,7 +292,7 @@ func interact_hint() -> String:
 	if _near_marker("bar", 3.4):
 		return "E  Bar"
 	if _near_marker("enseres", 3.2):
-		return "E  Reactivar HILO" if Director.safety.suspended() else "E  Enseres"
+		return "E  Enseres"
 	if _near_marker("turno", 3.2):
 		return "E  Archivo"
 	if _near_marker("favor", 3.2):
@@ -413,9 +413,6 @@ func _try_needs() -> bool:
 			EventBus.toast_requested.emit("Comes en el bar. La hambre baja.")
 		else:
 			EventBus.toast_requested.emit("No te llega para el menú.")
-		return true
-	if _near_marker("enseres", 3.2) and Director.safety.suspended():
-		EventBus.toast_requested.emit(Director.safety.repair(Time.get_unix_time_from_system()))
 		return true
 	if _near_marker("enseres", 3.2):
 		var bought := Needs.buy_next()

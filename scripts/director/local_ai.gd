@@ -9,7 +9,7 @@ const HOST := "http://127.0.0.1"
 const SETTINGS := "user://hilo_ia.cfg"
 const KINDS: Array[String] = ["action", "impossible", "dangerous", "help", "prohibited", "unknown"]
 
-var enabled := true
+var enabled := false
 var port := 11434
 var model := ""
 var busy := false
@@ -27,9 +27,10 @@ func _ready() -> void:
 	_http.body_size_limit = 262144
 	_http.request_completed.connect(_on_reply)
 	add_child(_http)
+	enabled = bool(_rule("enabled", false))
 	var file := ConfigFile.new()
 	if file.load(SETTINGS) == OK:
-		enabled = bool(file.get_value("ia", "enabled", true))
+		enabled = bool(file.get_value("ia", "enabled", enabled))
 
 
 func set_enabled(value: bool) -> void:

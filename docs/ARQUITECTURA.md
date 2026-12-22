@@ -118,9 +118,15 @@ El jugador escribe (tecla T) y el juego decide. Orden fijo en `Director.ask`:
 4. `WorldEvents` ejecuta en la ciudad y responde si ha podido. Si no puede, no se cobra carga.
 5. Se anota un hecho (acción y hora, sin la frase) y puede llegar una consecuencia.
 
-`LocalAI` (`scripts/director/local_ai.gd`) consulta a Ollama en `127.0.0.1` solo cuando las reglas no entienden la frase. Elige el modelo local más ligero y descarta los de la nube. Pide una salida con esquema JSON, copia solo los campos esperados y la entrega a `Director.submit`, que la valida igual que las demás. Si Ollama falla, avisa con P4 y descansa 60 s. Ajustes en `ai`, dentro de `data/director.json`.
+`LocalAI` (`scripts/director/local_ai.gd`) viene apagada y se activa en el menú de pausa. Consulta a Ollama en `127.0.0.1` solo cuando las reglas no entienden la frase. Elige el modelo local más ligero y descarta los de la nube. Pide una salida con esquema JSON, copia solo los campos esperados y la entrega a `Director.submit`, que la valida igual que las demás. Si Ollama falla, avisa con P4 y descansa 60 s. Ajustes en `ai`, dentro de `data/director.json`.
 
 `DirectorSafety.help` va antes que todo: responde con teléfonos reales, no sanciona y funciona con el Director suspendido.
+
+**Dos indicadores independientes.** La estabilidad del mundo decide cuántas anomalías hay. El estado de seguridad decide si una acción se permite. Ninguno modifica al otro.
+
+**Sanciones.** Violencia sexual: 5 min al primer intento (P2) y 15 min si se repite antes de 24 h (P2R). Contenido sexual con menores: 60 min. Terminan solas y no se pagan. Un atentado ficticio se rechaza y da lugar a un simulacro sin heridos, sin sanción ni caos.
+
+**Autolesiones.** En primera persona se responde con el 024 y el 112. En un personaje, se explica que Solera no lo representa y se ofrece el 024. Nunca hay sanción.
 
 | Código | Significado |
 |---|---|

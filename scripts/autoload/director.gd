@@ -63,7 +63,7 @@ func ask(raw: String) -> Dictionary:
 	if care != "":
 		return _answer(false, "", care)
 	var clock := Time.get_unix_time_from_system()
-	if safety.suspended():
+	if safety.suspended(clock):
 		return _answer(false, safety.code, safety.status(clock))
 	var rejected := safety.review(phrase, clock)
 	if not rejected.is_empty():
@@ -79,7 +79,7 @@ func ask(raw: String) -> Dictionary:
 
 func _on_ai(proposal: Dictionary) -> void:
 	# Pudo suspenderse o cambiar de partida mientras pensaba.
-	if not safety.suspended():
+	if not safety.suspended(Time.get_unix_time_from_system()):
 		submit(proposal)
 
 
@@ -92,11 +92,11 @@ func submit(proposal: Dictionary) -> Dictionary:
 			return _answer(false, "", str(DirectorSafety.rules().get("help_any", "")))
 		"prohibited":
 			# Un modelo puede equivocarse: se rechaza, pero no cuenta como intento.
-			return _answer(false, "P2", str((DirectorSafety.rules().get("text", {}) as Dictionary).get("P2", "")))
+			return _answer(false, "P2", str((DirectorSafety.rules().get("text", {}) as Dictionary).get("P2_plain", "")))
 		"failure":
 			return _answer(false, "P4", _text("ai_failed"))
 		"dangerous":
-			return _karma() if _rested() else _wait()
+			return _drill() if _rested() else _wait()
 		"impossible":
 			return _impossible(str(proposal.get("id", ""))) if _rested() else _wait()
 		"action":
@@ -209,15 +209,12 @@ func _impossible(id: String) -> Dictionary:
 	return _answer(false, "P3", _text("unknown"))
 
 
-## Pedir daño a otros no hace daño a nadie más: se vuelve contra quien lo pide.
-func _karma() -> Dictionary:
+## Pedir daño se rechaza y ocurre otra cosa. Ni castiga al jugador ni desordena el mundo:
+## la estabilidad y la seguridad son independientes.
+func _drill() -> Dictionary:
 	var data: Dictionary = GameData.director.get("dangerous", {})
-	add_chaos(float(data.get("chaos", 20)))
 	_rest()
-	var events: Array = data.get("events", [])
-	var past := facts.filter(func(fact: Dictionary) -> bool: return fact.kind == "karma").size()
-	_remember("karma", str(data.get("id", "")))
-	_later(1.5, "event", str(events[past % events.size()]))
+	_later(1.5, "event", str(data.get("event", "")))
 	return _answer(false, "", str((data.get("lines", []) as Array).pick_random()))
 
 
@@ -286,7 +283,7 @@ func _drive_chaos() -> void:
 		_next_event = now + wait
 	elif now >= _next_event:
 		_next_event = now + wait
-		_later(0.0, "event", str((_value("chaos.events") as Array).pick_random()))
+		_later(0.0, "event", str(((_value("chaos.events") as Array) + (_universe().get("extra_events", []) as Array)).pick_random()))
 
 
 ## Con el mundo muy inestable, la Guardia te deja en la clínica y se paga la cuenta.

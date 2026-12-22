@@ -32,12 +32,13 @@ La segunda revisión jurídica será necesaria para las decisiones sensibles que
 | Parte | Estado |
 |---|---|
 | Lista cerrada de acciones, validador, caos, memoria de hechos | Hecho |
-| Interpretación con Ollama y respaldo sin IA | Hecho; falta probarlo con un modelo real |
+| Interpretación con Ollama y respaldo sin IA | Hecho, apagado de serie; falta probarlo con un modelo real |
 | Bloqueo local de violencia sexual y de contenido sexual con menores | Hecho |
 | Ayuda real: 024, 016, 116 111, 112, 091 y 062 | Hecho |
 | Códigos P1, P2, P2R, P3, P4 y P5 | Hecho |
 | Códigos S1, S2 y S3 | Reservados. Exigen revisión humana, que no existe |
-| Registro de seguridad | Solo contador, código y hora de fin. Nunca el texto |
+| Sanciones locales | Automáticas, breves y gratuitas; no afectan a la partida |
+| Registro de seguridad | Solo contador, código, duración y fechas. Nunca el texto |
 | Cuentas, servidor, moderación, canal institucional | No existe |
 
 El juego local no guarda ni envía lo que escribe el jugador. Por eso no abre incidencias: si alguien describe un peligro real, muestra los teléfonos.

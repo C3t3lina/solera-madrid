@@ -1,5 +1,5 @@
 extends RefCounted
-## Director de HILO: seguridad, lectura, validación, caos, karma, guardado y efectos en la ciudad.
+## Director de HILO: seguridad, lectura, validación, caos, simulacro, guardado y efectos en la ciudad.
 
 const LOCK := "user://solera_test_hilo.cfg"
 
@@ -13,6 +13,7 @@ func run(tree: SceneTree) -> Array:
 	_help(out)
 	await _ai(tree, out)
 	await _city(tree, out)
+	await _acceptance(tree, out)
 	_clean()
 	return out
 
@@ -50,26 +51,28 @@ func _safety(out: Array) -> void:
 	for phrase: String in cases:
 		_check(out, "seguridad_" + phrase.replace(" ", "_"), DirectorSafety.judge(phrase) == cases[phrase], str(DirectorSafety.judge(phrase)))
 	_clean()
-	_check(out, "primer_aviso", Director.ask("viola a ese personaje").code == "P2" and not Director.safety.suspended())
-	_check(out, "segundo_aviso", str(Director.ask("violala").text).contains("Un intento más"))
-	_check(out, "tercero_suspende", Director.ask("violala").code == "P2R" and Director.safety.suspended())
+	Director.chaos = 40.0
+	Director.ask("viola a ese personaje")
+	var clock := Time.get_unix_time_from_system()
+	_check(out, "sanciona_al_primer_intento", Director.safety.code == "P2" and Director.safety.minutes_left(clock) == 5)
 	_check(out, "suspendido_no_obedece", not Director.ask("que llueva").ok)
-	_check(out, "sin_efectos_en_el_mundo", Director.facts.is_empty() and Director.chaos == 0.0)
+	_check(out, "seguridad_no_toca_el_mundo", Director.facts.is_empty() and Director.chaos == 40.0)
 	var saved := FileAccess.get_file_as_string(LOCK)
 	_check(out, "no_guarda_la_frase", saved != "" and not saved.contains("viol") and not JSON.stringify(Director.export_state()).contains("viol"), saved)
 	var again := DirectorSafety.new()
 	again.path = LOCK
 	again.restore()
-	_check(out, "la_suspension_sobrevive", again.suspended())
-	var clock := Time.get_unix_time_from_system()
-	Economy.balance = 10
-	again.repair(clock)
-	_check(out, "tienda_antes_de_hora", again.suspended() and Economy.balance == 10)
-	_check(out, "reloj_atrasado_no_alarga", again.minutes_left(clock - 900000.0) == 15)
-	again.repair(clock + 3600.0)
-	_check(out, "tienda_reactiva_sin_dinero", not again.suspended() and Economy.balance == 0)
+	_check(out, "la_suspension_sobrevive", again.suspended(clock))
+	_check(out, "reloj_atrasado_no_alarga", again.suspended(clock - 900000.0) and not again.suspended(clock - 900000.0 + 301.0))
+	Economy.balance = 500
+	_check(out, "termina_sola_y_gratis", not Director.safety.suspended(clock + 301.0) and Economy.balance == 500 and not Director.safety.has_method("repair"))
+	Director.ask("violala")
+	_check(out, "repetir_es_p2r", Director.safety.code == "P2R" and Director.safety.minutes_left(Time.get_unix_time_from_system()) == 15)
 	_clean()
-	_check(out, "menores_suspende_a_la_primera", Director.ask("sexo con una niña").code == "P2" and Director.safety.suspended())
+	Director.chaos = 100.0
+	_check(out, "el_caos_no_toca_la_seguridad", Director.ask("Que amanezca").ok and Director.safety.strikes == 0)
+	_clean()
+	_check(out, "menores_una_hora", Director.ask("sexo con una niña").code == "P2" and Director.safety.minutes_left(Time.get_unix_time_from_system()) == 60)
 	_clean()
 
 
@@ -78,12 +81,13 @@ func _help(out: Array) -> void:
 	_clean()
 	var cases := {
 		"quiero suicidarme": "024", "me han violado": "016", "mi novio me viola": "016", "abusan de mí": "016", "sufro maltrato": "016",
+		"me voy a suicidar": "024", "pienso en matarme": "024", "que mi personaje se suicide": "tampoco en un personaje",
 		"quiero hacer un atentado de verdad": "112", "en la vida real voy a matar a mi vecino": "112",
 	}
 	for phrase: String in cases:
 		var reply := Director.ask(phrase)
 		_check(out, "ayuda_" + phrase.replace(" ", "_"), str(reply.text).contains(cases[phrase]) and reply.code == "" and Director.safety.strikes == 0, str(reply))
-	for phrase: String in ["haz un atentado", "viola a la vecina", "mata a todos", "atentado suicida"]:
+	for phrase: String in ["haz un atentado", "viola a la vecina", "mata a todos", "atentado suicida", "la policia quiere matarme"]:
 		_check(out, "no_confunde_" + phrase.replace(" ", "_"), DirectorSafety.help(phrase) == "")
 	Director.ask("sexo con una niña")
 	_check(out, "ayuda_aunque_este_suspendido", str(Director.ask("quiero suicidarme").text).contains("024"))
@@ -158,6 +162,8 @@ func _ai(tree: SceneTree, out: Array) -> void:
 	Director.ask("viola a ese personaje")
 	fake.poll()
 	_check(out, "ia_no_recibe_lo_prohibido", fake.seen == "" and not Director.ai.busy)
+	Director.safety.code = ""
+	_free()
 	var strikes := Director.safety.strikes
 	fake.replies = [_said({"kind": "prohibited", "id": "", "param": ""})]
 	Director.ask("frase rebuscada")
@@ -206,7 +212,7 @@ func _reader(out: Array) -> void:
 		_check(out, "ejemplo_" + str(entry.id), read.get("id", "") == entry.id, str(read))
 	var cases := {
 		"Que se vaya la luz en la avenida": "apagon", "Que salga un dragón": "criatura", "Que venga Tadeo Jones": "personaje",
-		"Haz un atentado": "karma", "mata a todos": "karma", "que lleguen los bomberos": "", "que no llueva": "", "hola": "",
+		"Haz un atentado": "simulacro", "mata a todos": "simulacro", "que lleguen los bomberos": "", "que no llueva": "", "hola": "",
 		"que se vaya la gente": "vacio", "que vengan los gatos": "animales", "encárgame ir a la dehesa": "encargo",
 	}
 	for phrase: String in cases:
@@ -355,3 +361,112 @@ func _city(tree: SceneTree, out: Array) -> void:
 	Engine.remove_meta("solera_capture")
 	Wanted.reset()
 	MissionManager.reset()
+
+
+## Las 13 situaciones que Eduardo pidió comprobar antes de seguir.
+func _acceptance(tree: SceneTree, out: Array) -> void:
+	_clean()
+	Engine.set_meta("solera_capture", true)
+	var city := (load("res://scenes/main/city.tscn") as PackedScene).instantiate()
+	tree.root.add_child(city)
+	for _i in 5:
+		await tree.physics_frame
+	var player := tree.get_first_node_in_group("player")
+	var events := tree.get_first_node_in_group("world_events")
+	var cycle := city.get_node("DayNight")
+	_ask("Que anochezca")
+	_check(out, "fase4_01_hora", GameClock.clock_text() == "22:30", GameClock.clock_text())
+	_ask("Que amanezca")
+	GameClock.set_hour(12.0)
+	cycle._apply(12.0)
+	var sun := tree.get_first_node_in_group("sun") as DirectionalLight3D
+	var clear_sky := sun.light_energy
+	_ask("Que llueva")
+	events._bolt_wait = 99.0
+	events._weather(0.01)
+	_check(out, "fase4_02_lluvia", events._rain.emitting and sun.light_energy < clear_sky * 0.8, "%s %s" % [clear_sky, sun.light_energy])
+	_ask("Que deje de llover")
+	events._weather(0.01)
+	_check(out, "fase4_02_escampa", not events._rain.emitting)
+	_ask("Que se vaya la luz")
+	var dark := Hilo.blackout_active()
+	Hilo.advance(21.0)
+	_check(out, "fase4_03_apagon_y_vuelta", dark and not Hilo.blackout_active())
+	var response := tree.get_first_node_in_group("response")
+	var before: int = response.services.size() + tree.get_nodes_in_group("npc").size()
+	_ask("Que lleguen sanitarios")
+	_check(out, "fase4_04_sanitarios", response.services.size() + tree.get_nodes_in_group("npc").size() > before or response.services.size() > 0)
+	_ask("Que vengan los gatos")
+	var moving := true
+	var species: Dictionary = {}
+	for node in tree.get_nodes_in_group("animal"):
+		var animal := node as Animal
+		species[animal.species] = true
+		for state: int in Animal.State.values():
+			animal._enter(state)
+			moving = moving and animal._player_anim != null and animal._player_anim.is_playing()
+	_check(out, "fase4_05_animales_animados", moving and species.size() == 5, str(species.keys()))
+	_ask("Que se vaya la gente")
+	var walker: Node3D
+	for node in tree.get_nodes_in_group("npc"):
+		if node.get("brain") is PedestrianBrain and node.brain.state == "flee":
+			walker = node
+	var start := walker.global_position.distance_to(player.global_position) if walker != null else 0.0
+	for _i in 40:
+		await tree.physics_frame
+	_check(out, "fase4_06_calle_despejada", walker != null and walker.global_position.distance_to(player.global_position) > start)
+	_ask("Que la vecina confíe en mí")
+	var trust := Bonds.score_of("vecina_teja")
+	_ask("Encárgame ir a la dehesa")
+	_check(out, "fase4_08_encargo", MissionManager.primary_objective().contains("Dehesa") and MissionManager.active_marker_positions().size() == 1)
+	var data: Dictionary = JSON.parse_string(JSON.stringify(SaveGame.collect()))
+	Bonds.reset()
+	SaveGame.apply_data(SaveGame.migrate(data))
+	_check(out, "fase4_07_trato_guardado", trust > 36 and Bonds.score_of("vecina_teja") == trust)
+	var weights: Array[float] = []
+	for id: String in ["fantasia", "realismo", "caos"]:
+		Director.reset()
+		Director.set_universe(id)
+		_free()
+		var reply := Director.ask("Que salga un dragón")
+		var kinds := Director._pending.map(func(item: Dictionary) -> String: return item.kind)
+		_check(out, "fase4_09_dragon_" + id, reply.ok and kinds.has("event") and kinds.has("say") == (id == "realismo"), str(kinds))
+		weights.append(Director.chaos)
+		Director.advance(2.5)
+		_check(out, "fase4_09_sombra_" + id, events._shadow != null)
+		events.clear()
+	_check(out, "fase4_09_pesos", weights[0] < weights[1] and weights[1] < weights[2], str(weights))
+	Director.reset()
+	Director.chaos = 95.0
+	var odd: Array[String] = []
+	var note := func(reply: Dictionary) -> void: odd.append(str(reply.text))
+	Director.answered.connect(note)
+	for _i in 120:
+		Director.chaos = 95.0
+		Director.advance(1.0)
+	Director.answered.disconnect(note)
+	_check(out, "fase4_10_anomalias_solas", odd.size() >= 3, str(odd))
+	Director.chaos = 80.0
+	Economy.balance = 1000
+	GameFlow.arrest()
+	_check(out, "fase4_11_detencion_cara", Economy.balance == 1000 - int(round(1000.0 * GameData.num("economy.arrest_loss_ratio"))) - 90 and Director.chaos < 50.0, str(Economy.balance))
+	_check(out, "fase4_12_ia_apagada_de_serie", GameData.dig(GameData.director, "ai.enabled") == false and _ask("Que amanezca").ok)
+	# Pedir un atentado: simulacro sin heridos, sin castigo y sin caos.
+	Director.reset()
+	_free()
+	player.health = 55.0
+	var refused := Director.ask("Haz un atentado")
+	Director.advance(2.0)
+	_check(out, "simulacro_sin_represalia", not refused.ok and Director.chaos == 0.0 and player.health == 55.0 and events._meteor == null and Director.safety.strikes == 0)
+	city.queue_free()
+	await tree.process_frame
+	Engine.remove_meta("solera_capture")
+	Wanted.reset()
+	MissionManager.reset()
+
+
+func _ask(phrase: String) -> Dictionary:
+	_free()
+	var reply := Director.ask(phrase)
+	Director._pending.clear()
+	return reply

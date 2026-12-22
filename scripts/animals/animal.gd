@@ -143,7 +143,7 @@ func _chase(player: Node3D, delta: float) -> Vector3:
 	_bite_wait -= delta
 	if to.length() > float(rules.get("mob_bite_reach", 1.3)):
 		return to.normalized() * float(rules.get("mob_speed", 5.0))
-	# Es un castigo cómico: araña, pero nunca remata.
+	# Es una anomalía cómica: araña, pero nunca remata.
 	if _bite_wait <= 0.0 and float(player.get("health")) > float(rules.get("mob_floor_health", 8.0)):
 		_bite_wait = float(rules.get("mob_bite_seconds", 1.0))
 		player.call("apply_damage", float(rules.get("mob_bite", 1.0)))
