@@ -41,7 +41,7 @@ func setup() -> void:
 	leaf = _flat(Color(0.18, 0.38, 0.16), 0.82)
 	lamp = _flat(Color(1.0, 0.86, 0.62), 0.4)
 	lamp.emission_enabled = true
-	lamp.emission = Color(1.0, 0.78, 0.45)
+	lamp.emission = VisualStyle.color("lamp")
 	lamp.emission_energy_multiplier = 3.2
 	marker = _flat(Color(0.12, 0.75, 0.72, 0.45), 0.2)
 	marker.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA

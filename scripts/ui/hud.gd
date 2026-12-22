@@ -1,10 +1,13 @@
 extends CanvasLayer
 
+const MAP_SIZE := Vector2(250, 150)
+const MAP_MARGIN := 20.0
+
 var health_bar: ProgressBar
 var stamina_bar: ProgressBar
 var money_label: Label
-var needs_label: Label
-var needs_bars: Control
+var needs_bars: Array[ProgressBar] = []
+var hilo_link: Control
 var prompt_label: Label
 var bond_label: Label
 var bond_bar: Control
@@ -40,8 +43,12 @@ func _process(delta: float) -> void:
 	stamina_bar.max_value = player.max_stamina
 	stamina_bar.value = player.stamina
 	money_label.text = Economy.format_money()
-	needs_label.text = Needs.hud_text()
-	needs_bars.queue_redraw()
+	if Needs.flat_locked:
+		# La deuda del piso ya se veía aquí: no debe perderse con el nuevo diseño.
+		money_label.text += " · Canon %d" % Needs.arrears
+	var needs: Array[float] = [Needs.hunger, Needs.energy, Needs.hygiene, Needs.mood]
+	for i in needs.size():
+		needs_bars[i].value = needs[i]
 	var hint := ""
 	if player.has_method("interact_hint") and str(player.mode) == "foot":
 		hint = str(player.interact_hint())
@@ -52,6 +59,7 @@ func _process(delta: float) -> void:
 	bond_bar.queue_redraw()
 	bond_bar.visible = bond_label.visible
 	phone.refresh()
+	hilo_link.refresh()
 	var riding := str(player.mode) == "transit" and player.carrier != null and is_instance_valid(player.carrier)
 	if riding:
 		speed_label.visible = true
@@ -90,7 +98,7 @@ func _toast(text: String) -> void:
 func _build() -> void:
 	var flash := ColorRect.new()
 	flash.name = "Flash"
-	flash.color = Color(0.7, 0.05, 0.05, 0.0)
+	flash.color = VisualStyle.color("danger", 0.0)
 	flash.set_anchors_preset(Control.PRESET_FULL_RECT)
 	flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(flash)
@@ -98,20 +106,19 @@ func _build() -> void:
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
-	health_bar = _bar(root, Vector2(24, 22), Color(0.72, 0.22, 0.18))
-	stamina_bar = _bar(root, Vector2(24, 48), Color(0.78, 0.62, 0.28))
-	money_label = _label(root, Vector2(24, 78), 22)
-	needs_label = _label(root, Vector2(24, 104), 15)
-	needs_bars = NeedsBars.new()
-	needs_bars.position = Vector2(24, 128)
-	needs_bars.custom_minimum_size = Vector2(220, 28)
-	needs_bars.size = Vector2(220, 28)
-	root.add_child(needs_bars)
-	bond_label = _label(root, Vector2(24, 160), 15)
+	# Bloque inferior izquierdo: minimapa y, encima, seis barras compactas en dos columnas.
+	health_bar = _gauge(root, 0, 0, GameData.t("health"), "health")
+	stamina_bar = _gauge(root, 1, 0, GameData.t("stamina"), "stamina")
+	needs_bars = [
+		_gauge(root, 0, 1, GameData.t("hunger"), "hunger"),
+		_gauge(root, 1, 1, GameData.t("energy"), "energy"),
+		_gauge(root, 0, 2, GameData.t("hygiene"), "hygiene"),
+		_gauge(root, 1, 2, GameData.t("mood"), "mood"),
+	]
+	bond_label = _label(root, Vector2(24, 22), 14)
 	bond_bar = BondBar.new()
-	bond_bar.position = Vector2(110, 166)
-	bond_bar.custom_minimum_size = Vector2(130, 8)
-	bond_bar.size = Vector2(130, 8)
+	bond_bar.position = Vector2(24, 46)
+	bond_bar.size = Vector2(130, 3)
 	root.add_child(bond_bar)
 	prompt_label = _label(root, Vector2(0, 0), 26)
 	prompt_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
@@ -127,7 +134,8 @@ func _build() -> void:
 	phone.offset_right = -16
 	phone.offset_bottom = -28
 	root.add_child(phone)
-	ammo_label = _label(root, Vector2(24, 188), 18)
+	hilo_link = preload("res://scripts/ui/hilo_link.gd").new()
+	root.add_child(hilo_link)
 	district_label = _label(root, Vector2(0, 22), 20)
 	district_label.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	district_label.offset_left = -360
@@ -138,6 +146,8 @@ func _build() -> void:
 	clock_label.offset_left = -360
 	clock_label.offset_right = -24
 	clock_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	money_label = _corner_label(root, 74, 18, VisualStyle.color("text"))
+	ammo_label = _corner_label(root, 100, 15, VisualStyle.color("text"))
 	stars = Stars.new()
 	stars.position = Vector2(700, 16)
 	stars.custom_minimum_size = Vector2(220, 36)
@@ -169,36 +179,64 @@ func _build() -> void:
 	toast_label.offset_bottom = -128
 	toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	toast_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	toast_label.offset_left = -300
+	toast_label.offset_right = 300
+	toast_label.add_theme_stylebox_override("normal", _toast_box())
 	minimap = Minimap.new()
-	minimap.custom_minimum_size = Vector2(190, 190)
+	minimap.clip_contents = true
 	minimap.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	minimap.offset_left = 20
-	minimap.offset_top = -210
-	minimap.offset_right = 210
-	minimap.offset_bottom = -20
+	minimap.offset_left = MAP_MARGIN
+	minimap.offset_top = -MAP_MARGIN - MAP_SIZE.y
+	minimap.offset_right = MAP_MARGIN + MAP_SIZE.x
+	minimap.offset_bottom = -MAP_MARGIN
 	root.add_child(minimap)
-	fps_label = _label(root, Vector2(24, 140), 14)
+	fps_label = _label(root, Vector2(24, 60), 14)
 	fps_label.visible = false
 
 
-func _bar(parent: Control, at: Vector2, color: Color) -> ProgressBar:
-	var bar := ProgressBar.new()
-	bar.position = at
-	bar.custom_minimum_size = Vector2(220, 16)
-	bar.size = Vector2(220, 16)
-	bar.show_percentage = false
-	bar.modulate = color
-	parent.add_child(bar)
-	return bar
+## Barra de 4 px con su rótulo, colocada sobre el minimapa.
+func _gauge(parent: Control, column: int, row: int, title: String, color_key: String) -> ProgressBar:
+	var width := (MAP_SIZE.x - 12.0) * 0.5
+	var left := MAP_MARGIN + float(column) * (width + 12.0)
+	var top := -MAP_MARGIN - MAP_SIZE.y - 76.0 + float(row) * 24.0
+	var caption := _label(parent, Vector2.ZERO, 10)
+	caption.text = title.to_upper()
+	_pin_bottom_left(caption, Rect2(left, top, width, 14))
+	var gauge := VisualStyle.bar(VisualStyle.color(color_key))
+	parent.add_child(gauge)
+	_pin_bottom_left(gauge, Rect2(left, top + 15.0, width, 4))
+	return gauge
 
 
-func _label(parent: Control, at: Vector2, size: int) -> Label:
+func _pin_bottom_left(node: Control, rect: Rect2) -> void:
+	node.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	node.offset_left = rect.position.x
+	node.offset_top = rect.position.y
+	node.offset_right = rect.end.x
+	node.offset_bottom = rect.end.y
+
+
+func _corner_label(parent: Control, top: float, font_size: int, tint: Color) -> Label:
+	var label := _label(parent, Vector2(0, top), font_size)
+	label.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	label.offset_left = -360
+	label.offset_right = -24
+	label.offset_top = top
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	label.add_theme_color_override("font_color", tint)
+	return label
+
+
+func _toast_box() -> StyleBoxFlat:
+	var box := VisualStyle.panel(VisualStyle.color("lamp", 0.7), 8)
+	box.set_content_margin_all(8)
+	return box
+
+
+func _label(parent: Control, at: Vector2, font_size: int) -> Label:
 	var label := Label.new()
 	label.position = at
-	label.add_theme_font_size_override("font_size", size)
-	label.add_theme_color_override("font_color", Color(0.98, 0.94, 0.86))
-	label.add_theme_color_override("font_outline_color", Color(0.08, 0.05, 0.03))
-	label.add_theme_constant_override("outline_size", 6)
+	VisualStyle.style_label(label, font_size, VisualStyle.color("text"))
 	parent.add_child(label)
 	return label
 
@@ -209,26 +247,9 @@ class BondBar:
 	func _draw() -> void:
 		if Bonds.focus_id == "":
 			return
-		draw_rect(Rect2(0, 0, size.x, 6), Color(0.12, 0.09, 0.07, 0.72))
+		draw_rect(Rect2(Vector2.ZERO, size), VisualStyle.color("panel", 0.8))
 		var amount := clampf(float(Bonds.score_of(Bonds.focus_id)) / 100.0, 0.0, 1.0)
-		draw_rect(Rect2(0, 0, size.x * amount, 6), Color(0.72, 0.55, 0.86))
-
-
-class NeedsBars:
-	extends Control
-
-	func _draw() -> void:
-		var rows := [
-			[Needs.hunger, Color(0.86, 0.46, 0.22)],
-			[Needs.energy, Color(0.46, 0.62, 0.86)],
-			[Needs.hygiene, Color(0.38, 0.7, 0.62)],
-			[Needs.mood, Color(0.78, 0.48, 0.62)],
-		]
-		for i in rows.size():
-			var y := float(i) * 7.0
-			draw_rect(Rect2(0, y, 220, 5), Color(0.12, 0.09, 0.07, 0.72))
-			var amount := clampf(float(rows[i][0]) / 100.0, 0.0, 1.0)
-			draw_rect(Rect2(0, y, 220.0 * amount, 5), rows[i][1] as Color)
+		draw_rect(Rect2(0, 0, size.x * amount, size.y), VisualStyle.color("bond"))
 
 
 class Stars:
@@ -239,7 +260,7 @@ class Stars:
 		for i in 5:
 			var center := Vector2(18 + i * 40, 16)
 			var active := i < level
-			_star(center, 14.0, Color(0.93, 0.72, 0.28) if active else Color(0.25, 0.22, 0.18, 0.7))
+			_star(center, 14.0, VisualStyle.color("danger") if active else VisualStyle.color("text_dim", 0.35))
 
 	func _star(center: Vector2, radius: float, color: Color) -> void:
 		var points := PackedVector2Array()
@@ -252,28 +273,32 @@ class Stars:
 
 class Minimap:
 	extends Control
+	## Recorte del plano centrado en el jugador. Norte siempre arriba.
 
 	func _draw() -> void:
-		draw_rect(Rect2(Vector2.ZERO, size), Color(0.16, 0.12, 0.09, 0.72))
-		draw_rect(Rect2(Vector2.ZERO, size), Color(0.86, 0.7, 0.42, 0.9), false, 2.0)
-		var city: Dictionary = GameData.city
-		var bounds := Rect2(-170, -150, 360, 300)
-		for road in CityLayout.road_rects(city):
-			draw_rect(_map_rect(road, bounds), Color(0.35, 0.33, 0.3), true)
+		draw_rect(Rect2(Vector2.ZERO, size), VisualStyle.color("panel", 0.82))
 		var player := get_tree().get_first_node_in_group("player") as Node3D
 		if player != null:
-			var p := _map_point(Vector2(player.global_position.x, player.global_position.z), bounds)
-			draw_circle(p, 4.5, Color(0.95, 0.55, 0.25))
-		for point in MissionManager.active_marker_positions():
-			var m := _map_point(Vector2(point.x, point.z), bounds)
-			draw_circle(m, 4.0, Color(0.2, 0.85, 0.78))
+			var centre := Vector2(player.global_position.x, player.global_position.z)
+			var pixels := size.x / VisualStyle.num("hud.minimap_span_m", 210.0)
+			for road: Rect2 in CityLayout.road_rects(GameData.city):
+				draw_rect(Rect2(_to_map(road.position, centre, pixels), road.size * pixels), VisualStyle.color("road"))
+			for point: Vector3 in MissionManager.active_marker_positions():
+				# Un encargo lejano se queda en el borde para que se vea hacia dónde ir.
+				var at := _to_map(Vector2(point.x, point.z), centre, pixels).clamp(Vector2(7, 7), size - Vector2(7, 7))
+				_diamond(at, 5.0, VisualStyle.color("lamp"))
+			_arrow(size * 0.5, float(player.get("yaw")))
+		var alert := Wanted.level > 0
+		draw_rect(Rect2(0.5, 0.5, size.x - 1.0, size.y - 1.0), VisualStyle.color("danger") if alert else VisualStyle.color("text_dim"), false, 1.0)
 
-	func _map_point(world: Vector2, bounds: Rect2) -> Vector2:
-		var u := (world.x - bounds.position.x) / bounds.size.x
-		var v := (world.y - bounds.position.y) / bounds.size.y
-		return Vector2(u * size.x, v * size.y)
+	func _to_map(world: Vector2, centre: Vector2, pixels: float) -> Vector2:
+		return (world - centre) * pixels + size * 0.5
 
-	func _map_rect(world: Rect2, bounds: Rect2) -> Rect2:
-		var a := _map_point(world.position, bounds)
-		var b := _map_point(world.position + world.size, bounds)
-		return Rect2(a, b - a)
+	func _diamond(at: Vector2, r: float, tint: Color) -> void:
+		draw_colored_polygon(PackedVector2Array([at + Vector2(0, -r), at + Vector2(r, 0), at + Vector2(0, r), at + Vector2(-r, 0)]), tint)
+
+	func _arrow(at: Vector2, yaw: float) -> void:
+		var shape := PackedVector2Array()
+		for corner: Vector2 in [Vector2(0, -7), Vector2(5, 6), Vector2(0, 3), Vector2(-5, 6)]:
+			shape.append(at + corner.rotated(-yaw))
+		draw_colored_polygon(shape, VisualStyle.color("text"))

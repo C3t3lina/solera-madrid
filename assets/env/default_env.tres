@@ -7,5 +7,5 @@ ambient_light_source = 2
 ambient_light_color = Color(0.62, 0.58, 0.5, 1)
 tonemap_mode = 4
 tonemap_exposure = 1.05
-ssao_enabled = true
+ssao_enabled = false
 glow_enabled = true

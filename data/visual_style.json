@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "note": "Dirección artística. Solo imagen: ninguna cifra de aquí cambia las reglas del juego.",
+  "palette": {
+    "tech": "#00F0FF",
+    "danger": "#FF003C",
+    "lamp": "#D4A017",
+    "night": "#0B1020",
+    "panel": "#0B1020",
+    "text": "#EDE6D6",
+    "text_dim": "#9A9484",
+    "health": "#C8453B",
+    "stamina": "#D4A017",
+    "hunger": "#C97B3A",
+    "energy": "#6F93C4",
+    "hygiene": "#5FA596",
+    "mood": "#B4708F",
+    "bond": "#A98AD0",
+    "road": "#4A505E"
+  },
+  "light": {
+    "sun_tilt": 0.645,
+    "sun_energy": 1.3,
+    "shadow_opacity": 0.94,
+    "fill_day": 0.4,
+    "fill_day_gi": 0.2,
+    "fill_night": 0.03,
+    "ambient_day": 0.62,
+    "ambient_day_gi": 0.36,
+    "ambient_night": 0.2,
+    "sky_day": 1.2,
+    "sky_night": 2.9,
+    "moon": 0.16,
+    "contrast_day": 1.14,
+    "contrast_night": 1.1,
+    "brightness_day": 1.04,
+    "brightness_night": 1.0,
+    "saturation_day": 0.92,
+    "saturation_night": 0.8,
+    "lamp_energy": 6.0,
+    "lamp_range": 17.0,
+    "bulb_emission": 5.0,
+    "glow_threshold": 1.1,
+    "fog_depth_day": 0.0008,
+    "fog_depth_night": 0.0035
+  },
+  "post": {
+    "grain": 0.035,
+    "vignette": 0.42,
+    "vignette_start": 0.42,
+    "scanlines": 0.1,
+    "aberration_px": 2.2,
+    "hilo_fade_seconds": 0.25
+  },
+  "hud": {
+    "panel_alpha": 0.72,
+    "minimap_span_m": 210.0,
+    "card_offset": [84, -96],
+    "anchor_height": {"cruce": 3.0, "ojo": 3.6, "manzana": 1.0, "pilon": 0.6, "ficha": 1.45}
+  },
+  "hilo_actions": {
+    "cruce": "Forzar el semáforo",
+    "ojo": "Tomar la cámara",
+    "manzana": "Cortar la luz",
+    "pilon": "Subir los pilones",
+    "ficha": "Leer la ficha"
+  }
+}

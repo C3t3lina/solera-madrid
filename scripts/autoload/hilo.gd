@@ -20,6 +20,10 @@ var profile_until := 0.0
 var status_line := ""
 var aim_kind := ""
 var aim_label := ""
+# Solo para la interfaz: dónde está el objeto apuntado y de quién es la ficha leída.
+var aim_at := Vector3.ZERO
+var aim_id := 0
+var profile_id := 0
 var last_kind := ""
 var last_stamp := -1.0
 
@@ -65,6 +69,9 @@ func reset() -> void:
 	status_line = ""
 	aim_kind = ""
 	aim_label = ""
+	aim_at = Vector3.ZERO
+	aim_id = 0
+	profile_id = 0
 	last_kind = ""
 	last_stamp = -1.0
 
@@ -169,6 +176,8 @@ func confirm_aimed(actor: Node3D) -> Dictionary:
 	if not bool(result.get("ok", false)):
 		return result
 	var node = target.get("node", null)
+	if kind == "ficha" and node != null:
+		profile_id = node.get_instance_id()
 	if node != null and node.has_method("activate"):
 		node.activate()
 	if kind == "ojo" and node != null:
@@ -209,6 +218,9 @@ func refresh_aim(actor: Node3D) -> void:
 	var target := _pick(actor)
 	aim_kind = str(target.get("kind", ""))
 	aim_label = str(target.get("label", ""))
+	aim_at = target.get("at", Vector3.ZERO)
+	var node: Node = target.get("node", null)
+	aim_id = node.get_instance_id() if node != null else 0
 
 
 func _pick(actor: Node3D) -> Dictionary:

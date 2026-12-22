@@ -9,7 +9,7 @@ SOLERA separa datos, reglas y escena. La escena construye mallas y lee input. La
 | `EventBus` | Señales (delito, dinero, misión, aviso, disparo). |
 | `InputSetup` | Acciones de teclado y mando. |
 | `GameData` | Carga los JSON. `num("wanted.sight_range")` lee la dificultad. |
-| `GameClock` | Hora. Hoy está congelada a media tarde. Los horarios ya la consultan. |
+| `GameClock` | Hora. Avanza según `world.json` y se puede congelar en capturas y tests. |
 | `Economy` | Saldo, libro de movimientos, formato `S 1.250`. |
 | `Wanted` | Nivel 0–5, delitos, decaimiento si nadie ve al jugador. |
 | `MissionManager` | Estados de encargo y `tick(delta, contexto)`. |
@@ -61,3 +61,12 @@ La dificultad no se guarda: siempre manda `difficulty.json`. Los gráficos van a
 ## Gráficos
 
 `GraphicsSettings.apply_current` escribe escala, FSR 1/2, MSAA, FXAA o TAA, SSAO, SSR, glow, niebla y sombras. En `--headless` no toca el viewport, pero el diccionario del preset sí se puede testear.
+
+### Dirección artística
+
+`data/visual_style.json` reúne paleta, luz, posprocesado y medidas del HUD. `VisualStyle` lo lee y fabrica las cajas `StyleBoxFlat`. Nada de ese archivo cambia reglas del juego.
+
+- **Luz.** `DayCycle` y `DayNight` toman de ahí la inclinación del sol, el relleno, el cielo nocturno y la gradación. Los perfiles sin niebla volumétrica usan niebla de profundidad.
+- **Posprocesado.** `scripts/world/post_process.gd` (capa 5, bajo el HUD) mueve `hilo_active` de 0 a 1 en `shaders/post_process.gdshader`.
+- **HILO.** `scripts/ui/hilo_link.gd` lee `Hilo.aim_at` y dibuja la línea y la tarjeta. No ejecuta acciones.
+- **Móvil.** `GraphicsSettings.adapt` apaga SSAO, SSIL, SSR, SDFGI, niebla volumétrica, TAA y FSR si el renderizador es Mobile. En iOS y Android se arranca con el preset `mobile`.

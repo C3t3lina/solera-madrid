@@ -1,0 +1,96 @@
+extends RefCounted
+## Dirección artística: paleta pedida, perfil móvil, posprocesado y tarjeta de HILO.
+
+const HEAVY := ["ssao", "ssil", "ssr", "sdfgi", "volumetric_fog"]
+
+
+func run(tree: SceneTree) -> Array:
+	var out: Array = []
+	var palette: Dictionary = GameData.visual.get("palette", {})
+	out.append(TestUtil.check("paleta_pedida", palette.get("tech") == "#00F0FF" and palette.get("danger") == "#FF003C" and palette.get("lamp") == "#D4A017" and palette.get("night") == "#0B1020", str(palette)))
+	out.append(TestUtil.check("glow_umbral_alto", is_equal_approx(VisualStyle.num("light.glow_threshold"), 1.1)))
+	out.append_array(_mobile())
+	out.append_array(_post(tree))
+	out.append_array(_card(tree))
+	out.append_array(_hud(tree))
+	return out
+
+
+func _mobile() -> Array:
+	var out: Array = []
+	for id: String in ["mobile", "alto", "ultra"]:
+		var safe: Dictionary = GraphicsSettings.adapt(GraphicsSettings.resolve(id), true)
+		var clean := true
+		for key: String in HEAVY:
+			clean = clean and not bool(safe.get(key, true))
+		clean = clean and str(safe.get("aa")) != "taa" and str(safe.get("fsr")) == "off"
+		out.append(TestUtil.check("movil_sin_efectos_pesados_" + id, clean, str(safe)))
+	var ultra: Dictionary = GraphicsSettings.adapt(GraphicsSettings.resolve("ultra"), false)
+	out.append(TestUtil.check("escritorio_conserva_efectos", bool(ultra.get("ssao")) and bool(ultra.get("ssr")) and bool(ultra.get("volumetric_fog"))))
+	return out
+
+
+func _post(tree: SceneTree) -> Array:
+	var out: Array = []
+	var post: CanvasLayer = load("res://scripts/world/post_process.gd").new()
+	tree.root.add_child(post)
+	var veil := post.get_node("Velo") as ColorRect
+	var material := veil.material as ShaderMaterial
+	post.step(0.01, false)
+	out.append(TestUtil.check("post_apagado_sin_hilo", float(material.get_shader_parameter("hilo_active")) == 0.0))
+	post.step(0.05, true)
+	var middle := float(material.get_shader_parameter("hilo_active"))
+	post.step(5.0, true)
+	out.append(TestUtil.check("post_sube_con_hilo", middle > 0.0 and middle < 1.0 and float(material.get_shader_parameter("hilo_active")) == 1.0, str(middle)))
+	post.step(5.0, false)
+	out.append(TestUtil.check("post_vuelve_a_cero", float(material.get_shader_parameter("hilo_active")) == 0.0))
+	out.append(TestUtil.check("post_no_tapa_clics_ni_hud", veil.mouse_filter == Control.MOUSE_FILTER_IGNORE and post.layer < 10))
+	post.free()
+	return out
+
+
+func _card(tree: SceneTree) -> Array:
+	var out: Array = []
+	Hilo.reset()
+	var actor := Node3D.new()
+	tree.root.add_child(actor)
+	var node := Node3D.new()
+	node.add_to_group("hack_node")
+	node.set_meta("kind", "cruce")
+	node.set_meta("label", "Semáforo")
+	tree.root.add_child(node)
+	node.global_position = Vector3(0, 0, -8)
+	Hilo.refresh_aim(actor)
+	out.append(TestUtil.check("tarjeta_sabe_donde_esta_el_nudo", Hilo.aim_kind == "cruce" and Hilo.aim_at.is_equal_approx(node.global_position), str(Hilo.aim_at)))
+	var card: GDScript = load("res://scripts/ui/hilo_link.gd")
+	out.append(TestUtil.check("tarjeta_lista", str(card.body_text()).contains("E  Ejecutar"), card.body_text()))
+	Hilo.charge = 0.0
+	out.append(TestUtil.check("tarjeta_sin_carga", card.block_reason("cruce") == "Sin carga"))
+	Hilo.aim_kind = "ficha"
+	Hilo.aim_id = 7
+	Hilo.profile_id = 9
+	Hilo.profile_text = "Otra persona"
+	Hilo.profile_until = Hilo.now + 5.0
+	out.append(TestUtil.check("tarjeta_no_mezcla_fichas", card.body_text() != "Otra persona"))
+	Hilo.profile_id = 7
+	out.append(TestUtil.check("tarjeta_ensena_su_ficha", card.body_text() == "Otra persona"))
+	node.free()
+	Hilo.refresh_aim(actor)
+	out.append(TestUtil.check("sin_objeto_no_hay_tarjeta", Hilo.aim_kind == "" and Hilo.aim_id == 0))
+	actor.free()
+	Hilo.reset()
+	return out
+
+
+func _hud(tree: SceneTree) -> Array:
+	var hud: CanvasLayer = load("res://scenes/ui/hud.tscn").instantiate()
+	tree.root.add_child(hud)
+	var map: Control = hud.minimap
+	var wide := map.offset_right - map.offset_left > map.offset_bottom - map.offset_top
+	var out: Array = [
+		TestUtil.check("minimapa_rectangular_y_recortado", wide and map.clip_contents),
+		TestUtil.check("enlace_hilo_ocupa_la_pantalla", hud.hilo_link.size.x > 0.0 and hud.hilo_link.size.y > 0.0, str(hud.hilo_link.size)),
+		TestUtil.check("cuatro_barras_de_jornada", hud.needs_bars.size() == 4),
+	]
+	hud.free()
+	return out

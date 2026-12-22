@@ -31,6 +31,9 @@ func _ready() -> void:
 	var cycle := preload("res://scripts/world/day_night.gd").new()
 	cycle.name = "DayNight"
 	add_child(cycle)
+	var post := preload("res://scripts/world/post_process.gd").new()
+	post.name = "PostProcess"
+	add_child(post)
 	GraphicsSettings.apply_current()
 	cycle._apply(GameClock.hour)
 	if not Engine.has_meta("solera_capture"):
@@ -52,14 +55,16 @@ func _environment() -> void:
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX
 	env.tonemap_exposure = 1.04
 	env.tonemap_agx_white = 16.29
-	env.ssao_enabled = true
+	# Mobile no tiene SSAO ni SSR: encenderlos aquí solo daría avisos.
+	var desktop := RenderingServer.get_current_rendering_method() == "forward_plus"
+	env.ssao_enabled = desktop
 	env.ssao_radius = 1.25
 	env.ssao_intensity = 1.5
-	env.ssr_enabled = true
+	env.ssr_enabled = desktop
 	env.glow_enabled = true
 	env.glow_intensity = 0.4
 	env.glow_bloom = 0.15
-	env.glow_hdr_threshold = 0.95
+	env.glow_hdr_threshold = VisualStyle.num("light.glow_threshold", 1.1)
 	env.volumetric_fog_enabled = false
 	env.volumetric_fog_density = 0.005
 	env.volumetric_fog_albedo = Color(0.78, 0.72, 0.64)

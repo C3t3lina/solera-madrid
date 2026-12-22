@@ -597,6 +597,7 @@ func _lamps(parent: Node3D) -> void:
 			var bulb := MeshInstance3D.new()
 			var sphere := SphereMesh.new()
 			sphere.radius = 0.22
+			sphere.height = 0.44
 			bulb.mesh = sphere
 			bulb.position = pos + Vector3(0, 4.7, 0)
 			bulb.material_override = mats.lamp
@@ -604,12 +605,12 @@ func _lamps(parent: Node3D) -> void:
 			parent.add_child(bulb)
 			var lamp := OmniLight3D.new()
 			lamp.position = bulb.position
-			lamp.light_color = Color(1.0, 0.82, 0.55)
-			lamp.omni_range = 16.0
+			lamp.light_color = VisualStyle.color("lamp")
+			lamp.omni_range = VisualStyle.num("light.lamp_range", 16.0)
 			lamp.shadow_enabled = false
 			lamp.light_energy = 0.0
 			lamp.visible = false
-			lamp.set_meta("night_energy", 1.8)
+			lamp.set_meta("night_energy", VisualStyle.num("light.lamp_energy", 1.8))
 			lamp.add_to_group("night_light")
 			parent.add_child(lamp)
 		x += 24.0

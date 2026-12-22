@@ -13,9 +13,10 @@ static func night_amount(hour: float) -> float:
 
 static func sun_rotation(hour: float) -> Vector3:
 	var elev := asin(clampf(elevation(hour), -1.0, 1.0))
+	var tilt := VisualStyle.num("light.sun_tilt", 0.72)
 	var azimuth := fposmod(hour, 24.0) / 24.0 * TAU
-	# No llega a 90°: así las fachadas reciben sol y no solo la cubierta.
-	return Vector3(-elev * 0.72, azimuth, 0.0)
+	# No llega a 90°: las fachadas reciben sol y las sombras se alargan incluso a mediodía.
+	return Vector3(-elev * tilt, azimuth, 0.0)
 
 
 static func sun_color(hour: float) -> Color:
@@ -30,7 +31,7 @@ static func sun_color(hour: float) -> Color:
 
 
 static func sun_energy(hour: float) -> float:
-	return maxf(elevation(hour), 0.0) * 2.05
+	return maxf(elevation(hour), 0.0) * 2.05 * VisualStyle.num("light.sun_energy", 1.0)
 
 
 static func window_emission(hour: float, lit: bool) -> float:
@@ -50,9 +51,10 @@ static func grade(hour: float) -> Dictionary:
 	var night := night_amount(hour)
 	var elev := elevation(hour)
 	var dusk := clampf(1.0 - absf(elev) * 1.4, 0.0, 1.0) * (1.0 - night)
-	var saturation := lerpf(1.05, 1.22, dusk) * lerpf(1.0, 0.7, night)
+	var day_saturation := VisualStyle.num("light.saturation_day", 1.05)
+	var saturation := lerpf(lerpf(day_saturation, day_saturation * 1.12, dusk), VisualStyle.num("light.saturation_night", 0.7), night)
 	return {
-		"brightness": lerpf(1.1, 0.78, night),
-		"contrast": lerpf(1.06, 0.95, night),
+		"brightness": lerpf(VisualStyle.num("light.brightness_day", 1.1), VisualStyle.num("light.brightness_night", 0.78), night),
+		"contrast": lerpf(VisualStyle.num("light.contrast_day", 1.06), VisualStyle.num("light.contrast_night", 0.95), night),
 		"saturation": saturation,
 	}

@@ -95,6 +95,26 @@
       "sdfgi_cascades": 4,
       "sdfgi_energy": 1.15,
       "shadow_distance": 180
+    },
+    "mobile": {
+      "label": "Móvil",
+      "scale": 0.77,
+      "fsr": "off",
+      "shadows": "medio",
+      "aa": "fxaa",
+      "ssao": false,
+      "ssil": false,
+      "ssr": false,
+      "glow": true,
+      "volumetric_fog": false,
+      "tonemap": "agx",
+      "exposure": 1.0,
+      "glow_intensity": 0.24,
+      "glow_bloom": 0.04,
+      "fog_density": 0.0,
+      "sdfgi": false,
+      "sdfgi_cascades": 2,
+      "shadow_distance": 55
     }
   }
 }

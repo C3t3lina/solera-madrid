@@ -15,29 +15,17 @@ func _ready() -> void:
 	custom_minimum_size = Vector2(250, 420)
 	var panel := Panel.new()
 	panel.set_anchors_preset(Control.PRESET_FULL_RECT)
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.09, 0.1, 0.12, 0.94)
-	style.border_color = Color(0.78, 0.62, 0.32)
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(22)
-	style.content_margin_left = 12
-	style.content_margin_right = 12
-	style.content_margin_top = 10
-	style.content_margin_bottom = 10
-	panel.add_theme_stylebox_override("panel", style)
+	panel.add_theme_stylebox_override("panel", VisualStyle.panel(VisualStyle.color("tech"), 16))
 	add_child(panel)
 	var title := Label.new()
 	title.text = "HILO"
 	title.position = Vector2(18, 14)
-	title.add_theme_font_size_override("font_size", 22)
-	title.add_theme_color_override("font_color", Color(0.96, 0.9, 0.74))
+	VisualStyle.style_label(title, 20, VisualStyle.color("tech"))
 	add_child(title)
-	charge_bar = ProgressBar.new()
+	charge_bar = VisualStyle.bar(VisualStyle.color("tech"))
 	charge_bar.position = Vector2(18, 46)
-	charge_bar.size = Vector2(214, 10)
+	charge_bar.size = Vector2(222, 4)
 	charge_bar.max_value = 100
-	charge_bar.show_percentage = false
-	charge_bar.modulate = Color(0.86, 0.68, 0.32)
 	add_child(charge_bar)
 	for i in KINDS.size():
 		var row := _row(TITLES[i], KINDS[i])
@@ -48,8 +36,7 @@ func _ready() -> void:
 	detail.position = Vector2(16, 336)
 	detail.size = Vector2(218, 72)
 	detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	detail.add_theme_font_size_override("font_size", 14)
-	detail.add_theme_color_override("font_color", Color(0.9, 0.88, 0.8))
+	VisualStyle.style_label(detail, 12, VisualStyle.color("text"))
 	add_child(detail)
 
 
@@ -61,7 +48,8 @@ func refresh() -> void:
 	charge_bar.value = Hilo.charge
 	for row in rows:
 		var on := str(row.get_meta("kind")) == Hilo.aim_kind
-		row.modulate = Color(1.0, 0.86, 0.45) if on else Color(0.78, 0.78, 0.74)
+		row.modulate = Color.WHITE if on else Color(1, 1, 1, 0.55)
+		(row.get_theme_stylebox("panel") as StyleBoxFlat).border_color = VisualStyle.color("tech", 1.0 if on else 0.18)
 	if Hilo.profile_text != "" and Hilo.now < Hilo.profile_until:
 		detail.text = Hilo.profile_text
 	elif Hilo.status_line != "":
@@ -77,10 +65,7 @@ func _row(title: String, kind: String) -> Control:
 	row.custom_minimum_size = Vector2(222, 46)
 	row.size = Vector2(222, 46)
 	row.set_meta("kind", kind)
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.16, 0.17, 0.2, 0.95)
-	style.set_corner_radius_all(10)
-	row.add_theme_stylebox_override("panel", style)
+	row.add_theme_stylebox_override("panel", VisualStyle.panel(VisualStyle.color("tech", 0.18), 8, 0.35))
 	var icon := PhoneIcon.new()
 	icon.kind = kind
 	icon.position = Vector2(8, 6)
@@ -90,8 +75,7 @@ func _row(title: String, kind: String) -> Control:
 	var label := Label.new()
 	label.text = title
 	label.position = Vector2(50, 12)
-	label.add_theme_font_size_override("font_size", 18)
-	label.add_theme_color_override("font_color", Color(0.95, 0.93, 0.86))
+	VisualStyle.style_label(label, 15, VisualStyle.color("text"))
 	row.add_child(label)
 	return row
 
@@ -100,7 +84,7 @@ class PhoneIcon extends Control:
 	var kind := "cruce"
 
 	func _draw() -> void:
-		var c := Color(0.95, 0.86, 0.55)
+		var c := VisualStyle.color("tech")
 		match kind:
 			"cruce":
 				draw_rect(Rect2(12, 2, 10, 30), Color(0.15, 0.15, 0.16))

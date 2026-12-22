@@ -15,6 +15,7 @@ var crowd: Dictionary = {}
 var signs: Dictionary = {}
 var world: Dictionary = {}
 var transit: Dictionary = {}
+var visual: Dictionary = {}
 
 func _ready() -> void:
 	reload()
@@ -38,6 +39,7 @@ func reload() -> void:
 	signs = _load("res://data/signs.json")
 	world = _load("res://data/world.json")
 	transit = _load("res://data/transit.json")
+	visual = _load("res://data/visual_style.json")
 
 
 func _load(path: String) -> Dictionary:
@@ -72,6 +74,11 @@ func flag(path: String, fallback: bool = false) -> bool:
 	if value == null:
 		return fallback
 	return bool(value)
+
+
+## Lectura por ruta con puntos para otros diccionarios de datos (por ejemplo, la imagen).
+func dig(root: Dictionary, path: String) -> Variant:
+	return _dig(root, path)
 
 
 func _dig(root: Dictionary, path: String):
