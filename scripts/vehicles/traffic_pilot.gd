@@ -5,6 +5,8 @@ extends RefCounted
 var points := PackedVector3Array()
 var index := 0
 var arrive_distance := 4.0
+## Metros que se aparta del trazado. A cero cuando los puntos ya están en su carril.
+var offset := 1.45
 
 func set_points(value: PackedVector3Array) -> void:
 	points = value
@@ -18,11 +20,24 @@ func advance(position: Vector3) -> void:
 		index = (index + 1) % points.size()
 
 
+## Velocidad prudente: despacio al acercarse a una esquina y mientras gira.
+func pace(position: Vector3, forward: Vector3, straight: float, corner: float, reach: float) -> float:
+	if points.size() < 2:
+		return straight
+	var here := points[index] - position
+	var next := points[(index + 1) % points.size()] - points[index]
+	here.y = 0.0
+	next.y = 0.0
+	var turning := forward.angle_to(here) > 0.3 and here.length() > 1.0
+	var bend := here.length() < reach and here.length() > 0.5 and next.length() > 0.5 and here.angle_to(next) > 0.35
+	return corner if turning or bend else straight
+
+
 func command(position: Vector3, forward: Vector3) -> Dictionary:
 	advance(position)
 	if points.is_empty():
 		return {"steering": 0.0, "throttle": 0.0, "brake": 1.0}
-	return command_toward(position, forward, TrafficRules.lane_point(position, points[index]))
+	return command_toward(position, forward, TrafficRules.lane_point(position, points[index], offset))
 
 
 static func command_toward(position: Vector3, forward: Vector3, target: Vector3) -> Dictionary:

@@ -112,15 +112,21 @@ func _platform(parent: Node3D, stop: Dictionary, kind: String) -> void:
 	var box := BoxMesh.new()
 	box.size = Vector3(4.2, 0.28, 10.0) if kind != "bus" else Vector3(1.4, 0.18, 3.2)
 	pad.mesh = box
-	pad.position = at + Vector3(0, 0.12, 2.2 if kind != "bus" else 2.0)
+	pad.position = at + Vector3(0, 0.12, 2.2)
+	if kind == "bus":
+		# En la acera: antes quedaba en mitad del carril y frenaba en seco a los coches.
+		var place := CityLayout.beside_road(GameData.city, at, 1.3)
+		pad.position = Vector3(place.at.x, 0.16, place.at.z)
+		pad.rotation.y = atan2(place.along.x, place.along.z)
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color(0.72, 0.68, 0.6) if kind != "metro" else Color(0.55, 0.5, 0.42)
 	pad.material_override = mat
 	parent.add_child(pad)
 	var body := StaticBody3D.new()
-	body.collision_layer = Layers.WORLD
+	body.collision_layer = Layers.WORLD if kind != "bus" else Layers.WALKWAY
 	body.collision_mask = 0
 	body.position = pad.position
+	body.rotation = pad.rotation
 	var shape := CollisionShape3D.new()
 	var solid := BoxShape3D.new()
 	solid.size = box.size
@@ -131,7 +137,7 @@ func _platform(parent: Node3D, stop: Dictionary, kind: String) -> void:
 	sign.text = str(stop.get("name", "Parada"))
 	sign.font_size = 48
 	sign.pixel_size = 0.012
-	sign.position = at + Vector3(0, 2.4, 2.4)
+	sign.position = at + Vector3(0, 2.4, 2.4) if kind != "bus" else pad.position + Vector3.UP * 2.6
 	sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	sign.modulate = Color(0.96, 0.9, 0.72)
 	parent.add_child(sign)

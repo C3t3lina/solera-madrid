@@ -11,6 +11,11 @@ var _shock_at := Vector3.ZERO
 var _absent_left := 0.0
 var _think_debt := 0.0
 var _last_step: Dictionary = {}
+## Lo que hace fuera de su ruta: "" nada, "chat" charla, "taxi" va a subir o va dentro.
+var errand := ""
+var facing := Vector3.INF
+var riding := false
+var _spot := Vector3.INF
 
 func _ready() -> void:
 	set_process(false)
@@ -65,6 +70,69 @@ func _person() -> Node3D:
 	return Humanoid.build(look, 1.65 if str(entry.get("presents", "")) == "woman" else 1.77)
 
 
+## Libre para charlar o coger un taxi: ni huye, ni está herido, ni tiene ya otro plan.
+func is_free() -> bool:
+	return errand == "" and health > 0.0 and _shock_left <= 0.0 and brain.state != "flee" and is_physics_processing()
+
+
+## Va a ese sitio y se queda mirando hacia ese punto.
+func engage(plan: String, at: Vector3, look: Vector3) -> void:
+	errand = plan
+	_spot = at
+	facing = look
+
+
+func at_spot() -> bool:
+	return errand != "" and Vector2(global_position.x - _spot.x, global_position.z - _spot.z).length() < 0.35
+
+
+func disengage() -> void:
+	errand = ""
+	_spot = Vector3.INF
+	facing = Vector3.INF
+	_last_step = {}
+	if rig() != null and rig().state in ["Talk", "Sit"]:
+		rig().release()
+
+
+## Dentro de un vehículo no hay cuerpo que atropellar, asustar ni usar como testigo.
+func ride(on: bool) -> void:
+	riding = on
+	set_physics_process(not on)
+	collision_layer = 0
+	for title: String in ["witness", "character", "npc"]:
+		if on:
+			remove_from_group(title)
+		else:
+			add_to_group(title)
+	if not on:
+		visible = true
+		disengage()
+		brain.resume(global_position)
+		_become_solid()
+
+
+## El motor físico mide el salto del asiento a la acera como velocidad. Si ya chocara, lanzaría el coche.
+func _become_solid() -> void:
+	for _i in 3:
+		await get_tree().physics_frame
+		if not is_inside_tree():
+			return
+	if not riding and health > 0.0:
+		collision_layer = Layers.CHARACTER
+
+
+func _on_errand(delta: float) -> Vector3:
+	var to := _spot - global_position
+	to.y = 0.0
+	if to.length() > (0.35 if velocity.length() < 0.2 else 0.12):
+		return to.normalized() * minf(brain.walk_speed, to.length() * 3.0 + 0.2)
+	if facing != Vector3.INF and rig() != null:
+		var toward := facing - global_position
+		rig().rotation.y = lerp_angle(rig().rotation.y, atan2(toward.x, toward.z), minf(1.0, delta * 6.0))
+	return Vector3.ZERO
+
+
 func rig() -> NpcRealistic:
 	return get_node_or_null("Visual") as NpcRealistic
 
@@ -97,6 +165,10 @@ func _physics_process(delta: float) -> void:
 			if rig() != null:
 				rig().set_expression("scream", 0.0)
 			brain.flee_from(_shock_at, GameData.num("npc.flee_seconds", 5.5))
+	if errand != "" and (brain.state == "flee" or _shock_left > 0.0):
+		disengage()
+	elif errand != "":
+		wish = _on_errand(delta)
 	velocity.x = wish.x
 	velocity.z = wish.z
 	if not is_on_floor():
@@ -122,6 +194,7 @@ func _on_gunshot(origin: Vector3) -> void:
 
 func _collapse() -> void:
 	_shock_left = 0.0
+	errand = ""
 	# También sale de "npc": el tráfico ya no se atasca detrás de un cuerpo.
 	for title: String in ["witness", "character", "npc"]:
 		remove_from_group(title)

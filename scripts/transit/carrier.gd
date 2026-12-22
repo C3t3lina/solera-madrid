@@ -16,6 +16,7 @@ var body_color := Color(0.2, 0.4, 0.38)
 var fare_paid := false
 var _hubs: Array[Node3D] = []
 var _skin: ShaderMaterial
+var _held := 0.0
 
 func _ready() -> void:
 	add_to_group("transit")
@@ -67,6 +68,8 @@ func tick(delta: float) -> void:
 		doors_open = true
 		_doors_visual()
 		return
+	if kind == "bus" and _must_yield(flat.normalized(), delta):
+		return
 	var step := flat.normalized() * speed * delta
 	if step.length() > flat.length():
 		step = flat
@@ -76,6 +79,20 @@ func tick(delta: float) -> void:
 		_turn(flat, delta)
 	_roll(step.length())
 	_doors_visual()
+
+
+## Espera detrás de un coche parado en su carril. Con paciencia limitada, para no quedarse ahí para siempre.
+func _must_yield(heading: Vector3, delta: float) -> bool:
+	var rules: Dictionary = GameData.transit.get("yield", {})
+	for node in get_tree().get_nodes_in_group("vehicle"):
+		var to := (node as Node3D).global_position - global_position
+		var ahead := to.dot(heading)
+		var aside := absf(heading.x * to.z - heading.z * to.x)
+		if ahead > 1.0 and ahead < float(rules.get("ahead", 10.5)) and aside < float(rules.get("aside", 2.1)) and absf(to.y) < 3.0:
+			_held += delta
+			return _held < float(rules.get("patience", 14.0))
+	_held = maxf(0.0, _held - delta * 4.0)
+	return false
 
 
 func can_board(actor: Node3D) -> bool:

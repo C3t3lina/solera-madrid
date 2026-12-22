@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "note": "Vida de la calle: corrillos, taxi y caricias. Las frases son inventadas y hablan solo de Solera.",
+  "pedestrians_per_route": 4,
+  "chat": {
+    "every_seconds": 4.0,
+    "max_groups": 4,
+    "radius": 8.0,
+    "gap": 1.15,
+    "line_seconds": 2.9,
+    "gather_seconds": 7.0,
+    "rest_seconds": [18, 40],
+    "bubble_distance": 20,
+    "bubble_height": 2.0,
+    "wanted_level": 2,
+    "night_from": 21,
+    "night_to": 7
+  },
+  "taxi": {
+    "first_seconds": 8.0,
+    "every_seconds": [25, 50],
+    "max_kerb_distance": 7.0,
+    "near_player": 75.0,
+    "approach": 46.0,
+    "lane": 5.2,
+    "kerb_inset": 0.3,
+    "ease": 15.0,
+    "ride": [48, 90],
+    "ride_min": 30.0,
+    "clear": 6.0,
+    "cruise": 8.5,
+    "slowdown": 2.2,
+    "hail_distance": 32.0,
+    "board_reach": 0.55,
+    "board_seconds": 0.8,
+    "pause_seconds": 1.2,
+    "wait_seconds": 45.0,
+    "ride_seconds": 60.0,
+    "vanish_distance": 45.0,
+    "stay_seconds": 90.0
+  },
+  "traffic": {
+    "cars_per_loop": 3,
+    "cruise": 9.0,
+    "corner": 4.2,
+    "corner_distance": 13.0,
+    "gap": 5.5,
+    "gap_seconds": 1.1,
+    "aside": 1.75,
+    "patience": 9.0,
+    "insist": 3.0,
+    "stuck_seconds": 25.0,
+    "stuck_unseen": 40.0
+  },
+  "talks": {
+    "dia": [
+      ["¿Has visto cómo han dejado la plaza?", "Limpia. Algo querrán.", "O viene alguien a inaugurarla otra vez."],
+      ["Hoy el ómnibus ha llegado a su hora.", "Anda ya.", "Te lo juro. Lo he perdido por eso."],
+      ["He hecho lentejas para un regimiento.", "¿Y me lo dices de pie en la calle?", "Sube luego y te llevas un túper."],
+      ["Mi hermana ha abierto una papelería.", "¿Con lo que cuesta un local?", "Es del tamaño de un armario, pero es suya."],
+      ["¿Tú duermes con este calor?", "Con la ventana abierta y mucha fe."],
+      ["Me han subido el alquiler.", "¿Otra vez?", "Dicen que ahora incluye las vistas."],
+      ["Estoy aprendiendo a tocar la guitarra.", "Ya. Vivo debajo.", "¿Y qué tal?", "Vas mejorando los silencios."],
+      ["¿Quedamos el sábado en la Dehesa?", "Si llevas tú la tortilla.", "Con cebolla.", "Entonces voy."],
+      ["He dejado el café.", "¿Desde cuándo?", "Desde esta mañana. No me hables muy alto."]
+    ],
+    "noche": [
+      ["Se ha quedado buena noche.", "Para pasear, no para madrugar."],
+      ["¿Tú también sin sueño?", "He bajado a que me diera el aire.", "Pues aquí estamos los dos."],
+      ["Qué bien se oye la fuente a estas horas.", "Lástima que solo la oigamos nosotros."]
+    ],
+    "alerta": [
+      ["¿Qué son tantas sirenas?", "No lo sé, pero yo me iba yendo."],
+      ["Está la Guardia por todas partes.", "Mejor por la otra acera.", "Mejor en casa."]
+    ],
+    "animales": [
+      ["Mira qué perro más salado.", "Ese te sigue hasta casa como le hables."],
+      ["Ese gato manda más que el alcalde.", "Y duerme mejor."]
+    ]
+  }
+}

@@ -17,6 +17,7 @@ var menu_player: AudioStreamPlayer
 var music := MusicPlayer.new()
 var _step := 0
 var _screams: Dictionary = {}
+var _purr: AudioStreamWAV
 
 func _ready() -> void:
 	music.name = "Music"
@@ -74,6 +75,28 @@ func play_scream(at: Vector3, woman: bool) -> void:
 	if not _screams.has(woman):
 		_screams[woman] = ScreamSynth.build(1.0 if woman else 0.62)
 	_play_3d(_screams[woman], at, 4.0)
+
+
+## Ronroneo sintetizado: ruido grave que late 25 veces por segundo, más flojo al tomar aire.
+func play_purr(at: Vector3) -> void:
+	if _purr == null:
+		var rate := 22050
+		var data := PackedByteArray()
+		data.resize(rate * 3 * 2)
+		var low := 0.0
+		for i in rate * 3:
+			var t := float(i) / rate
+			low = lerpf(low, randf_range(-1.0, 1.0), 0.09)
+			var beat := pow(maxf(0.0, sin(t * TAU * 25.0)), 2.0)
+			var breath := 0.55 + 0.45 * sin(t * TAU / 1.5)
+			var edge := minf(1.0, minf(t, 3.0 - t) * 4.0)
+			data.encode_s16(i * 2, int(clampf(low * beat * breath * edge * 2.6, -1.0, 1.0) * 32000.0))
+		var wave := AudioStreamWAV.new()
+		wave.format = AudioStreamWAV.FORMAT_16_BITS
+		wave.mix_rate = rate
+		wave.data = data
+		_purr = wave
+	_play_3d(_purr, at, 0.0)
 
 
 func set_menu(playing: bool) -> void:

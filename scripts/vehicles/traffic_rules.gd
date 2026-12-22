@@ -58,6 +58,8 @@ static func person_ahead(position: Vector3, forward: Vector3, people: Array, rea
 		var dist := to.length()
 		if dist > reach or dist < 0.7:
 			continue
-		if flat_f.dot(to / dist) > 0.62:
+		# Quien espera en la acera no está delante: solo cuenta el ancho del coche.
+		var aside := absf(flat_f.x * to.z - flat_f.z * to.x)
+		if flat_f.dot(to / dist) > 0.62 and aside < 1.9:
 			return true
 	return false

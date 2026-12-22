@@ -1,6 +1,7 @@
 {
   "version": 1,
   "fare": 2,
+  "yield": {"ahead": 10.5, "aside": 2.1, "patience": 14.0},
   "lines": [
     {
       "id": "olivo",

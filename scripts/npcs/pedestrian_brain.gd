@@ -16,6 +16,13 @@ func set_route(points: PackedVector3Array) -> void:
 	direction = 1
 
 
+## Retoma la ruta por el punto más cercano en vez de cruzar la ciudad hasta el anterior.
+func resume(at: Vector3) -> void:
+	for i in route.size():
+		if route[i].distance_squared_to(at) < route[index].distance_squared_to(at):
+			index = i
+
+
 func flee_from(origin: Vector3, seconds: float) -> void:
 	state = "flee"
 	threat = origin

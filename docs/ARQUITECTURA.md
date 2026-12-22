@@ -40,7 +40,7 @@ Para un tipo nuevo, añade una rama en `MissionManager.tick` y un test. No metas
 
 ## Cómo se añade un distrito o una calle
 
-Calles en `roads`, manzanas en `blocks`, huecos (plaza, parque) en `clearings`. `CityLayout.building_lots` recorta solares y el test `solares_fuera_de_calzada` debe seguir en verde. El tráfico nuevo es otro bucle en `traffic_loops`.
+Calles en `roads`, manzanas en `blocks`, huecos (plaza, parque) en `clearings`. `CityLayout.building_lots` recorta solares y el test `solares_fuera_de_calzada` debe seguir en verde. El tráfico nuevo es otro bucle en `traffic_loops`, con los puntos ya sobre el carril derecho y las esquinas en tres puntos.
 
 ## Cómo se añade un vehículo
 
@@ -173,3 +173,16 @@ Las mallas son diseño propio y salen de `tools/make_vehicles.py` (numpy y Pillo
 ## Música
 
 `MusicPlayer` (`Sound.music`) pone las canciones que haya en `assets/audio/music`. Con música se callan los bucles de ambiente. Ajustes en `data/music.json`.
+
+## Vida de la calle
+
+Todo se ajusta en `data/street_life.json`: frases, tiempos, distancias y tráfico.
+
+- `StreetLife` (`scripts/world/street_life.gd`) junta a dos peatones libres que están cerca. Se miran y hablan por turnos. El tema depende de la hora, de la búsqueda policial y de si hay un perro o un gato.
+- `TaxiRide` lleva un viaje entero: `call`, `board`, `ride`, `alight`, `leave`. Si asustan al cliente o te llevas el taxi, el viaje se cancela y la persona vuelve a la acera.
+- Un peatón ocupado tiene `errand` distinto de vacío. `is_free()` dice si se le puede proponer algo.
+- `Animal.pet` y `Player.try_pet` son las caricias. Una especie se deja acariciar si tiene `pet` en `data/animals.json`.
+- `ArmRaise` levanta el brazo encima de la animación, sin hornear clips nuevos.
+- El tráfico frena en las esquinas, guarda distancia y, si se atasca lejos del jugador, vuelve a su recorrido.
+
+**Añadir una conversación**: una lista de frases en `talks`, dentro de su tema. Se alternan entre los dos.

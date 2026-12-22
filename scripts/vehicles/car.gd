@@ -7,7 +7,11 @@ var driver: Node = null
 var pilot: TrafficPilot = null
 var _people: Array = []
 var _people_wait := 0.0
+var _blocked := false
+var _queued := 0.0
 var ai_active := false
+## Tope de velocidad del piloto en m/s. Lo baja quien necesita pararse en un sitio.
+var cruise := INF
 var wrecked := false
 var hull := 140.0
 var paint := Color(0.45, 0.16, 0.12)
@@ -119,6 +123,17 @@ func _physics_process(delta: float) -> void:
 		if TrafficRules.holds_for_light(global_position, forward, phase, signals) or TrafficRules.person_ahead(global_position, forward, _people):
 			cmd["throttle"] = 0.0
 			cmd["brake"] = 1.0
+		var speed := linear_velocity.length()
+		var limit := cruise
+		if role == "traffic":
+			var rules: Dictionary = GameData.street_life.get("traffic", {})
+			limit = minf(cruise, pilot.pace(global_position, forward, float(rules.cruise), float(rules.corner), float(rules.corner_distance)))
+		if role in ["traffic", "service"] and _queue(forward, speed, delta):
+			cmd["throttle"] = 0.0
+			cmd["brake"] = 1.0
+		if speed > limit:
+			cmd["throttle"] = 0.0
+			cmd["brake"] = maxf(float(cmd.brake), clampf((speed - limit) * 0.5, 0.0, 1.0))
 		_apply_drive(float(cmd.steering), float(cmd.throttle), float(cmd.brake), false)
 	else:
 		engine_force = 0.0
@@ -126,6 +141,31 @@ func _physics_process(delta: float) -> void:
 			brake = 2.0
 	_ram_characters()
 	_update_audio()
+
+
+## Verdadero si hay un vehículo justo delante. Tras un rato esperando insiste, para que no se forme un tapón eterno.
+func _queue(forward: Vector3, speed: float, delta: float) -> bool:
+	var rules: Dictionary = GameData.street_life.get("traffic", {})
+	if _people_wait >= 0.2:
+		_blocked = false
+		var reach := float(rules.gap) + 1.0 + speed * float(rules.gap_seconds)
+		for group: String in ["vehicle", "transit"]:
+			for node in get_tree().get_nodes_in_group(group):
+				if node == self:
+					continue
+				var to := (node as Node3D).global_position - global_position
+				var ahead := to.dot(forward)
+				# El autobús mide más del doble: su cola queda más cerca que su centro.
+				var length := 4.0 if group == "transit" else 0.0
+				if ahead > 1.5 and ahead < reach + length and absf(to.y) < 3.0 and absf(forward.x * to.z - forward.z * to.x) < float(rules.aside):
+					_blocked = true
+	if not _blocked:
+		_queued = maxf(0.0, _queued - delta)
+		return false
+	_queued += delta
+	if _queued > float(rules.patience) + float(rules.insist):
+		_queued = 0.0
+	return _queued < float(rules.patience)
 
 
 func _people_near() -> Array:

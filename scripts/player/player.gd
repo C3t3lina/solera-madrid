@@ -19,6 +19,8 @@ var _shot_cd := 0.0
 var _melee_cd := 0.0
 var _bob := 0.0
 var _step_wait := 0.0
+var _pet: Animal
+var _pet_left := 0.0
 var cam: Camera3D
 var arm: SpringArm3D
 var rig: Node3D
@@ -84,8 +86,12 @@ func _physics_process(delta: float) -> void:
 		if Input.is_action_just_pressed("interact"):
 			_leave_transit()
 		return
+	if _pet_left > 0.0 and _petting(delta):
+		return
 	_on_foot(delta)
 	if Input.is_action_just_pressed("interact"):
+		if try_pet():
+			return
 		if _try_needs():
 			return
 		if _try_transit():
@@ -276,6 +282,10 @@ func _try_enter_or_talk() -> void:
 
 
 func interact_hint() -> String:
+	if _pet_left > 0.0:
+		return ""
+	if _nearest_pet() != null:
+		return "E  " + GameData.t("pet")
 	var piece := _nearest_home_use(2.15)
 	if piece != null:
 		match str(piece.get_meta("accion", "")):
@@ -317,6 +327,58 @@ func _nearest_talk(reach: float) -> Node3D:
 			best = node
 			best_d = distance
 	return best
+
+
+## El perro o gato más cercano que se deja tocar.
+func _nearest_pet() -> Animal:
+	var best: Animal = null
+	var best_d := Animal.pet_rule("reach")
+	for node in get_tree().get_nodes_in_group("animal"):
+		var animal := node as Animal
+		if animal == null or not animal.can_pet():
+			continue
+		var distance := global_position.distance_to(animal.global_position)
+		if distance < best_d:
+			best = animal
+			best_d = distance
+	return best
+
+
+func try_pet() -> bool:
+	var animal := _nearest_pet()
+	if animal == null:
+		return false
+	_pet = animal
+	_pet_left = Animal.pet_rule("seconds")
+	Needs.mood = minf(100.0, Needs.mood + animal.pet(self))
+	EventBus.toast_requested.emit(GameData.t(animal.pet_toast()))
+	return true
+
+
+## Se acerca, se agacha y acaricia. Moverse lo interrumpe. Falso cuando ya ha terminado.
+func _petting(delta: float) -> bool:
+	_pet_left -= delta
+	var body := get_node_or_null("Visual") as NpcRealistic
+	var wants_out := Input.get_vector("move_left", "move_right", "move_forward", "move_back").length() > 0.3 and _pet_left < Animal.pet_rule("seconds") - 0.6
+	if _pet_left <= 0.0 or wants_out or not is_instance_valid(_pet) or _pet.state != Animal.State.PET or Needs.is_down():
+		_pet_left = 0.0
+		_pet = null
+		if body != null:
+			body.release()
+		return false
+	var to := _pet.global_position - global_position
+	to.y = 0.0
+	var gap := to.length() - Animal.pet_rule("stand_off")
+	var step := to.normalized() * clampf(gap * 4.0, -1.2, 1.6) if absf(gap) > 0.06 else Vector3.ZERO
+	velocity = Vector3(step.x, 0.0 if is_on_floor() else velocity.y - 9.8 * delta, step.z)
+	move_and_slide()
+	if body != null:
+		body.rotation.y = lerp_angle(body.rotation.y, atan2(to.x, to.z), minf(1.0, delta * 9.0))
+		body.locomote(0.0)
+		if absf(gap) < 0.2:
+			body.enter("Attend")
+	_update_camera()
+	return true
 
 
 func _enter_car(next: SoleraCar) -> void:

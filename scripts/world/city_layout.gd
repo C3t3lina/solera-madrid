@@ -66,6 +66,60 @@ static func district_at(city: Dictionary, x: float, z: float) -> Dictionary:
 	return found
 
 
+## Sitio en la acera más cercana a ese punto de la calzada, a esa distancia del bordillo, con el rumbo de la calle.
+static func beside_road(city: Dictionary, at: Vector3, inside: float) -> Dictionary:
+	var best := {"at": at, "along": Vector3.BACK}
+	var best_gap := 3.0
+	for road: Dictionary in city.get("roads", []):
+		var points: Array = road.get("points", [])
+		if points.size() < 2:
+			continue
+		var a := Vector3(float(points[0][0]), at.y, float(points[0][1]))
+		var b := Vector3(float(points[1][0]), at.y, float(points[1][1]))
+		var near := Geometry3D.get_closest_point_to_segment(at, a, b)
+		var half := float(road.get("width", 8.0)) * 0.5
+		var gap := near.distance_to(at) - half
+		if gap < best_gap:
+			best_gap = gap
+			var along := a.direction_to(b)
+			var out := near.direction_to(at) if near.distance_to(at) > 0.2 else along.cross(Vector3.UP)
+			best = {"at": near + out * (half + inside), "along": along}
+	# En una esquina se corre calle abajo hasta no pisar la transversal.
+	for shift: float in [0.0, -4.0, 4.0, -8.0, 8.0, -12.0, 12.0]:
+		var place: Vector3 = best.at + best.along * shift
+		if not on_carriageway(city, place):
+			best.at = place
+			break
+	return best
+
+
+static func on_carriageway(city: Dictionary, at: Vector3) -> bool:
+	for road: Dictionary in city.get("roads", []):
+		var points: Array = road.get("points", [])
+		if points.size() < 2:
+			continue
+		var a := Vector3(float(points[0][0]), at.y, float(points[0][1]))
+		var b := Vector3(float(points[1][0]), at.y, float(points[1][1]))
+		if Geometry3D.get_closest_point_to_segment(at, a, b).distance_to(at) < float(road.get("width", 8.0)) * 0.5:
+			return true
+	return false
+
+
+## Punto a esa fracción del recorrido, con su rumbo y el índice del punto siguiente.
+static func along_loop(points: PackedVector3Array, ratio: float) -> Dictionary:
+	var total := 0.0
+	for i in points.size():
+		total += points[i].distance_to(points[(i + 1) % points.size()])
+	var left := fposmod(ratio, 1.0) * total
+	for i in points.size():
+		var next := (i + 1) % points.size()
+		var length := points[i].distance_to(points[next])
+		if left <= length:
+			return {"at": points[i].lerp(points[next], left / maxf(length, 0.01)), "heading": points[i].direction_to(points[next]), "next": next}
+		left -= length
+	return {"at": points[0], "heading": Vector3.FORWARD, "next": 1}
+
+
 static func loops(city: Dictionary) -> Array:
 	var result: Array = []
 	for loop in city.get("traffic_loops", []):

@@ -25,6 +25,9 @@ func _ready() -> void:
 	var response := preload("res://scripts/world/response_director.gd").new()
 	response.name = "ResponseDirector"
 	add_child(response)
+	var life := StreetLife.new()
+	life.name = "StreetLife"
+	add_child(life)
 	var crowd := CrowdLodManager.new()
 	crowd.name = "CrowdLodManager"
 	add_child(crowd)
@@ -182,30 +185,43 @@ func _population() -> void:
 		x += 28.0
 	for loop in CityLayout.loops(GameData.city):
 		var points: PackedVector3Array = loop.points
-		for n in 2:
+		var count := int(GameData.dig(GameData.street_life, "traffic.cars_per_loop"))
+		for n in count:
+			# Repartidos por el recorrido y ya mirando hacia donde van.
+			var place := CityLayout.along_loop(points, (float(n) + 0.35) / float(count))
 			var car := CAR_SCENE.instantiate() as SoleraCar
 			car.model_id = "berlina"
 			car.role = "traffic"
 			car.paint = colors[(index + n) % colors.size()]
-			var start := (n * maxi(1, points.size() / 2)) % points.size()
-			car.position = points[start] + Vector3(0, 0.35, 0)
+			car.position = place.at + Vector3(0, 0.35, 0)
+			car.rotation.y = atan2(-place.heading.x, -place.heading.z)
 			add_child(car)
-			car.activate_ai(points, start)
+			car.activate_ai(points, int(place.next))
+			car.pilot.offset = 0.0
+		index += count
 	var palettes: Array = GameData.crowd.get("palettes", [])
 	var ped_i := 0
 	for route in GameData.city.get("ped_routes", []):
 		var pts := PackedVector3Array()
 		for pair in route.get("points", []):
 			pts.append(Vector3(float(pair[0]), 0.1, float(pair[1])))
-		for n in 2:
+		var back := pts.duplicate()
+		back.reverse()
+		for n in int(GameData.dig(GameData.street_life, "pedestrians_per_route")):
+			# La mitad recorre la calle en sentido contrario: así se cruzan y se paran a hablar.
+			var way := pts if n < 2 else back
 			var ped := PED_SCENE.instantiate()
 			ped.schedule_id = str(route.get("schedule", "peaton_centro"))
 			if not palettes.is_empty():
 				ped.palette = palettes[ped_i % palettes.size()]
-			var at := pts[mini(n, pts.size() - 1)]
-			ped.position = at + Vector3(float(n) * 6.0, 0.1, 0)
+			var at := way[n % 2]
+			if n >= 2:
+				at = way[0].lerp(way[1], 0.35 + 0.2 * float(n - 2))
+			ped.position = at + Vector3(float(n) * 6.0 if n < 2 else 0.0, 0.1, 0)
 			add_child(ped)
-			ped.set_route(pts)
+			ped.set_route(way)
+			if n >= 2:
+				ped.brain.index = 1
 			var home := pts[0] + Vector3(float(n) * 1.4, 0, 1.2)
 			var work := pts[pts.size() - 1] + Vector3(float(n) * 1.4, 0, -1.2)
 			var eat := CityLayout.marker_position(GameData.city, "bar") + Vector3(float(ped_i) * 0.7, 0, 1.4)

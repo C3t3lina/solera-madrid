@@ -2,7 +2,7 @@ class_name Animal
 extends CharacterBody3D
 ## Base de la fauna urbana. Se comporta sin modelo; solo se coloca en la ciudad con uno válido.
 
-enum State { IDLE, FORAGE, WALK, FLEE, MOB }
+enum State { IDLE, FORAGE, WALK, FLEE, MOB, PET }
 
 @export var species := "paloma"
 
@@ -18,6 +18,8 @@ var _bite_wait := 0.0
 ## Invitado por HILO: no se asusta del jugador mientras dure la calma y se marcha al cumplir su tiempo.
 var _calm := 0.0
 var _stay := INF
+var _friend: Node3D
+var _mood_at := -INF
 
 
 static func data_for(id: String) -> Dictionary:
@@ -102,6 +104,36 @@ func visit(at: Vector3) -> void:
 	_stay = float(GameData.dig(GameData.director, "effects.gather_stay_seconds")) * randf_range(0.8, 1.2)
 
 
+static func pet_rule(key: String) -> float:
+	return float(GameData.dig(GameData.animals, "pet." + key))
+
+
+## Se deja tocar si es de los que se acarician y no está huyendo.
+func can_pet() -> bool:
+	return not (_data.get("pet", {}) as Dictionary).is_empty() and state != State.FLEE and state != State.MOB
+
+
+## Se queda quieto, mira a quien lo acaricia y agradece. Devuelve el ánimo que da: el mimo seguido no suma.
+func pet(friend: Node3D) -> float:
+	var likes: Dictionary = _data.get("pet", {})
+	_friend = friend
+	_calm = pet_rule("seconds") + 6.0
+	_enter(State.PET)
+	if _player_anim != null:
+		_player_anim.speed_scale = float(likes.get("clip_rate", 1.0))
+	if str(likes.get("sound", "")) == "purr":
+		Sound.play_purr(global_position)
+	var now := float(Time.get_ticks_msec()) / 1000.0
+	if now - _mood_at < pet_rule("rest_seconds"):
+		return 0.0
+	_mood_at = now
+	return pet_rule("mood")
+
+
+func pet_toast() -> String:
+	return str((_data.get("pet", {}) as Dictionary).get("toast", ""))
+
+
 func _physics_process(delta: float) -> void:
 	tick(delta)
 
@@ -115,7 +147,7 @@ func tick(delta: float) -> void:
 		queue_free()
 		return
 	var shy := float(_data.get("startle_radius", 0.0))
-	if state != State.FLEE and state != State.MOB and player != null and shy > 0.0 and _calm <= 0.0 and player.global_position.distance_to(global_position) < shy:
+	if state != State.FLEE and state != State.MOB and player != null and shy > 0.0 and _calm <= 0.0 and player.global_position.distance_to(global_position) < shy and not _trusts(player):
 		_flee(player.global_position, true)
 	var wish := Vector3.ZERO
 	match state:
@@ -132,6 +164,10 @@ func tick(delta: float) -> void:
 			wish = (away.normalized() if away.length() > 0.05 else Vector3.RIGHT) * float(_data.get("flee_speed", 6.0))
 		State.MOB:
 			wish = _chase(player, delta)
+		State.PET:
+			if is_instance_valid(_friend):
+				var toward := _friend.global_position - global_position
+				rotation.y = lerp_angle(rotation.y, atan2(toward.x, toward.z), minf(1.0, delta * 5.0))
 	var flying := bool(_data.get("flies", false)) and state == State.FLEE
 	velocity.x = wish.x
 	velocity.z = wish.z
@@ -148,6 +184,12 @@ func tick(delta: float) -> void:
 		rotation.y = lerp_angle(rotation.y, atan2(wish.x, wish.z), minf(1.0, delta * 8.0))
 	if _left <= 0.0:
 		_next()
+
+
+## A un gato se llega andando. Si corres hacia él, se va.
+func _trusts(player: Node3D) -> bool:
+	var pace: Variant = player.get("velocity")
+	return can_pet() and pace is Vector3 and Vector2(pace.x, pace.z).length() < pet_rule("trust_speed")
 
 
 func _chase(player: Node3D, delta: float) -> Vector3:
@@ -200,6 +242,8 @@ func _flee(at: Vector3, spread: bool) -> void:
 
 func _enter(next: State) -> void:
 	state = next
+	if _player_anim != null:
+		_player_anim.speed_scale = 1.0
 	match next:
 		State.IDLE:
 			_left = _span("idle_seconds")
@@ -211,9 +255,11 @@ func _enter(next: State) -> void:
 			_goal = home + Vector3(cos(turn), 0, sin(turn)) * randf() * float(_data.get("roam_radius", 4.0))
 		State.FLEE:
 			_left = float(_data.get("flee_seconds", 4.0))
+		State.PET:
+			_left = pet_rule("seconds")
 		State.MOB:
 			_left = float(GameData.dig(GameData.director, "effects.mob_seconds"))
-	var clip := str((_data.get("clips", {}) as Dictionary).get("FLEE" if next == State.MOB else State.keys()[next], ""))
+	var clip := str((_data.get("clips", {}) as Dictionary).get({State.MOB: "FLEE", State.PET: "IDLE"}.get(next, State.keys()[next]), ""))
 	if _player_anim != null and _player_anim.has_animation(clip):
 		_player_anim.play(clip, 0.2)
 
