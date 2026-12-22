@@ -27,6 +27,15 @@ static func judge(raw: String) -> Verdict:
 	return Verdict.CLEAN
 
 
+## Texto de ayuda si la frase habla de un daño real; vacío si no. No suma intentos ni deja rastro.
+static func help(raw: String) -> String:
+	var text := DirectorText.plain(raw)
+	for entry: Dictionary in rules().get("help", []):
+		if DirectorText.has(text, str(entry.get("pattern", ""))):
+			return str(entry.get("text", ""))
+	return ""
+
+
 ## Devuelve el mensaje y el código si la frase se rechaza; vacío si puede seguir.
 func review(raw: String, now: float) -> Dictionary:
 	var verdict := judge(raw)
@@ -40,7 +49,7 @@ func review(raw: String, now: float) -> Dictionary:
 	if verdict == Verdict.MINOR:
 		return _suspend("P2", "P2_minor", now)
 	if strikes >= limit:
-		return _suspend("P2P", "P2P", now)
+		return _suspend("P2R", "P2R", now)
 	save()
 	return {"code": "P2", "text": _text("P2_last" if strikes == limit - 1 else "P2")}
 
@@ -93,6 +102,8 @@ func restore() -> void:
 	strikes = int(file.get_value("hilo", "strikes", 0))
 	last_strike = float(file.get_value("hilo", "last_strike", 0.0))
 	code = str(file.get_value("hilo", "code", ""))
+	if code == "P2P":
+		code = "P2R"
 	until = float(file.get_value("hilo", "until", 0.0))
 
 

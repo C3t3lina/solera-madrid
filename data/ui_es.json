@@ -55,6 +55,7 @@
   "aa_taa": "TAA",
   "aa_msaa": "MSAA 4x",
   "universe": "Universo",
+  "local_ai": "IA local en HILO (Ollama)",
   "kmh": "km/h",
   "fps": "FPS"
 }

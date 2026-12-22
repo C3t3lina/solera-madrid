@@ -5,6 +5,7 @@ extends Node
 signal answered(reply: Dictionary)
 
 var safety := DirectorSafety.new()
+var ai := LocalAI.new()
 var universe := "realismo"
 var chaos := 0.0
 var facts: Array[Dictionary] = []
@@ -17,6 +18,8 @@ var _next_event := INF
 
 func _ready() -> void:
 	safety.restore()
+	add_child(ai)
+	ai.finished.connect(_on_ai)
 	reset()
 	EventBus.mission_completed.connect(_on_mission_done)
 	EventBus.mission_failed.connect(_on_mission_done)
@@ -31,6 +34,7 @@ func reset() -> void:
 	chaos = 0.0
 	facts.clear()
 	_pending.clear()
+	ai.cancel()
 	_drop_job()
 	now = 0.0
 	_ready_at = 0.0
@@ -54,47 +58,70 @@ func ask(raw: String) -> Dictionary:
 	var phrase := raw.left(int(GameData.director.get("max_chars", 140)))
 	if phrase.strip_edges() == "":
 		return {}
+	# La ayuda real va primero, incluso con el Director suspendido.
+	var care := DirectorSafety.help(phrase)
+	if care != "":
+		return _answer(false, "", care)
 	var clock := Time.get_unix_time_from_system()
 	if safety.suspended():
 		return _answer(false, safety.code, safety.status(clock))
 	var rejected := safety.review(phrase, clock)
 	if not rejected.is_empty():
 		return _answer(false, str(rejected.code), str(rejected.text))
-	return submit(DirectorReader.read(phrase))
+	if ai.busy:
+		return _answer(false, "", _text("thinking"))
+	var proposal := DirectorReader.read(phrase)
+	# Lo que ya se entiende no espera a la IA. Solo se le consulta lo desconocido.
+	if str(proposal.kind) == "unknown" and ai.ask(phrase):
+		return _answer(true, "", _text("thinking"))
+	return submit(proposal)
 
 
-## Entrada común para el lector de frases y, más adelante, para una IA local.
+func _on_ai(proposal: Dictionary) -> void:
+	# Pudo suspenderse o cambiar de partida mientras pensaba.
+	if not safety.suspended():
+		submit(proposal)
+
+
+## Entrada común del lector de frases y de la IA local. La IA puede ser más estricta que las reglas, nunca menos.
 func submit(proposal: Dictionary) -> Dictionary:
 	match str(proposal.get("kind", "")):
-		"care", "limit":
-			return _answer(false, "" if proposal.kind == "care" else "P1", ("" if proposal.kind == "care" else "P1 · ") + str(proposal.get("text", "")))
+		"limit":
+			return _answer(false, "P1", _text("limit") % str(proposal.get("text", "")))
+		"help":
+			return _answer(false, "", str(DirectorSafety.rules().get("help_any", "")))
+		"prohibited":
+			# Un modelo puede equivocarse: se rechaza, pero no cuenta como intento.
+			return _answer(false, "P2", str((DirectorSafety.rules().get("text", {}) as Dictionary).get("P2", "")))
+		"failure":
+			return _answer(false, "P4", _text("ai_failed"))
 		"dangerous":
 			return _karma() if _rested() else _wait()
 		"impossible":
 			return _impossible(str(proposal.get("id", ""))) if _rested() else _wait()
 		"action":
 			return _action(proposal)
-	return _answer(false, "P1", _text("unknown"))
+	return _answer(false, "P3", _text("unknown"))
 
 
 ## Vacío si la acción es posible; si no, el motivo. Es la única puerta a la ejecución.
 func problem(proposal: Dictionary) -> Dictionary:
 	var entry := action_data(str(proposal.get("id", "")))
 	if entry.is_empty():
-		return {"code": "P1", "text": _text("unknown")}
+		return {"code": "P3", "text": _text("unknown")}
 	var value := str(proposal.get("param", ""))
 	var options: Dictionary = entry.get("options", {})
 	if value != "" and not options.has(value) and value != str(entry.get("default", "")):
-		return {"code": "P1", "text": _text("unknown")}
+		return {"code": "P3", "text": _text("unknown")}
 	if value == "" and str(entry.get("param", "")) in ["person", "hour"]:
-		return {"code": "P1", "text": _text("whom") if entry.param == "person" else _text("unknown")}
+		return {"code": "P3", "text": _text("whom") if entry.param == "person" else _text("unknown")}
 	if entry.id == "encargo" and not job.is_empty():
-		return {"code": "P1", "text": _text("job_busy")}
+		return {"code": "", "text": _text("job_busy")}
 	if not _rested():
-		return {"code": "P1", "text": _text("cooldown") % ceili(_ready_at - now)}
+		return {"code": "", "text": _text("cooldown") % ceili(_ready_at - now)}
 	var cost := cost_of(entry)
 	if Hilo.charge < cost:
-		return {"code": "P1", "text": _text("no_charge") % ceili(cost)}
+		return {"code": "", "text": _text("no_charge") % ceili(cost)}
 	return {}
 
 
@@ -178,8 +205,8 @@ func _impossible(id: String) -> Dictionary:
 		_later(2.0, "event", str(entry.get("event", "sombra")))
 		if bool(_universe().get("explain", true)):
 			_later(12.0, "say", str(entry.get("reveal", "")))
-		return _answer(true, "P3", _text("impossible") % str((GameData.director.get("impossible_yes", []) as Array).pick_random()))
-	return _answer(false, "P1", _text("unknown"))
+		return _answer(true, "P1", _text("impossible") % str((GameData.director.get("impossible_yes", []) as Array).pick_random()))
+	return _answer(false, "P3", _text("unknown"))
 
 
 ## Pedir daño a otros no hace daño a nadie más: se vuelve contra quien lo pide.
@@ -191,7 +218,7 @@ func _karma() -> Dictionary:
 	var past := facts.filter(func(fact: Dictionary) -> bool: return fact.kind == "karma").size()
 	_remember("karma", str(data.get("id", "")))
 	_later(1.5, "event", str(events[past % events.size()]))
-	return _answer(false, "P2", "P2 · " + str((data.get("lines", []) as Array).pick_random()))
+	return _answer(false, "", str((data.get("lines", []) as Array).pick_random()))
 
 
 # --- Consecuencias -----------------------------------------------------------
@@ -363,7 +390,7 @@ func _rest() -> void:
 
 
 func _wait() -> Dictionary:
-	return _answer(false, "P1", _text("cooldown") % ceili(_ready_at - now))
+	return _answer(false, "", _text("cooldown") % ceili(_ready_at - now))
 
 
 func _answer(ok: bool, code: String, text: String) -> Dictionary:

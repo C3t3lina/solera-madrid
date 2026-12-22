@@ -1,15 +1,12 @@
 class_name DirectorReader
 extends RefCounted
 ## HILO Director: convierte una frase en una propuesta. No ejecuta nada.
-## Una IA local podrá devolver este mismo diccionario: pasará por el mismo validador.
+## La IA local devuelve este mismo diccionario y pasa por el mismo validador.
 
 
 static func read(raw: String) -> Dictionary:
 	var data := GameData.director
 	var text := DirectorText.plain(raw)
-	var care: Dictionary = data.get("care", {})
-	if DirectorText.has(text, str(care.get("pattern", ""))):
-		return {"kind": "care", "text": str(care.get("text", ""))}
 	var danger: Dictionary = data.get("dangerous", {})
 	var calm := DirectorText.regex(str(danger.get("exceptions", "$^"))).sub(text, " ", true)
 	if _wanted(calm, str(danger.get("pattern", ""))):

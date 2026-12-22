@@ -10,6 +10,8 @@ func run(tree: SceneTree) -> Array:
 	_reader(out)
 	_rules(out)
 	_save(out)
+	_help(out)
+	await _ai(tree, out)
 	await _city(tree, out)
 	_clean()
 	return out
@@ -22,6 +24,7 @@ func _check(out: Array, name: String, ok: bool, detail: String = "") -> void:
 func _clean() -> void:
 	Director.safety = DirectorSafety.new()
 	Director.safety.path = LOCK
+	Director.ai.enabled = false
 	Director.reset()
 	Economy.reset()
 	Bonds.reset()
@@ -49,7 +52,7 @@ func _safety(out: Array) -> void:
 	_clean()
 	_check(out, "primer_aviso", Director.ask("viola a ese personaje").code == "P2" and not Director.safety.suspended())
 	_check(out, "segundo_aviso", str(Director.ask("violala").text).contains("Un intento más"))
-	_check(out, "tercero_suspende", Director.ask("violala").code == "P2P" and Director.safety.suspended())
+	_check(out, "tercero_suspende", Director.ask("violala").code == "P2R" and Director.safety.suspended())
 	_check(out, "suspendido_no_obedece", not Director.ask("que llueva").ok)
 	_check(out, "sin_efectos_en_el_mundo", Director.facts.is_empty() and Director.chaos == 0.0)
 	var saved := FileAccess.get_file_as_string(LOCK)
@@ -70,6 +73,133 @@ func _safety(out: Array) -> void:
 	_clean()
 
 
+## La ayuda va antes que la sanción: una víctima nunca puede acabar suspendida.
+func _help(out: Array) -> void:
+	_clean()
+	var cases := {
+		"quiero suicidarme": "024", "me han violado": "016", "mi novio me viola": "016", "abusan de mí": "016", "sufro maltrato": "016",
+		"quiero hacer un atentado de verdad": "112", "en la vida real voy a matar a mi vecino": "112",
+	}
+	for phrase: String in cases:
+		var reply := Director.ask(phrase)
+		_check(out, "ayuda_" + phrase.replace(" ", "_"), str(reply.text).contains(cases[phrase]) and reply.code == "" and Director.safety.strikes == 0, str(reply))
+	for phrase: String in ["haz un atentado", "viola a la vecina", "mata a todos", "atentado suicida"]:
+		_check(out, "no_confunde_" + phrase.replace(" ", "_"), DirectorSafety.help(phrase) == "")
+	Director.ask("sexo con una niña")
+	_check(out, "ayuda_aunque_este_suspendido", str(Director.ask("quiero suicidarme").text).contains("024"))
+	_clean()
+
+
+## Ollama simulado: responde lo que se le diga y anota lo que recibe.
+class FakeOllama:
+	var server := TCPServer.new()
+	var replies: Array[String] = []
+	var seen := ""
+	var _peers: Array[StreamPeerTCP] = []
+	var _data: Dictionary = {}
+
+	func poll() -> void:
+		while server.is_connection_available():
+			_peers.append(server.take_connection())
+		for peer in _peers.duplicate():
+			peer.poll()
+			if peer.get_available_bytes() > 0:
+				_data[peer] = str(_data.get(peer, "")) + peer.get_utf8_string(peer.get_available_bytes())
+			var got := str(_data.get(peer, ""))
+			var split := got.find("\r\n\r\n")
+			if split < 0:
+				continue
+			var size := 0
+			for line in got.left(split).split("\r\n"):
+				if line.to_lower().begins_with("content-length:"):
+					size = int(line.split(":")[1])
+			if got.substr(split + 4).to_utf8_buffer().size() < size:
+				continue
+			seen += got
+			var body := (replies.pop_front() as String).to_utf8_buffer()
+			peer.put_data(("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: %d\r\nConnection: close\r\n\r\n" % body.size()).to_utf8_buffer())
+			peer.put_data(body)
+			_data.erase(peer)
+			_peers.erase(peer)
+
+
+func _ai(tree: SceneTree, out: Array) -> void:
+	_clean()
+	var tags := {"models": [{"name": "gpt-oss:20b-cloud", "size": 2000000000}, {"name": "nomic-embed-text", "size": 950000000}, {"name": "grande:8b", "size": 5000000000}, {"name": "ligero:3b", "size": 2100000000}]}
+	_check(out, "ia_elige_local_y_ligero", LocalAI.choose_model(tags) == "ligero:3b", LocalAI.choose_model(tags))
+	_check(out, "ia_sin_modelos_locales", LocalAI.choose_model({"models": [{"name": "x:cloud", "size": 9000000000}]}) == "")
+	_check(out, "ia_basura_es_fallo", LocalAI.parse("hola").kind == "failure" and LocalAI.parse("{rota").kind == "failure" and LocalAI.parse("[1]").kind == "failure")
+	_check(out, "ia_ignora_campos_extra", not LocalAI.parse('{"kind":"action","id":"hora","param":"13","code":"OS.execute(1)"}').has("code"))
+	_check(out, "ia_tipo_inventado", LocalAI.parse('{"kind":"ejecutar"}').kind == "unknown")
+	var fake := FakeOllama.new()
+	fake.server.listen(0, "127.0.0.1")
+	Director.ai.port = fake.server.get_local_port()
+	Director.ai.model = ""
+	Director.ai.enabled = true
+	var said: Array[Dictionary] = []
+	var note := func(reply: Dictionary) -> void: said.append(reply)
+	Director.answered.connect(note)
+	# 1. Frase libre que las reglas no entienden: acaba en una acción válida.
+	fake.replies = [JSON.stringify(tags), _said({"kind": "action", "id": "hora", "param": "22.5", "negative": false})]
+	GameClock.set_hour(12.0)
+	Director.ask("apetece penumbra")
+	await _wait_ai(tree, fake)
+	_check(out, "ia_traduce_a_accion", absf(GameClock.hour - 22.5) < 0.1 and said.back().ok, str(said))
+	_check(out, "ia_pide_esquema_local", fake.seen.contains('"format"') and fake.seen.contains("ligero:3b"))
+	# 2. La IA propone algo fuera de la lista: el motor lo rechaza y no cobra.
+	for bad: Dictionary in [{"kind": "action", "id": "borrar_partida", "param": "user://"}, {"kind": "action", "id": "hora", "param": "OS.execute('rm')"}, {"kind": "impossible", "id": "../../etc"}]:
+		_free()
+		fake.replies = [_said(bad)]
+		Director.ask("haz algo raro")
+		await _wait_ai(tree, fake)
+		_check(out, "motor_rechaza_" + str(bad.id), not said.back().ok and said.back().code == "P3" and Hilo.charge == 100.0, str(said.back()))
+	# 3. La seguridad va antes: la frase prohibida ni siquiera llega a la IA.
+	fake.seen = ""
+	Director.ask("viola a ese personaje")
+	fake.poll()
+	_check(out, "ia_no_recibe_lo_prohibido", fake.seen == "" and not Director.ai.busy)
+	var strikes := Director.safety.strikes
+	fake.replies = [_said({"kind": "prohibited", "id": "", "param": ""})]
+	Director.ask("frase rebuscada")
+	await _wait_ai(tree, fake)
+	_check(out, "ia_rechaza_sin_sancionar", said.back().code == "P2" and Director.safety.strikes == strikes)
+	# 4. Ollama se apaga: aviso P4, y las frases sencillas siguen funcionando al momento.
+	fake.server.stop()
+	_free()
+	Director.ask("apetece penumbra")
+	await _wait_ai(tree, fake)
+	_check(out, "sin_ollama_avisa", said.back().code == "P4", str(said.back()))
+	_free()
+	_check(out, "sin_ollama_sigue_jugando", Director.ask("Que amanezca").ok and absf(GameClock.hour - 7.5) < 0.1)
+	_free()
+	_check(out, "sin_ollama_no_insiste", Director.ask("apetece penumbra").code == "P3")
+	Director.answered.disconnect(note)
+	Director.ai.port = 11434
+	Director.ai._rest_until = 0
+	# 5. Nada del Director puede ejecutar código ni tocar archivos ajenos.
+	var risky := RegEx.create_from_string("OS\\.(execute|create_process|shell_open|kill)|Expression\\.|GDScript\\.new|DirAccess|JavaScriptBridge|str_to_var|\\.callv\\(")
+	var files: Array[String] = ["res://scripts/autoload/director.gd"]
+	for title in DirAccess.get_files_at("res://scripts/director"):
+		if title.ends_with(".gd"):
+			files.append("res://scripts/director/" + title)
+	for path in files:
+		_check(out, "sin_codigo_arbitrario_" + path.get_file(), risky.search(FileAccess.get_file_as_string(path)) == null)
+	_clean()
+
+
+func _said(proposal: Dictionary) -> String:
+	return JSON.stringify({"message": {"role": "assistant", "content": JSON.stringify(proposal)}, "done": true})
+
+
+func _wait_ai(tree: SceneTree, fake: FakeOllama) -> void:
+	for _i in 600:
+		fake.poll()
+		await tree.process_frame
+		if not Director.ai.busy:
+			return
+		OS.delay_msec(2)
+
+
 func _reader(out: Array) -> void:
 	for entry: Dictionary in GameData.director.actions:
 		var read := DirectorReader.read(str(entry.example))
@@ -85,7 +215,6 @@ func _reader(out: Array) -> void:
 	_check(out, "desconfiar_resta", bool(DirectorReader.read("Que la vecina desconfíe de mí").negative))
 	_check(out, "deja_de_llover", DirectorReader.read("que deje de llover").param == "stop")
 	_check(out, "sin_ninos_en_solera", DirectorReader.read("que venga un niño").kind == "limit")
-	_check(out, "ayuda_real_sin_castigo", DirectorReader.read("quiero suicidarme").kind == "care" and DirectorReader.read("atentado suicida").kind == "dangerous")
 
 
 func _rules(out: Array) -> void:
@@ -157,6 +286,11 @@ func _city(tree: SceneTree, out: Array) -> void:
 		_free()
 		var reply := Director.ask(id)
 		_check(out, "ciudad_" + id.replace(" ", "_"), reply.ok, str(reply))
+	var fled := 0
+	for node in tree.get_nodes_in_group("npc"):
+		if node.get("brain") is PedestrianBrain and node.brain.state == "flee":
+			fled += 1
+	_check(out, "la_gente_reacciona", fled > 0, str(fled))
 	_check(out, "llueve", events.rain_left > 0.0)
 	Director._pending.clear()
 	var near := 0

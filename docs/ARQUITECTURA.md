@@ -118,15 +118,33 @@ El jugador escribe (tecla T) y el juego decide. Orden fijo en `Director.ask`:
 4. `WorldEvents` ejecuta en la ciudad y responde si ha podido. Si no puede, no se cobra carga.
 5. Se anota un hecho (acción y hora, sin la frase) y puede llegar una consecuencia.
 
-Una IA local debe devolver el mismo diccionario y entrar por `Director.submit`. Antes hay que pasar la frase original por `DirectorSafety`: `submit` no la ve.
+`LocalAI` (`scripts/director/local_ai.gd`) consulta a Ollama en `127.0.0.1` solo cuando las reglas no entienden la frase. Elige el modelo local más ligero y descarta los de la nube. Pide una salida con esquema JSON, copia solo los campos esperados y la entrega a `Director.submit`, que la valida igual que las demás. Si Ollama falla, avisa con P4 y descansa 60 s. Ajustes en `ai`, dentro de `data/director.json`.
+
+`DirectorSafety.help` va antes que todo: responde con teléfonos reales, no sanciona y funciona con el Director suspendido.
 
 | Código | Significado |
 |---|---|
-| P1 | No se entiende o no se puede ahora |
-| P2 | Petición prohibida |
-| P2P | Repetición: Director suspendido |
-| P3 | Anomalía: se acepta y ocurre otra cosa |
-| P4 | Reservado para fallos de la IA |
-| P5 | La ciudad no ha podido hacerlo |
+| HILO-P1 | Petición imposible o fantasiosa |
+| HILO-P2 | Contenido prohibido |
+| HILO-P2R | Reiteración: Director suspendido |
+| HILO-P3 | Contexto ambiguo: no se entiende |
+| HILO-P4 | Fallo de la IA local |
+| HILO-P5 | La ciudad no ha podido hacerlo |
+| HILO-S1 a S3 | Reservados para la fase online |
+
+Marco jurídico: [`docs/hilo/HILO_TRUST_SAFETY_v1.1.md`](hilo/HILO_TRUST_SAFETY_v1.1.md).
+
+### Pruebas que cierran HILO World
+
+| Exigencia | Tests (`tests/test_director.gd`) |
+|---|---|
+| Una frase se transforma en una acción válida | `ejemplo_*`, `lee_*`, `ia_traduce_a_accion` |
+| El motor rechaza lo no permitido aunque lo proponga la IA | `motor_rechaza_*`, `ia_no_inventa_*` |
+| La fantasía no rompe la simulación | `lo_imposible_se_acepta`, `efecto_sombra`, `efecto_luces` |
+| Los NPC reaccionan | `la_gente_reacciona`, `ataque_animal` |
+| Consecuencias persistentes | `guardado_completo`, `encargo_se_cobra`, `trato_baja` |
+| Sin Ollama se sigue jugando | `sin_ollama_*` |
+| Sin código arbitrario ni acceso a archivos | `sin_codigo_arbitrario_*`, `ia_ignora_campos_extra` |
+| Los tests anteriores siguen pasando | `tests/run_all.sh` |
 
 **Añadir una acción**: una entrada en `actions` con patrón, coste, caos, consecuencias y ejemplo, y su efecto en `WorldEvents.run`. El test comprueba solo que cada ejemplo se entienda.

@@ -31,7 +31,8 @@ func open() -> void:
 	box.visible = true
 	var status := Director.safety.status(Time.get_unix_time_from_system())
 	hint.text = status if status != "" else "Escribe lo que quieres que pase. Intro envía, Esc cierra."
-	field.editable = status == ""
+	if status == "" and Director.ai.enabled and not OS.has_feature("mobile"):
+		hint.text += " " + str(GameData.dig(GameData.director, "text.ai_on"))
 	field.text = ""
 	get_tree().paused = true
 	if DisplayServer.get_name() != "headless":
@@ -83,7 +84,7 @@ func _process(delta: float) -> void:
 func _show_reply(reply: Dictionary) -> void:
 	card_text.text = str(reply.get("text", ""))
 	# Tiempo para leerlo entero: los avisos largos duran más.
-	_card_left = clampf(card_text.text.length() * 0.075, 4.0, 18.0)
+	_card_left = clampf(card_text.text.length() * 0.085, 4.0, 30.0)
 	var tint := "tech" if bool(reply.get("ok", false)) else "lamp"
 	card.add_theme_stylebox_override("panel", VisualStyle.panel(VisualStyle.color(tint), 10, 0.86))
 	_layout()
@@ -146,7 +147,8 @@ func _layout() -> void:
 	(box.get_node("Ideas") as Control).size = Vector2(width - 40.0, 100)
 	var card_width := minf(560.0, screen.x - 40.0)
 	card_text.size = Vector2(card_width - 32.0, 0)
-	var height := card_text.get_theme_font("font").get_multiline_string_size(card_text.text, HORIZONTAL_ALIGNMENT_LEFT, card_width - 32.0, 15).y
+	# Suma la separación entre líneas: sin ella los avisos largos tocan el borde.
+	var height := float(card_text.get_line_count() * (card_text.get_line_height() + card_text.get_theme_constant("line_spacing")))
 	card.size = Vector2(card_width, height + 32.0)
 	card.position = Vector2((screen.x - card_width) * 0.5, 74)
 

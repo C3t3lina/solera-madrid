@@ -11,6 +11,7 @@ var fsr_check: CheckBox
 var shadow_button: OptionButton
 var aa_button: OptionButton
 var universe_button: OptionButton
+var ai_check: CheckBox
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -27,6 +28,7 @@ func _on_pause(is_paused: bool) -> void:
 		_show_main()
 		_sync_graphics_widgets()
 		universe_button.select((GameData.director.get("universes", {}) as Dictionary).keys().find(Director.universe))
+		ai_check.set_pressed_no_signal(Director.ai.enabled)
 
 
 func _show_main() -> void:
@@ -56,6 +58,10 @@ func _build() -> void:
 		universe_button.add_item(str(universes[id].label))
 	universe_button.item_selected.connect(func(i: int) -> void: Director.set_universe(str(universes.keys()[i])))
 	_vbox(panel).add_child(universe_button)
+	ai_check = CheckBox.new()
+	ai_check.text = GameData.t("local_ai")
+	ai_check.toggled.connect(func(on: bool) -> void: Director.ai.set_enabled(on))
+	_vbox(panel).add_child(ai_check)
 	_button(panel, GameData.t("controls"), func():
 		panel.visible = false
 		controls_panel.visible = true
