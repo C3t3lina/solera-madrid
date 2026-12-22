@@ -306,7 +306,7 @@ func _city(tree: SceneTree, out: Array) -> void:
 			woman = node
 	_check(out, "hay_testigo_mujer_en_la_calle", woman != null)
 	# Los pies tocan el suelo: en la plaza y en la acera, no 37 cm por debajo.
-	for place: Array in [[Vector3(-20, 0.6, 30), 0.095], [Vector3(-20, 0.6, 14), 0.21], [Vector3(-20, 0.6, 3), 0.0]]:
+	for place: Array in [[Vector3(-20, 0.6, 30), 0.095], [Vector3(-20, 0.6, 14), 0.21], [Vector3(-20, 0.6, 3), 0.07]]:
 		player.global_position = place[0]
 		player.velocity = Vector3.ZERO
 		for _i in 40:

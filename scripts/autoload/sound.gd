@@ -14,10 +14,13 @@ var metro: AudioStream
 var door: AudioStream
 var menu: AudioStream
 var menu_player: AudioStreamPlayer
+var music := MusicPlayer.new()
 var _step := 0
 var _screams: Dictionary = {}
 
 func _ready() -> void:
+	music.name = "Music"
+	add_child(music)
 	footsteps = _load_many([
 		"res://assets/audio/kenney/footstep_concrete_000.ogg",
 		"res://assets/audio/kenney/footstep_concrete_001.ogg",
@@ -75,6 +78,8 @@ func play_scream(at: Vector3, woman: bool) -> void:
 
 func set_menu(playing: bool) -> void:
 	if menu_player == null or menu == null:
+		return
+	if playing and music.has_music():
 		return
 	if playing and not menu_player.playing:
 		menu_player.play()

@@ -143,6 +143,9 @@ func _ai(tree: SceneTree, out: Array) -> void:
 	var said: Array[Dictionary] = []
 	var note := func(reply: Dictionary) -> void: said.append(reply)
 	Director.answered.connect(note)
+	# Tras una carga larga, el primer fotograma es tan largo que agotaría la espera de la petición.
+	for _i in 3:
+		await tree.process_frame
 	# 1. Frase libre que las reglas no entienden: acaba en una acción válida.
 	fake.replies = [JSON.stringify(tags), _said({"kind": "action", "id": "hora", "param": "22.5", "negative": false})]
 	GameClock.set_hour(12.0)

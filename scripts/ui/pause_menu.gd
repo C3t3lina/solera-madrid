@@ -62,6 +62,14 @@ func _build() -> void:
 	ai_check.text = GameData.t("local_ai")
 	ai_check.toggled.connect(func(on: bool) -> void: Director.ai.set_enabled(on))
 	_vbox(panel).add_child(ai_check)
+	_vbox(panel).add_child(_caption(GameData.t("music") if not Sound.music.tracks.is_empty() else GameData.t("music_empty")))
+	var music_slider := HSlider.new()
+	music_slider.max_value = 1.0
+	music_slider.step = 0.05
+	music_slider.custom_minimum_size = Vector2(280, 24)
+	music_slider.set_value_no_signal(Sound.music.volume)
+	music_slider.value_changed.connect(func(v: float) -> void: Sound.music.set_volume(v))
+	_vbox(panel).add_child(music_slider)
 	_button(panel, GameData.t("controls"), func():
 		panel.visible = false
 		controls_panel.visible = true

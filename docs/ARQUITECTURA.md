@@ -154,3 +154,22 @@ Marco jurídico: [`docs/hilo/HILO_TRUST_SAFETY_v1.1.md`](hilo/HILO_TRUST_SAFETY_
 | Los tests anteriores siguen pasando | `tests/run_all.sh` |
 
 **Añadir una acción**: una entrada en `actions` con patrón, coste, caos, consecuencias y ejemplo, y su efecto en `WorldEvents.run`. El test comprueba solo que cada ejemplo se entienda.
+
+## Edificios
+
+`BuildingKit` (`scripts/world/building_kit.gd`) levanta cada solar con el estilo que le toca en `data/buildings.json`: ensanche, clásico, moderno, oficina o casco. `MeshBatch` junta las caras por material, así que un edificio son tres o cuatro llamadas de dibujo.
+
+- Cada cara es calle, patio o medianera. Solo la calle lleva portal, tiendas y balcones.
+- Los huecos son huecos: el muro se corta y la ventana va hundida.
+- `facade.gdshader` pone la textura en metros reales y el color de cada casa. `window.gdshader` dibuja carpintería, persiana, cortinas y habitación en un solo plano. `roof.gdshader`, la teja y la pizarra.
+- `DayNight` manda el parámetro `night` al cristal; con apagón vale 0.
+
+**Añadir un estilo**: una entrada en `styles` y su peso en `mix`.
+
+## Vehículos
+
+Las mallas son diseño propio y salen de `tools/make_vehicles.py` (numpy y Pillow). No se editan a mano. `VehicleModel` les pone pintura, rótulos y ruedas según `looks`, en `data/vehicles.json`. Las máscaras `_a` y `_b` dicen a `vehicle.gdshader` dónde hay cristal, plástico, juntas, faros, pilotos y cromados.
+
+## Música
+
+`MusicPlayer` (`Sound.music`) pone las canciones que haya en `assets/audio/music`. Con música se callan los bucles de ambiente. Ajustes en `data/music.json`.

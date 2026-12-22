@@ -14,6 +14,8 @@ var doors_open := false
 var rider: Node = null
 var body_color := Color(0.2, 0.4, 0.38)
 var fare_paid := false
+var _hubs: Array[Node3D] = []
+var _skin: ShaderMaterial
 
 func _ready() -> void:
 	add_to_group("transit")
@@ -71,7 +73,8 @@ func tick(delta: float) -> void:
 	global_position += step
 	global_position.y = move_toward(global_position.y, target.y, speed * delta)
 	if flat.length() > 0.4:
-		look_at(global_position + Vector3(flat.x, 0.0, flat.z), Vector3.UP)
+		_turn(flat, delta)
+	_roll(step.length())
 	_doors_visual()
 
 
@@ -135,11 +138,60 @@ func _build_body() -> void:
 		pass
 	elif kind == "metro" and _use_model("res://assets/models/transit/train/train_subway.glb", 2.8, PI):
 		pass
-	elif kind == "bus" and _use_model("res://assets/models/transit/bus/bus.glb", 1.45, PI * 0.5):
+	elif kind == "bus" and _use_bus():
 		pass
 	else:
 		_build_box(7.0, 2.5)
-	_add_sign(3.4 if kind != "bus" else 2.6)
+	if _hubs.is_empty():
+		_add_sign(3.4)
+
+
+## Autobús urbano propio, con ruedas que giran y el nombre de la línea en el letrero luminoso.
+func _use_bus() -> bool:
+	var look := VehicleModel.spec("autobus", "", 0)
+	look["band"] = "#" + body_color.to_html(false)
+	var model := VehicleModel.body(look, Color.WHITE)
+	if model == null:
+		return false
+	# Las paradas están a medio metro del suelo; las ruedas, en la calzada.
+	model.position.y = -0.44
+	_skin = model.get_meta("skin")
+	for side: float in [-1.0, 1.0]:
+		for z: float in [-2.75, 2.65]:
+			var hub := Node3D.new()
+			hub.position = Vector3(side * 1.05, 0.48, z)
+			hub.add_child(VehicleModel.wheel(side > 0.0, true))
+			model.add_child(hub)
+			_hubs.append(hub)
+	for front: bool in [true, false]:
+		var sign := Label3D.new()
+		sign.text = line_name.to_upper()
+		sign.font_size = 48
+		sign.outline_size = 0
+		sign.pixel_size = 0.0034
+		sign.modulate = Color(1.0, 0.62, 0.12)
+		sign.position = Vector3(0, 2.72, -4.86 if front else 5.12)
+		sign.rotation.y = PI if front else 0.0
+		sign.visibility_range_end = 60.0
+		model.add_child(sign)
+	add_child(model)
+	return true
+
+
+func _roll(meters: float) -> void:
+	for hub in _hubs:
+		hub.rotate_x(-meters / 0.48)
+	if _skin != null:
+		var night := DayCycle.night_amount(GameClock.hour)
+		_skin.set_shader_parameter("headlight", night)
+		_skin.set_shader_parameter("cabin_light", night)
+		_skin.set_shader_parameter("brake", 1.0 if state == "dwell" else 0.0)
+
+
+## Gira poco a poco: un autobús de diez metros no cambia de rumbo de golpe.
+func _turn(flat: Vector3, delta: float) -> void:
+	var yaw := atan2(-flat.x, -flat.z)
+	rotation = Vector3(0, lerp_angle(rotation.y, yaw, minf(1.0, delta * 2.2)) if kind == "bus" and delta < 0.2 else yaw, 0)
 
 
 func _use_model(path: String, model_scale: float, yaw: float) -> bool:
@@ -155,8 +207,6 @@ func _use_model(path: String, model_scale: float, yaw: float) -> bool:
 	# look_at del vehículo apunta su -Z hacia la marcha. Cada GLB trae el morro en otro eje.
 	model.rotation.y = yaw
 	model.scale = Vector3.ONE * model_scale
-	if kind == "bus":
-		model.position.y = 1.35
 	_touch_pbr(model)
 	add_child(model)
 	return true

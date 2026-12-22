@@ -1,23 +1,127 @@
 {
-  "version": 1,
-  "maker": "Talleres Meseta",
-  "models": {
-    "berlina": {
-      "display_name": "Meseta Tres Calles",
-      "class": "sedan"
-    },
-    "oficial_regional": {
-      "display_name": "Berlina oficial",
-      "class": "sedan",
-      "mission_id": "entrega_glorieta"
-    },
-    "guardia": {
-      "display_name": "Patrulla de la Guardia",
-      "class": "sedan",
-      "livery": "guardia"
-    },
-    "taxi": {"display_name": "Taxi de Solera", "class": "sedan", "paint": "#EDE6D6"},
-    "vtc": {"display_name": "Coche con conductor", "class": "sedan", "paint": "#15161A"},
-    "sanitarios": {"display_name": "Sanitarios de la Meseta", "class": "sedan", "paint": "#F2C230"}
+ "version": 1,
+ "maker": "Talleres Meseta",
+ "models": {
+  "berlina": {
+   "display_name": "Meseta Tres Calles",
+   "class": "sedan"
+  },
+  "oficial_regional": {
+   "display_name": "Berlina oficial",
+   "class": "sedan",
+   "mission_id": "entrega_glorieta"
+  },
+  "guardia": {
+   "display_name": "Patrulla de la Guardia",
+   "class": "sedan",
+   "livery": "guardia"
+  },
+  "taxi": {
+   "display_name": "Taxi de Solera",
+   "class": "sedan",
+   "paint": "#EDE6D6"
+  },
+  "vtc": {
+   "display_name": "Coche con conductor",
+   "class": "sedan",
+   "paint": "#15161A"
+  },
+  "sanitarios": {
+   "display_name": "Sanitarios de la Meseta",
+   "class": "sedan",
+   "paint": "#F2C230"
   }
+ },
+ "civil": [
+  "berlina",
+  "compacto",
+  "familiar",
+  "todocamino",
+  "compacto",
+  "berlina",
+  "furgoneta"
+ ],
+ "looks": {
+  "oficial_regional": {
+   "body": "berlina"
+  },
+  "guardia": {
+   "body": "familiar",
+   "paint": "#EEF0F2",
+   "band": "#1D3C78",
+   "livery": 2,
+   "beacon": true,
+   "roof": 1.45,
+   "texts": [
+    {
+     "text": "GUARDIA",
+     "at": [
+      0.905,
+      0.86,
+      0.0
+     ],
+     "size": 0.17,
+     "color": "#1D3C78"
+    }
+   ]
+  },
+  "taxi": {
+   "body": "berlina",
+   "paint": "#F4F3EE",
+   "band": "#1F6F6A",
+   "livery": 1,
+   "texts": [
+    {
+     "text": "TAXI",
+     "at": [
+      0,
+      1.5,
+      0.38
+     ],
+     "size": 0.13,
+     "color": "#3FAE5A",
+     "ends": true
+    }
+   ]
+  },
+  "vtc": {
+   "body": "berlina",
+   "paint": "#101114"
+  },
+  "sanitarios": {
+   "body": "furgoneta",
+   "paint": "#F2EFE2",
+   "band": "#E2A21C",
+   "livery": 3,
+   "beacon": true,
+   "roof": 2.08,
+   "texts": [
+    {
+     "text": "SANITARIOS",
+     "at": [
+      0.93,
+      1.5,
+      0.9
+     ],
+     "size": 0.24,
+     "color": "#B4461C"
+    }
+   ]
+  },
+  "autobus": {
+   "body": "autobus",
+   "paint": "#F1F2EF",
+   "band": "#1F6F6A",
+   "livery": 4,
+   "shape": {
+    "axles": [
+     -2.75,
+     2.65
+    ],
+    "arch": 0.56,
+    "hub": 0.48,
+    "inner": 0.8
+   }
+  }
+ }
 }

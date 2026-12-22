@@ -1,0 +1,10 @@
+{
+ "version": 1,
+ "note": "Música de fondo. Se cargan solas todas las canciones .mp3, .ogg o .wav de la carpeta. Con música se callan los bucles de ambiente que suenan a máquina.",
+ "folder": "res://assets/audio/music",
+ "volume": 0.6,
+ "fade_seconds": 2.5,
+ "pause_between_seconds": 4.0,
+ "muffled_db": -10.0,
+ "beds_with_music": {"traffic": 0.35, "crowd": 0.0, "birds": 0.0, "metro": 0.6}
+}

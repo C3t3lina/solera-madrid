@@ -11,6 +11,7 @@ var ai_active := false
 var wrecked := false
 var hull := 140.0
 var paint := Color(0.45, 0.16, 0.12)
+var skin: ShaderMaterial
 var _prev_speed := 0.0
 var _hit_cooldown := 0.0
 var engine_audio: AudioStreamPlayer3D
@@ -214,34 +215,26 @@ func _wreck() -> void:
 	wrecked = true
 	ai_active = false
 	engine_force = 0.0
-	if has_node("Body"):
+	if skin != null:
+		skin.set_shader_parameter("paint", Color(0.05, 0.05, 0.05))
+		skin.set_shader_parameter("livery", 0)
+		skin.set_shader_parameter("dust", 1.0)
+	elif has_node("Body"):
 		$Body.material_override = MaterialLibrary.new().car_paint(Color(0.08, 0.08, 0.08))
 	if driver != null and driver.has_method("force_exit"):
 		driver.force_exit()
 
 
 func _build_body() -> bool:
-	var model_path := "res://assets/models/cars/sedan.glb"
-	if role == "police":
-		model_path = "res://assets/models/cars/police.glb"
-	elif model_id == "taxi":
-		model_path = "res://assets/models/cars/taxi.glb"
-	elif model_id in ["oficial_regional", "vtc", "sanitarios"]:
-		model_path = "res://assets/models/cars/sedan.glb"
-	elif int(global_position.x) % 2 == 0:
-		model_path = "res://assets/models/cars/taxi.glb"
-	if ResourceLoader.exists(model_path):
-		var packed := load(model_path) as PackedScene
-		if packed:
-			var visual := packed.instantiate()
-			visual.name = "Body"
-			# Kenney: el morro mira a +Z y el coche mide ~2,55 m. El nuestro mira a -Z y ~4,2 m.
-			visual.rotation.y = PI
-			visual.scale = Vector3.ONE * 1.62
-			add_child(visual)
-			_paint_model(visual)
-			_build_hull()
-			return true
+	var seed := int(position.x * 7.0) + int(position.z * 13.0)
+	var visual := VehicleModel.body(VehicleModel.spec(model_id, role, seed), paint)
+	if visual != null:
+		visual.position.y = 0.03
+		add_child(visual)
+		skin = visual.get_meta("skin")
+		_plates(visual, seed)
+		_build_hull()
+		return true
 	var lib := MaterialLibrary.new()
 	lib.setup()
 	var paint_mat := lib.car_paint(paint)
@@ -288,70 +281,32 @@ func _hack_override() -> bool:
 	return false
 
 
-func _paint_model(visual: Node) -> void:
-	var lifted := paint.lerp(Color.WHITE, 0.42)
-	for node in visual.find_children("*", "MeshInstance3D", true, false):
-		var mesh_node := node as MeshInstance3D
-		var mat := StandardMaterial3D.new()
-		var existing := mesh_node.get_active_material(0)
-		if existing is StandardMaterial3D:
-			mat = (existing as StandardMaterial3D).duplicate() as StandardMaterial3D
-		if str(mesh_node.name).to_lower().contains("wheel"):
-			mat.albedo_color = Color(0.08, 0.08, 0.09)
-			mat.metallic = 0.05
-			mat.roughness = 0.86
-			mat.clearcoat_enabled = false
-		else:
-			if mat.albedo_texture == null:
-				mat.albedo_color = lifted
-			else:
-				mat.albedo_color = paint.lerp(Color.WHITE, 0.35)
-			mat.metallic = 0.62
-			mat.roughness = 0.3
-			mat.clearcoat_enabled = true
-			mat.clearcoat = 1.0
-			mat.clearcoat_roughness = 0.12
-			mat.rim_enabled = true
-			mat.rim = 0.16
-		mesh_node.material_override = mat
-	_glass_and_plate(visual)
-
-
-func _glass_and_plate(visual: Node) -> void:
-	var glass := StandardMaterial3D.new()
-	glass.albedo_color = Color(0.55, 0.7, 0.78, 0.28)
-	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	glass.roughness = 0.04
-	glass.metallic = 0.05
-	glass.clearcoat_enabled = true
-	glass.clearcoat = 1.0
-	glass.cull_mode = BaseMaterial3D.CULL_DISABLED
-	var cabin := MeshInstance3D.new()
-	var box := BoxMesh.new()
-	box.size = Vector3(1.28, 0.46, 1.45)
-	cabin.mesh = box
-	cabin.position = Vector3(0, 1.02, 0.05)
-	cabin.material_override = glass
-	visual.add_child(cabin)
-	var plate := MeshInstance3D.new()
-	var board := BoxMesh.new()
-	board.size = Vector3(0.46, 0.12, 0.03)
-	plate.mesh = board
-	plate.position = Vector3(0, 0.52, -1.22)
+## Matrícula inventada, delante y detrás.
+func _plates(visual: Node3D, seed: int) -> void:
 	var white := StandardMaterial3D.new()
-	white.albedo_color = Color(0.92, 0.9, 0.82)
+	white.albedo_color = Color(0.92, 0.91, 0.86)
 	white.roughness = 0.45
-	plate.material_override = white
-	visual.add_child(plate)
-	var label := Label3D.new()
-	var serial := absi(int(global_position.x * 3.0) + int(global_position.z)) % 9000 + 1000
-	label.text = "SOL %d" % serial
-	label.font_size = 28
-	label.pixel_size = 0.004
-	label.position = plate.position + Vector3(0, 0, -0.02)
-	label.rotation.y = PI
-	label.modulate = Color(0.12, 0.14, 0.18)
-	visual.add_child(label)
+	var bounds := AABB()
+	for node in visual.find_children("*", "MeshInstance3D", true, false):
+		bounds = bounds.merge((node as MeshInstance3D).get_aabb())
+	for front: bool in [true, false]:
+		var plate := MeshInstance3D.new()
+		var board := BoxMesh.new()
+		board.size = Vector3(0.5, 0.11, 0.02)
+		plate.mesh = board
+		plate.material_override = white
+		plate.position = Vector3(0, 0.5 if front else 0.72, bounds.position.z + 0.0 if front else bounds.end.z + 0.0)
+		plate.rotation.y = PI if front else 0.0
+		var label := Label3D.new()
+		label.text = "%04d SOL" % (absi(seed * 37) % 10000)
+		label.font_size = 32
+		label.outline_size = 0
+		label.pixel_size = 0.0026
+		label.position.z = 0.012
+		label.modulate = Color(0.08, 0.09, 0.12)
+		label.visibility_range_end = 25.0
+		plate.add_child(label)
+		visual.add_child(plate)
 
 
 func _build_hull() -> void:
@@ -383,6 +338,8 @@ func _build_lights() -> void:
 		spot.set_meta("night_energy", 6.0)
 		spot.add_to_group("night_light")
 		add_child(spot)
+	if skin != null:
+		return
 	for x in [-0.62, 0.62]:
 		var lamp := MeshInstance3D.new()
 		lamp.name = "BrakeLamp"
@@ -429,6 +386,11 @@ func _wheel(x: float, y: float, z: float, steers: bool, show_mesh: bool) -> void
 	if not steers:
 		wheel.add_to_group("rear_wheel")
 	if not show_mesh:
+		var tire := VehicleModel.wheel(x > 0.0)
+		if tire != null:
+			tire.position.x = 0.05 * signf(x)
+			tire.scale = Vector3.ONE * 0.94 # Radio real con la suspensión cargada.
+			wheel.add_child(tire)
 		add_child(wheel)
 		return
 	var mesh := MeshInstance3D.new()
@@ -456,6 +418,10 @@ func _set_rear_grip(handbrake: bool) -> void:
 
 
 func _set_brake_lights(on: bool) -> void:
+	if skin != null:
+		skin.set_shader_parameter("brake", 1.0 if on else 0.0)
+		skin.set_shader_parameter("headlight", DayCycle.night_amount(GameClock.hour) if ai_active or driver != null else 0.0)
+		return
 	for node in get_children():
 		if not node.is_in_group("brake_lamp") or not node is MeshInstance3D:
 			continue

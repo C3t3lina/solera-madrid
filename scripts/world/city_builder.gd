@@ -4,14 +4,11 @@ extends RefCounted
 
 var mats := MaterialLibrary.new()
 var city: Dictionary = {}
-var window_warm: StandardMaterial3D
-var window_cool: StandardMaterial3D
-var window_shop: StandardMaterial3D
+var kit := BuildingKit.new()
 
 func build(parent: Node3D) -> void:
 	mats.setup()
 	city = GameData.city
-	_prepare_windows()
 	_ground(parent)
 	_roads(parent)
 	_roundabout(parent)
@@ -59,6 +56,7 @@ func _roads(parent: Node3D) -> void:
 		var horizontal := absf(b.x - a.x) >= absf(b.z - a.z)
 		if horizontal:
 			_visual(parent, mid, Vector3(length, 0.04, width), mats.asphalt, 4.0)
+			_roadbed(parent, mid, Vector3(length, 0.0, width))
 			_visual(parent, mid + Vector3(0, 0.02, width * 0.5 + sidewalk * 0.5), Vector3(length, 0.16, sidewalk), mats.sidewalk, 2.5)
 			_walkway(parent, mid + Vector3(0, 0.02, width * 0.5 + sidewalk * 0.5), Vector3(length, 0.16, sidewalk))
 			_visual(parent, mid + Vector3(0, 0.02, -(width * 0.5 + sidewalk * 0.5)), Vector3(length, 0.16, sidewalk), mats.sidewalk, 2.5)
@@ -68,6 +66,7 @@ func _roads(parent: Node3D) -> void:
 			_lane(parent, mid + Vector3(0, 0.05, 0), length, true)
 		else:
 			_visual(parent, mid, Vector3(width, 0.04, length), mats.asphalt, 4.0)
+			_roadbed(parent, mid, Vector3(width, 0.0, length))
 			_visual(parent, mid + Vector3(width * 0.5 + sidewalk * 0.5, 0.02, 0), Vector3(sidewalk, 0.16, length), mats.sidewalk, 2.5)
 			_walkway(parent, mid + Vector3(width * 0.5 + sidewalk * 0.5, 0.02, 0), Vector3(sidewalk, 0.16, length))
 			_visual(parent, mid + Vector3(-(width * 0.5 + sidewalk * 0.5), 0.02, 0), Vector3(sidewalk, 0.16, length), mats.sidewalk, 2.5)
@@ -75,6 +74,21 @@ func _roads(parent: Node3D) -> void:
 			_visual(parent, mid + Vector3(width * 0.5, 0.02, 0), Vector3(0.18, 0.14, length), mats.stone, 1.4)
 			_visual(parent, mid + Vector3(-width * 0.5, 0.02, 0), Vector3(0.18, 0.14, length), mats.stone, 1.4)
 			_lane(parent, mid + Vector3(0, 0.05, 0), length, false)
+
+
+## La calzada también existe para la física: sin esto las ruedas y los pies se hundían en el asfalto.
+func _roadbed(parent: Node3D, mid: Vector3, size: Vector3) -> void:
+	const TOP := 0.07
+	var body := StaticBody3D.new()
+	body.collision_layer = Layers.WORLD
+	body.collision_mask = 0
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(size.x, 0.4, size.z)
+	shape.shape = box
+	body.position = Vector3(mid.x, TOP - 0.2, mid.z)
+	body.add_child(shape)
+	parent.add_child(body)
 
 
 func _lane(parent: Node3D, mid: Vector3, length: float, horizontal: bool) -> void:
@@ -94,6 +108,7 @@ func _roundabout(parent: Node3D) -> void:
 	mesh.material_override = mats.asphalt
 	mesh.position = center
 	parent.add_child(mesh)
+	_roadbed(parent, center, Vector3(outer * 1.42, 0.0, outer * 1.42))
 	var island := MeshInstance3D.new()
 	var disc := CylinderMesh.new()
 	disc.top_radius = inner - 0.4
@@ -131,207 +146,14 @@ func _plaza_and_park(parent: Node3D) -> void:
 
 
 func _buildings(parent: Node3D) -> void:
-	var bases: Array = [mats.brick, mats.stucco, mats.stone, mats.stucco]
-	var washes := [
-		Color(1.0, 0.96, 0.9),
-		Color(0.98, 0.93, 0.86),
-		Color(0.94, 0.93, 0.9),
-		Color(1.0, 0.9, 0.82),
-		Color(0.9, 0.78, 0.68),
-	]
-	for lot in CityLayout.building_lots(city):
-		var rect: Rect2 = lot.rect
-		var seed := int(lot.seed)
-		var avenue := bool(lot.avenue)
-		var low := bool(lot.get("low", false))
-		var floors := (6 + (seed % 6)) if avenue else (4 + (seed % 4))
-		if low:
-			floors = 2 + (seed % 2)
-		var ground_h := 3.5
-		var floor_h := 3.05
-		var upper_floors := maxi(1, floors - 1)
-		var inset := 0.85 if avenue else 0.35
-		var pos := Vector3(rect.get_center().x, 0.0, rect.get_center().y)
-		var wash: Color = washes[seed % washes.size()]
-		var ground_size := Vector3(rect.size.x, ground_h, rect.size.y)
-		var ground := _solid(parent, pos, ground_size, mats.tint(mats.brick, wash))
-		_dress_ground(ground, ground_size, seed, avenue)
-		var upper_size := Vector3(maxf(5.5, ground_size.x - inset * 2.0), float(upper_floors) * floor_h, maxf(5.5, ground_size.z - inset * 2.0))
-		var upper_mat := mats.stucco if seed % 2 == 0 else mats.brick
-		if low or seed % 5 == 0:
-			upper_mat = mats.stone if seed % 2 == 0 else mats.stucco
-		var upper := _solid(parent, pos + Vector3((seed % 3 - 1) * 0.25, ground_h, 0), upper_size, mats.tint(upper_mat, washes[(seed + 2) % washes.size()]))
-		_facade(upper, upper_size, seed, upper_floors, avenue, false)
-		if avenue:
-			_mirador(upper, upper_size, seed)
-			_attic(parent, upper.position, upper_size, seed)
-
-
-func _dress_ground(body: StaticBody3D, size: Vector3, seed: int, avenue: bool) -> void:
-	var portal := MeshInstance3D.new()
-	portal.mesh = MeshFactory.quad(1.35, 2.35)
-	portal.position = Vector3(0, 1.45, size.z * 0.5 + 0.04)
-	var dark := StandardMaterial3D.new()
-	dark.albedo_color = Color(0.08, 0.07, 0.06)
-	dark.roughness = 0.9
-	portal.material_override = dark
-	body.add_child(portal)
-	var frame := MeshInstance3D.new()
-	frame.mesh = MeshFactory.box(Vector3(1.7, 2.7, 0.12), 1.0)
-	frame.position = Vector3(0, 0.05, size.z * 0.5)
-	frame.material_override = mats.stone
-	body.add_child(frame)
-	if avenue:
-		var sign := Label3D.new()
-		sign.text = _shop_name(seed)
-		sign.font_size = 42
-		sign.pixel_size = 0.011
-		sign.position = Vector3(0, 2.95, size.z * 0.5 + 0.2)
-		sign.modulate = Color(0.96, 0.9, 0.72)
-		sign.outline_size = 8
-		body.add_child(sign)
-
-
-func _mirador(body: StaticBody3D, size: Vector3, seed: int) -> void:
-	var bay := MeshInstance3D.new()
-	var box := BoxMesh.new()
-	box.size = Vector3(2.4, 2.5, 0.7)
-	bay.mesh = box
-	bay.position = Vector3((seed % 5 - 2) * 0.8, size.y * 0.45, size.z * 0.5 + 0.28)
-	bay.material_override = mats.glass
-	body.add_child(bay)
-	var mullion := MeshInstance3D.new()
-	mullion.mesh = MeshFactory.box(Vector3(0.06, 2.5, 0.08), 1.0)
-	mullion.position = bay.position + Vector3(0, 0, 0.32)
-	mullion.material_override = mats.stone
-	body.add_child(mullion)
-
-
-func _attic(parent: Node3D, upper_pos: Vector3, upper_size: Vector3, seed: int) -> void:
-	var attic_size := Vector3(upper_size.x * 0.58, 2.35, upper_size.z * 0.55)
-	var attic_pos := upper_pos + Vector3((seed % 3 - 1) * 0.4, upper_size.y, (seed % 2) * 0.3)
-	var mat := mats.tint(mats.stucco, Color(0.95, 0.9, 0.82))
-	_solid(parent, attic_pos, attic_size, mat)
-
-
-func _facade(body: StaticBody3D, size: Vector3, seed: int, floors: int, avenue: bool, shops: bool = true) -> void:
-	var frame_xf: Array = []
-	var glass_xf: Array = []
-	var lit_a: Array = []
-	var lit_b: Array = []
-	var shop_xf: Array = []
-	var shop_lit: Array = []
-	var shutter_xf: Array = []
-	var slab_xf: Array = []
-	var bar_xf: Array = []
-	var rail_xf: Array = []
-	for face in 4:
-		var span := size.x if face < 2 else size.z
-		var count := maxi(1, int(span / 2.35))
-		if shops:
-			for i in count:
-				var along := -span * 0.5 + (float(i) + 0.5) * (span / float(count))
-				var shop_here := _face_xf(face, size, along, 1.7, 0.07)
-				if (seed + i + face) % 5 == 0:
-					shop_lit.append(shop_here)
-				else:
-					shop_xf.append(shop_here)
-				if (seed + i) % 3 != 0:
-					shutter_xf.append(_face_xf(face, size, along, 2.55, 0.1))
-		var first_floor := 1 if shops else 0
-		for floor_i in range(first_floor, floors):
-			for i in count:
-				var along := -span * 0.5 + (float(i) + 0.5) * (span / float(count))
-				var y := 3.35 + float(floor_i - 1) * 3.05 + 1.45
-				frame_xf.append(_face_xf(face, size, along, y, 0.035))
-				var pane := _face_xf(face, size, along, y, 0.07)
-				var roll := (seed + floor_i * 5 + i + face) % 7
-				if roll == 0:
-					lit_a.append(pane)
-				elif roll == 1:
-					lit_b.append(pane)
-				else:
-					glass_xf.append(pane)
-				if avenue and floor_i % 2 == 1 and i % 2 == 0:
-					var foot := 3.35 + float(floor_i - 1) * 3.05 + 0.55
-					slab_xf.append(_face_xf(face, size, along, foot, 0.38))
-					rail_xf.append(_face_xf(face, size, along, foot + 0.48, 0.72))
-					for bar_i in 4:
-						var shift := lerpf(-0.42, 0.42, float(bar_i) / 3.0)
-						bar_xf.append(_face_xf(face, size, along + shift, foot + 0.08, 0.7))
-	var frame_mat := mats.stone.duplicate() as StandardMaterial3D
-	frame_mat.albedo_color = Color(0.93, 0.9, 0.84)
-	_multi(body, MeshFactory.quad(1.15, 1.7), frame_xf, frame_mat)
-	_multi(body, MeshFactory.quad(0.78, 1.28), glass_xf, mats.glass)
-	_multi(body, MeshFactory.quad(0.78, 1.28), lit_a, window_warm)
-	_multi(body, MeshFactory.quad(0.78, 1.28), lit_b, window_cool)
-	var shop_glass := mats.glass.duplicate() as StandardMaterial3D
-	shop_glass.albedo_color = Color(0.12, 0.16, 0.18, 0.72)
-	_multi(body, MeshFactory.quad(1.7, 2.2), shop_xf, shop_glass)
-	_multi(body, MeshFactory.quad(1.7, 2.2), shop_lit, window_shop)
-	_multi(body, MeshFactory.box(Vector3(1.55, 0.08, 0.06), 1.0), shutter_xf, mats.iron)
-	_multi(body, MeshFactory.box(Vector3(1.25, 0.08, 0.72), 1.0), slab_xf, mats.stone)
-	_multi(body, MeshFactory.box(Vector3(0.035, 0.48, 0.035), 1.0), bar_xf, mats.iron)
-	_multi(body, MeshFactory.box(Vector3(1.25, 0.04, 0.04), 1.0), rail_xf, mats.iron)
-	var plinth := MeshInstance3D.new()
-	plinth.mesh = MeshFactory.box(Vector3(size.x + 0.12, 0.42, size.z + 0.12), 1.5)
-	plinth.material_override = mats.stone
-	body.add_child(plinth)
-	for floor_i in floors:
-		var course := MeshInstance3D.new()
-		course.mesh = MeshFactory.box(Vector3(size.x + 0.18, 0.14, size.z + 0.18), 1.2)
-		course.position = Vector3(0, 3.35 + float(floor_i - 1) * 3.05, 0)
-		course.material_override = mats.stone
-		body.add_child(course)
-	var cornice := MeshInstance3D.new()
-	cornice.mesh = MeshFactory.box(Vector3(size.x + 0.62, 0.42, size.z + 0.62), 2.0)
-	cornice.position = Vector3(0, size.y - 0.05, 0)
-	cornice.material_override = mats.stone
-	body.add_child(cornice)
-	var parapet := MeshInstance3D.new()
-	parapet.mesh = MeshFactory.box(Vector3(size.x + 0.16, 0.55, size.z + 0.16), 2.0)
-	parapet.position = Vector3(0, size.y + 0.28, 0)
-	parapet.material_override = mats.brick
-	body.add_child(parapet)
-	if avenue:
-		var sign := Label3D.new()
-		sign.text = _shop_name(seed)
-		sign.font_size = 42
-		sign.pixel_size = 0.012
-		sign.position = Vector3(0, 2.85, size.z * 0.5 + 0.16)
-		sign.modulate = Color(0.96, 0.9, 0.72)
-		sign.outline_size = 8
-		body.add_child(sign)
-
-
-func _shop_name(seed: int) -> String:
-	var names: Array = GameData.signs.get("shops", [])
-	if names.is_empty():
-		return "COMERCIO SOLERA"
-	return str(names[seed % names.size()])
-
-
-func _prepare_windows() -> void:
-	window_warm = _window_mat(1.7, Color(1.0, 0.78, 0.42))
-	window_cool = _window_mat(1.15, Color(0.95, 0.88, 0.62))
-	window_shop = _window_mat(1.35, Color(1.0, 0.84, 0.55))
-
-
-func _window_mat(energy: float, color: Color) -> StandardMaterial3D:
-	var mat := mats.glass.duplicate() as StandardMaterial3D
-	mat.emission_enabled = true
-	mat.emission = color
-	mat.emission_energy_multiplier = 0.0
-	mat.set_meta("lit", energy)
-	return mat
+	kit.build(parent, city, mats)
 
 
 func _light_bank(parent: Node3D) -> void:
 	var bank := Node.new()
 	bank.name = "LightBank"
 	bank.add_to_group("light_bank")
-	var windows: Array = [window_warm, window_cool, window_shop]
-	bank.set_meta("windows", windows)
+	bank.set_meta("glass", kit.glass)
 	bank.set_meta("asphalt", mats.asphalt)
 	parent.add_child(bank)
 
@@ -464,18 +286,6 @@ func _gadget(parent: Node3D, at: Vector3, kind: String, label: String) -> Node3D
 	node.name = "Gadget_%s" % kind
 	parent.add_child(node)
 	return node
-
-
-func _face_xf(face: int, size: Vector3, along: float, y: float, push: float) -> Transform3D:
-	match face:
-		0:
-			return Transform3D(Basis.IDENTITY, Vector3(along, y, size.z * 0.5 + push))
-		1:
-			return Transform3D(Basis(Vector3.UP, PI), Vector3(along, y, -size.z * 0.5 - push))
-		2:
-			return Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(size.x * 0.5 + push, y, along))
-		_:
-			return Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(-size.x * 0.5 - push, y, along))
 
 
 func _arch(parent: Node3D) -> void:
@@ -629,17 +439,23 @@ func _markings(parent: Node3D) -> void:
 		x += 1.5
 
 
+## Rótulos de calle y de lugar. Los de tiendas ya están en su fachada (BuildingKit).
 func _signs(parent: Node3D) -> void:
 	for sign in GameData.signs.get("signs", []):
+		var text := str(sign.get("text", ""))
+		if kit.signs_used.has(text) or (GameData.signs.get("shops", []) as Array).has(text):
+			continue
 		var label := Label3D.new()
-		label.text = str(sign.get("text", ""))
+		label.text = text
 		label.font_size = 64
-		label.pixel_size = 0.008
+		label.pixel_size = 0.0045
 		label.position = Vector3(float(sign.get("x", 0)), float(sign.get("y", 3)), float(sign.get("z", 0)))
 		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		label.modulate = Color(0.96, 0.9, 0.78)
 		label.outline_modulate = Color(0.12, 0.08, 0.05)
 		label.outline_size = 12
+		label.visibility_range_begin = 7.0
+		label.visibility_range_end = 70.0
 		parent.add_child(label)
 
 

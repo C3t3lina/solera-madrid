@@ -26,7 +26,9 @@ func _process(_delta: float) -> void:
 	for key in beds:
 		var node: AudioStreamPlayer = beds[key]
 		var amount := float(mix.get(key, 0.0))
-		node.volume_db = lerpf(-38.0, -8.0, clampf(amount, 0.0, 1.0))
+		if Sound.music.has_music():
+			amount *= float((GameData.music.get("beds_with_music", {}) as Dictionary).get(key, 1.0))
+		node.volume_db = lerpf(-38.0, -8.0, clampf(amount, 0.0, 1.0)) if amount > 0.0 else -80.0
 
 
 func _mix(district: String, hour: float, height: float, mode: String) -> Dictionary:

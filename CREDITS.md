@@ -140,3 +140,7 @@ SOFTWARE.
 - "Orange Tabby" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0 — `assets/models/animals/orange-tabby.glb`
 
 Licencia: https://creativecommons.org/licenses/by/4.0/. Los archivos no se han modificado; el juego activa su color por vértice al cargarlos.
+
+### Edificios y vehículos
+
+Los edificios (`scripts/world/building_kit.gd`) y los coches y el autobús (`assets/models/vehicles/`, generados con `tools/make_vehicles.py`) son diseño propio de Solera. No reproducen marcas ni modelos reales.

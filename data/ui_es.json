@@ -55,6 +55,8 @@
   "aa_taa": "TAA",
   "aa_msaa": "MSAA 4x",
   "click_to_play": "Haz clic aquí para jugar\nW A S D moverte · T pedir algo · Esc menú",
+  "music": "Música",
+  "music_empty": "Música (sin canciones en assets/audio/music)",
   "universe": "Universo",
   "local_ai": "IA local en HILO (Ollama)",
   "kmh": "km/h",

@@ -5,10 +5,13 @@ const PED_SCENE := preload("res://scenes/npcs/pedestrian.tscn")
 const POLITICIAN_SCENE := preload("res://scenes/npcs/politician.tscn")
 const PLAYER_SCENE := preload("res://scenes/player/player.tscn")
 
+var builder: CityBuilder
+
 func _ready() -> void:
 	add_to_group("city")
 	_environment()
-	CityBuilder.new().build(self)
+	builder = CityBuilder.new()
+	builder.build(self)
 	var graph := RoadGraph.new()
 	graph.build_from_city(GameData.city)
 	set_meta("road_graph", graph)
@@ -51,7 +54,7 @@ func _ready() -> void:
 	cycle._apply(GameClock.hour)
 	if not Engine.has_meta("solera_capture"):
 		EventBus.toast_requested.emit(GameData.t("hint_controls"))
-	if Sound.city_stream():
+	if Sound.city_stream() and not Sound.music.has_music():
 		var bed := Sound.make_loop(Sound.city_stream(), self, -16.0)
 		if bed:
 			bed.max_distance = 400.0
@@ -244,6 +247,7 @@ func _flat() -> void:
 func _room(home: Vector3) -> void:
 	var plaster := Color(0.86, 0.8, 0.7)
 	var stone := Color(0.55, 0.5, 0.44)
+	builder.kit.cottage(self, home, Vector3(6.6, 2.8, 5.2))
 	_solid_box(home + Vector3(0, 0.03, 0), Vector3(6.3, 0.06, 4.9), stone, false)
 	_solid_box(home + Vector3(0, 2.72, 0), Vector3(6.5, 0.14, 5.1), plaster, true)
 	_solid_box(home + Vector3(-3.2, 1.35, 0), Vector3(0.16, 2.7, 5.1), plaster, true)

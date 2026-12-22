@@ -106,14 +106,9 @@ func _windows_and_road(night: float) -> void:
 	var bank := get_tree().get_first_node_in_group("light_bank")
 	if bank == null:
 		return
-	var windows: Array = bank.get_meta("windows", [])
-	for mat in windows:
-		if mat is StandardMaterial3D:
-			var lit := float((mat as StandardMaterial3D).get_meta("lit", 0.0))
-			var energy := 0.0
-			if glow > 0.02 and lit > 0.2:
-				energy = night * lit
-			(mat as StandardMaterial3D).emission_energy_multiplier = energy
+	var glass := bank.get_meta("glass", null) as ShaderMaterial
+	if glass != null:
+		glass.set_shader_parameter("night", glow)
 	var asphalt = bank.get_meta("asphalt", null)
 	if asphalt is StandardMaterial3D:
 		(asphalt as StandardMaterial3D).roughness = lerpf(1.0, 0.32, night)
