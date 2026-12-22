@@ -3,10 +3,35 @@ extends Node
 
 var paused: bool = false
 var handling_down: bool = false
+## Falso hasta que llega la primera tecla o clic: sin él, el HUD pide hacer clic en la ventana.
+var got_input: bool = false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	EventBus.player_died.connect(_on_player_died)
+
+
+func _notification(what: int) -> void:
+	# Al volver a la ventana, el ratón se recupera solo.
+	if what == NOTIFICATION_APPLICATION_FOCUS_IN and is_inside_tree():
+		_recapture()
+
+
+## Un clic en el juego siempre devuelve el control, también dentro del editor de Godot.
+func _input(event: InputEvent) -> void:
+	var click := event is InputEventMouseButton and event.is_pressed()
+	if click or (event is InputEventKey or event is InputEventJoypadButton or event is InputEventScreenTouch) and event.is_pressed():
+		got_input = true
+	if click and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE and _recapture():
+		get_viewport().set_input_as_handled()
+
+
+func _recapture() -> bool:
+	var panel := get_tree().get_first_node_in_group("director_panel")
+	if paused or DisplayServer.get_name() == "headless" or Engine.has_meta("solera_capture") or panel == null or bool(panel.call("is_open")):
+		return false
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	return true
 
 
 func _unhandled_input(event: InputEvent) -> void:

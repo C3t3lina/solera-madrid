@@ -4,6 +4,7 @@ extends Node3D
 const NOISE_RATE := 22050
 
 var rain_left := 0.0
+var arrived := 0
 var _rain: GPUParticles3D
 var _rain_sound: AudioStreamPlayer
 var _thunder: AudioStreamPlayer
@@ -92,16 +93,28 @@ func _scatter(at: Vector3) -> bool:
 	return true
 
 
+## Trae animales nuevos delante del jugador. Si ya hay demasiados, se van los más antiguos.
 func _gather(species: String, player: Node3D) -> bool:
-	var moved := 0
-	for node in get_tree().get_nodes_in_group("animal"):
-		var animal := node as Animal
-		if animal.species == species or (species == "perro_beagle" and animal.species == "perro_pastor"):
-			var spot := _free_spot(player, _num("gather_ring_m"))
-			if spot != Vector3.INF:
-				animal.gather(spot)
-				moved += 1
-	return moved > 0
+	arrived = 0
+	if not Animal.can_spawn(species):
+		return false
+	var wanted := int((GameData.dig(GameData.director, "effects.gather_count") as Dictionary).get(species, 4))
+	var guests := get_tree().get_nodes_in_group("animal_guest")
+	for i in maxi(0, guests.size() + wanted - int(_num("gather_extra_max"))):
+		if i < guests.size():
+			guests[i].queue_free()
+	for _i in wanted:
+		var spot := _free_spot(player, _num("gather_ring_m"), 0.9)
+		if spot == Vector3.INF:
+			continue
+		var animal := Animal.new()
+		animal.species = species
+		animal.position = spot
+		animal.rotation.y = randf() * TAU
+		get_parent().add_child(animal)
+		animal.visit(spot)
+		arrived += 1
+	return arrived > 0
 
 
 func _animal_attack(player: Node3D) -> bool:
@@ -119,12 +132,13 @@ func _animal_attack(player: Node3D) -> bool:
 
 
 ## Suelo libre alrededor del jugador y a la vista: nadie aparece dentro de un edificio.
-func _free_spot(player: Node3D, ring: float) -> Vector3:
+func _free_spot(player: Node3D, ring: float, spread: float = PI) -> Vector3:
 	var space := get_world_3d().direct_space_state
 	var eye := player.global_position + Vector3.UP * 1.2
 	for _try in 12:
-		var angle := randf() * TAU
-		var there := eye + Vector3(cos(angle), 0, sin(angle)) * ring * randf_range(0.7, 1.15)
+		# Con un abanico estrecho, aparecen donde mira el jugador y se ven llegar.
+		var angle := float(player.get("yaw")) + randf_range(-spread, spread)
+		var there := eye + Vector3(-sin(angle), 0, -cos(angle)) * ring * randf_range(0.65, 1.3)
 		if not space.intersect_ray(PhysicsRayQueryParameters3D.create(eye, there, Layers.WORLD)).is_empty():
 			continue
 		var ground := space.intersect_ray(PhysicsRayQueryParameters3D.create(there, there + Vector3.DOWN * 3.0, Layers.WORLD | Layers.WALKWAY))

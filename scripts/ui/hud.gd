@@ -21,6 +21,7 @@ var toast_label: Label
 var stars: Control
 var minimap: Control
 var fps_label: Label
+var start_label: Label
 var _toast_time := 0.0
 var _flash := 0.0
 
@@ -80,6 +81,7 @@ func _process(delta: float) -> void:
 	var district := CityLayout.district_at(GameData.city, player.global_position.x, player.global_position.z)
 	district_label.text = str(district.get("name", ""))
 	clock_label.text = GameClock.clock_text()
+	start_label.visible = not GameFlow.got_input and not Engine.has_meta("solera_capture")
 	stars.queue_redraw()
 	minimap.queue_redraw()
 	if Input.is_action_just_pressed("debug_fps"):
@@ -190,6 +192,16 @@ func _build() -> void:
 	minimap.offset_right = MAP_MARGIN + MAP_SIZE.x
 	minimap.offset_bottom = -MAP_MARGIN
 	root.add_child(minimap)
+	start_label = _label(root, Vector2.ZERO, 24)
+	start_label.text = GameData.t("click_to_play")
+	start_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	start_label.offset_left = -380
+	start_label.offset_right = 380
+	start_label.offset_top = -60
+	start_label.offset_bottom = 60
+	start_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	start_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	start_label.add_theme_stylebox_override("normal", _toast_box())
 	fps_label = _label(root, Vector2(24, 60), 14)
 	fps_label.visible = false
 

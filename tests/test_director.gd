@@ -303,7 +303,7 @@ func _city(tree: SceneTree, out: Array) -> void:
 	for node in tree.get_nodes_in_group("animal"):
 		if (node as Animal).species == "gato" and node.global_position.distance_to(player.global_position) < 12.0:
 			near += 1
-	_check(out, "gatos_cerca", near == 2, str(near))
+	_check(out, "gatos_cerca", near == 4, str(near))
 	for id: String in ["sombra", "luces", "estampida"]:
 		_check(out, "efecto_" + id, events.run(id, {}))
 	for node in tree.get_nodes_in_group("animal"):
@@ -374,6 +374,17 @@ func _acceptance(tree: SceneTree, out: Array) -> void:
 	var player := tree.get_first_node_in_group("player")
 	var events := tree.get_first_node_in_group("world_events")
 	var cycle := city.get_node("DayNight")
+	var hud := city.get_node("HUD")
+	Engine.remove_meta("solera_capture")
+	GameFlow.got_input = false
+	hud._process(0.0)
+	var asked: bool = hud.start_label.visible
+	var press := InputEventKey.new()
+	press.pressed = true
+	GameFlow._input(press)
+	hud._process(0.0)
+	_check(out, "pide_clic_hasta_recibir_teclas", asked and not hud.start_label.visible)
+	Engine.set_meta("solera_capture", true)
 	_ask("Que anochezca")
 	_check(out, "fase4_01_hora", GameClock.clock_text() == "22:30", GameClock.clock_text())
 	_ask("Que amanezca")
@@ -406,6 +417,25 @@ func _acceptance(tree: SceneTree, out: Array) -> void:
 			animal._enter(state)
 			moving = moving and animal._player_anim != null and animal._player_anim.is_playing()
 	_check(out, "fase4_05_animales_animados", moving and species.size() == 5, str(species.keys()))
+	# "Más palomas": llegan nuevas, a la vista, y no se espantan aunque el jugador esté al lado.
+	var pigeons := _count(tree, "paloma")
+	var more := _ask("que halla mas palomas")
+	_check(out, "mas_palomas_llegan", more.ok and _count(tree, "paloma") == pigeons + 10 and str(more.text).contains("10 palomas"), str(more))
+	for _i in 90:
+		await tree.physics_frame
+	var calm := 0
+	var ahead := Vector3(-sin(player.yaw), 0, -cos(player.yaw))
+	var seen := 0
+	for node in tree.get_nodes_in_group("animal_guest"):
+		var guest := node as Animal
+		if guest.species == "paloma":
+			calm += int(guest.state != Animal.State.FLEE and guest.global_position.distance_to(player.global_position) < 14.0)
+			seen += int(ahead.dot((guest.global_position - player.global_position).normalized()) > 0.3)
+	_check(out, "mas_palomas_se_quedan", calm == 10 and seen >= 8, "%d %d" % [calm, seen])
+	for _i in 4:
+		_ask("que vengan las palomas")
+		await tree.process_frame
+	_check(out, "animales_con_tope", tree.get_nodes_in_group("animal_guest").size() <= 20, str(tree.get_nodes_in_group("animal_guest").size()))
 	_ask("Que se vaya la gente")
 	var walker: Node3D
 	for node in tree.get_nodes_in_group("npc"):
@@ -470,3 +500,7 @@ func _ask(phrase: String) -> Dictionary:
 	var reply := Director.ask(phrase)
 	Director._pending.clear()
 	return reply
+
+
+func _count(tree: SceneTree, species: String) -> int:
+	return tree.get_nodes_in_group("animal").filter(func(node: Node) -> bool: return (node as Animal).species == species and not node.is_queued_for_deletion()).size()

@@ -15,6 +15,9 @@ var _threat := Vector3.ZERO
 var _player_anim: AnimationPlayer
 var _origin := Vector3.INF
 var _bite_wait := 0.0
+## Invitado por HILO: no se asusta del jugador mientras dure la calma y se marcha al cumplir su tiempo.
+var _calm := 0.0
+var _stay := INF
 
 
 static func data_for(id: String) -> Dictionary:
@@ -84,11 +87,19 @@ func mob(from: Vector3) -> void:
 	_enter(State.MOB)
 
 
-## Se acerca sin atacar: su sitio pasa a ser el indicado durante un rato.
+## Llamado por HILO: pasea cerca sin espantarse.
 func gather(at: Vector3) -> void:
 	global_position = at
 	home = at
+	_calm = float(GameData.dig(GameData.director, "effects.gather_calm_seconds"))
 	_enter(State.FORAGE)
+
+
+## Los que HILO añade son de paso. Se van solos para no llenar la ciudad.
+func visit(at: Vector3) -> void:
+	gather(at)
+	add_to_group("animal_guest")
+	_stay = float(GameData.dig(GameData.director, "effects.gather_stay_seconds")) * randf_range(0.8, 1.2)
 
 
 func _physics_process(delta: float) -> void:
@@ -97,9 +108,14 @@ func _physics_process(delta: float) -> void:
 
 func tick(delta: float) -> void:
 	_left -= delta
+	_calm = maxf(0.0, _calm - delta)
+	_stay -= delta
 	var player := get_tree().get_first_node_in_group("player") as Node3D
+	if _stay <= 0.0 and state != State.MOB and (player == null or player.global_position.distance_to(global_position) > 18.0):
+		queue_free()
+		return
 	var shy := float(_data.get("startle_radius", 0.0))
-	if state != State.FLEE and state != State.MOB and player != null and shy > 0.0 and player.global_position.distance_to(global_position) < shy:
+	if state != State.FLEE and state != State.MOB and player != null and shy > 0.0 and _calm <= 0.0 and player.global_position.distance_to(global_position) < shy:
 		_flee(player.global_position, true)
 	var wish := Vector3.ZERO
 	match state:
@@ -178,7 +194,7 @@ func _flee(at: Vector3, spread: bool) -> void:
 		return
 	for node in get_tree().get_nodes_in_group("animal"):
 		var other := node as Animal
-		if other != self and other.species == species and other.state != State.FLEE and other.state != State.MOB and other.global_position.distance_to(global_position) <= radius:
+		if other != self and other.species == species and other.state != State.FLEE and other.state != State.MOB and other._calm <= 0.0 and other.global_position.distance_to(global_position) <= radius:
 			other._flee(at, false)
 
 

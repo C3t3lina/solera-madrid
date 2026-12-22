@@ -182,6 +182,8 @@ func _action(proposal: Dictionary) -> Dictionary:
 			done = true
 		_:
 			done = _world(str(entry.id), {"value": str(proposal.param), "seconds": float(entry.get("seconds", 0))})
+			if done and str(entry.id) == "animales":
+				text = str(_value("arrivals." + str(proposal.param))) % int(get_tree().get_first_node_in_group("world_events").get("arrived"))
 	if not done:
 		return _answer(false, "P5", _text("failed"))
 	Hilo.charge -= cost

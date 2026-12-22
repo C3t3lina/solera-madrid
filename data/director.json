@@ -80,7 +80,8 @@
   "shadow_seconds": 7.0, "shadow_span_m": 26.0, "shadow_path_m": 120.0,
   "meteor_warning_seconds": 2.6, "meteor_lock_seconds": 0.8, "meteor_radius_m": 5.0, "meteor_damage": 32.0,
   "mob_seconds": 14.0, "mob_ring_m": 18.0, "mob_far_m": 34.0, "mob_bite": 1.6, "mob_bite_seconds": 1.1, "mob_bite_reach": 1.3, "mob_speed": 5.2, "mob_floor_health": 8.0,
-  "gather_ring_m": 6.0,
+  "gather_ring_m": 5.5, "gather_calm_seconds": 30.0, "gather_stay_seconds": 150.0, "gather_extra_max": 20,
+  "gather_count": {"paloma": 10, "gorrion": 8, "gato": 4, "perro_beagle": 3},
   "scatter_radius_m": 45.0, "scatter_seconds": 14.0,
   "hour_jump": [2.0, 6.0],
   "rain_drops": 3200, "rain_dim": 0.45, "lightning_seconds": [7.0, 16.0],
@@ -112,6 +113,7 @@
   "meteorito": "Anomalía: algo cae del cielo. Muévete.",
   "ataque_animal": "Anomalía: los animales de Solera han perdido la paciencia."
  },
+ "arrivals": {"paloma": "Llegan %d palomas.", "gorrion": "Llegan %d gorriones.", "gato": "Llegan %d gatos.", "perro_beagle": "Llegan %d perros."},
  "text": {
   "thinking": "Déjame pensarlo…",
   "ai_failed": "HILO-P4 · La IA local no responde. Sigo funcionando con frases sencillas.",
