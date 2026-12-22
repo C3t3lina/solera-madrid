@@ -133,3 +133,10 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+### Paloma y gato — vinish.dev (CC BY 4.0)
+
+- "Pigeon" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0 — `assets/models/animals/pigeon.glb`
+- "Orange Tabby" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0 — `assets/models/animals/orange-tabby.glb`
+
+Licencia: https://creativecommons.org/licenses/by/4.0/. Los archivos no se han modificado; el juego activa su color por vértice al cargarlos.

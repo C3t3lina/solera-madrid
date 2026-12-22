@@ -10,6 +10,7 @@ var scale_slider: HSlider
 var fsr_check: CheckBox
 var shadow_button: OptionButton
 var aa_button: OptionButton
+var universe_button: OptionButton
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -25,6 +26,7 @@ func _on_pause(is_paused: bool) -> void:
 	if is_paused:
 		_show_main()
 		_sync_graphics_widgets()
+		universe_button.select((GameData.director.get("universes", {}) as Dictionary).keys().find(Director.universe))
 
 
 func _show_main() -> void:
@@ -47,6 +49,13 @@ func _build() -> void:
 		panel.visible = false
 		graphics_panel.visible = true
 	)
+	_vbox(panel).add_child(_caption(GameData.t("universe")))
+	universe_button = OptionButton.new()
+	var universes: Dictionary = GameData.director.get("universes", {})
+	for id: String in universes:
+		universe_button.add_item(str(universes[id].label))
+	universe_button.item_selected.connect(func(i: int) -> void: Director.set_universe(str(universes.keys()[i])))
+	_vbox(panel).add_child(universe_button)
 	_button(panel, GameData.t("controls"), func():
 		panel.visible = false
 		controls_panel.visible = true

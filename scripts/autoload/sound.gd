@@ -59,6 +59,13 @@ func play_door(at: Vector3) -> void:
 	_play_3d(door, at, -6.0)
 
 
+## Rugido lejano para las anomalías: el mismo sintetizador, mucho más grave.
+func play_roar(at: Vector3, pitch: float) -> void:
+	if not _screams.has("roar"):
+		_screams["roar"] = ScreamSynth.build(pitch)
+	_play_3d(_screams["roar"], at, 10.0)
+
+
 ## Grito sintetizado por el propio juego: sin grabaciones ni licencias de terceros.
 func play_scream(at: Vector3, woman: bool) -> void:
 	if not _screams.has(woman):

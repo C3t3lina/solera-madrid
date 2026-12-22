@@ -1,0 +1,426 @@
+extends Node3D
+## Efectos en la ciudad que pide el Director. No decide nada: ejecuta y dice si ha podido.
+
+const NOISE_RATE := 22050
+
+var rain_left := 0.0
+var _rain: GPUParticles3D
+var _rain_sound: AudioStreamPlayer
+var _thunder: AudioStreamPlayer
+var _bolt_wait := 0.0
+var _bolt := 0.0
+var _flicker := 0.0
+var _shadow: Decal
+var _shadow_age := 0.0
+var _shadow_from := Vector3.ZERO
+var _shadow_step := Vector3.ZERO
+var _meteor: Node3D
+var _mark: MeshInstance3D
+var _meteor_left := 0.0
+var _meteor_side := Vector3.ZERO
+
+
+func _ready() -> void:
+	add_to_group("world_events")
+	# Después de DayNight, que recalcula la luz en cada fotograma.
+	process_priority = 20
+	EventBus.game_loaded.connect(clear)
+
+
+func run(id: String, params: Dictionary) -> bool:
+	var player := _player()
+	if player == null:
+		return false
+	match id:
+		"tormenta":
+			rain_left = 0.0 if str(params.get("value", "")) == "stop" else float(params.get("seconds", 60.0))
+			return true
+		"servicios":
+			return _services(player.global_position)
+		"animales":
+			return _gather(str(params.get("value", "")), player)
+		"vacio":
+			return _scatter(player.global_position)
+		"estampida":
+			get_tree().call_group("animal", "startle", player.global_position)
+			return true
+		"luces":
+			_flicker = _num("lights_flicker_seconds")
+			return true
+		"sombra":
+			_fly_over(player)
+			return true
+		"meteorito":
+			return _drop_meteor(player)
+		"ataque_animal":
+			return _animal_attack(player)
+	return false
+
+
+## Al cargar partida el tiempo vuelve a estar despejado.
+func clear() -> void:
+	rain_left = 0.0
+	_flicker = 0.0
+	_end_shadow()
+	_end_meteor()
+
+
+func _process(delta: float) -> void:
+	_weather(delta)
+	_lights(delta)
+	_move_shadow(delta)
+	_move_meteor(delta)
+
+
+# --- Gente, servicios y animales ---------------------------------------------
+
+func _services(at: Vector3) -> bool:
+	var response := get_tree().get_first_node_in_group("response")
+	if response == null or response.call("_spawn_road_point", at) == Vector3.INF:
+		return false
+	response.call("dispatch", at, response.call("is_night", GameClock.hour))
+	return true
+
+
+func _scatter(at: Vector3) -> bool:
+	for node in get_tree().get_nodes_in_group("npc"):
+		if node.get("brain") is PedestrianBrain and (node as Node3D).global_position.distance_to(at) <= _num("scatter_radius_m"):
+			(node.get("brain") as PedestrianBrain).flee_from(at, _num("scatter_seconds"))
+	return true
+
+
+func _gather(species: String, player: Node3D) -> bool:
+	var moved := 0
+	for node in get_tree().get_nodes_in_group("animal"):
+		var animal := node as Animal
+		if animal.species == species or (species == "perro_beagle" and animal.species == "perro_pastor"):
+			var spot := _free_spot(player, _num("gather_ring_m"))
+			if spot != Vector3.INF:
+				animal.gather(spot)
+				moved += 1
+	return moved > 0
+
+
+func _animal_attack(player: Node3D) -> bool:
+	var sent := 0
+	for node in get_tree().get_nodes_in_group("animal"):
+		var animal := node as Animal
+		var spot := Vector3.INF
+		if animal.global_position.distance_to(player.global_position) > _num("mob_far_m"):
+			spot = _free_spot(player, _num("mob_ring_m"))
+			if spot == Vector3.INF:
+				continue
+		animal.mob(spot)
+		sent += 1
+	return sent > 0
+
+
+## Suelo libre alrededor del jugador y a la vista: nadie aparece dentro de un edificio.
+func _free_spot(player: Node3D, ring: float) -> Vector3:
+	var space := get_world_3d().direct_space_state
+	var eye := player.global_position + Vector3.UP * 1.2
+	for _try in 12:
+		var angle := randf() * TAU
+		var there := eye + Vector3(cos(angle), 0, sin(angle)) * ring * randf_range(0.7, 1.15)
+		if not space.intersect_ray(PhysicsRayQueryParameters3D.create(eye, there, Layers.WORLD)).is_empty():
+			continue
+		var ground := space.intersect_ray(PhysicsRayQueryParameters3D.create(there, there + Vector3.DOWN * 3.0, Layers.WORLD | Layers.WALKWAY))
+		if not ground.is_empty():
+			return (ground.position as Vector3) + Vector3.UP * 0.05
+	return Vector3.INF
+
+
+# --- Lluvia ------------------------------------------------------------------
+
+func _weather(delta: float) -> void:
+	rain_left = maxf(0.0, rain_left - delta)
+	_bolt = maxf(0.0, _bolt - delta * 3.5)
+	var raining := rain_left > 0.0
+	if raining and _rain == null:
+		_build_rain()
+	if _rain == null:
+		return
+	_rain.emitting = raining
+	if _rain_sound.playing != raining:
+		_rain_sound.playing = raining
+	if not raining:
+		return
+	var view := get_viewport().get_camera_3d()
+	if view != null:
+		_rain.global_position = view.global_position + Vector3.UP * 7.0
+	_bolt_wait -= delta
+	if _bolt_wait <= 0.0:
+		var span: Array = GameData.dig(GameData.director, "effects.lightning_seconds")
+		_bolt_wait = randf_range(float(span[0]), float(span[1]))
+		_bolt = 1.0
+		_thunder.play()
+	# La entrada y la salida son graduales: nada de encender y apagar el cielo.
+	var dim := lerpf(1.0, _num("rain_dim"), minf(rain_left / 4.0, 1.0))
+	var sun := get_tree().get_first_node_in_group("sun") as DirectionalLight3D
+	if sun != null:
+		sun.light_energy = sun.light_energy * dim + _bolt * 1.6
+	var world := get_tree().get_first_node_in_group("world_environment") as WorldEnvironment
+	if world != null:
+		world.environment.background_energy_multiplier = world.environment.background_energy_multiplier * dim + _bolt * 0.8
+	var bank := get_tree().get_first_node_in_group("light_bank")
+	if bank != null and bank.get_meta("asphalt", null) is StandardMaterial3D:
+		var asphalt := bank.get_meta("asphalt") as StandardMaterial3D
+		asphalt.roughness = minf(asphalt.roughness, 0.32)
+
+
+func _build_rain() -> void:
+	_rain = GPUParticles3D.new()
+	_rain.amount = int(_num("rain_drops"))
+	_rain.lifetime = 0.9
+	_rain.preprocess = 0.9
+	_rain.local_coords = false
+	_rain.visibility_aabb = AABB(Vector3(-16, -18, -16), Vector3(32, 26, 32))
+	var fall := ParticleProcessMaterial.new()
+	fall.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	fall.emission_box_extents = Vector3(11, 1, 11)
+	fall.direction = Vector3(0.06, -1, 0.03)
+	fall.spread = 1.5
+	fall.initial_velocity_min = 15.0
+	fall.initial_velocity_max = 19.0
+	fall.gravity = Vector3.ZERO
+	_rain.process_material = fall
+	var drop := QuadMesh.new()
+	drop.size = Vector2(0.022, 0.75)
+	var water := StandardMaterial3D.new()
+	water.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	water.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	water.albedo_color = Color(0.72, 0.8, 0.9, 0.5)
+	water.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
+	# Las gotas pegadas a la cámara se desvanecen: si no, parecen barrotes.
+	water.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
+	water.distance_fade_min_distance = 1.5
+	water.distance_fade_max_distance = 7.0
+	drop.material = water
+	_rain.draw_pass_1 = drop
+	_rain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_rain)
+	_rain_sound = _speaker(_noise(1.6, 0.55, true), -20.0)
+	_thunder = _speaker(_noise(2.8, 0.03, false), -4.0)
+
+
+func _speaker(stream: AudioStream, volume: float) -> AudioStreamPlayer:
+	var node := AudioStreamPlayer.new()
+	node.stream = stream
+	node.volume_db = volume
+	add_child(node)
+	return node
+
+
+## Ruido filtrado propio: lluvia (claro y en bucle) o trueno (grave y con caída).
+func _noise(seconds: float, brightness: float, loop: bool) -> AudioStreamWAV:
+	var count := int(seconds * NOISE_RATE)
+	var bytes := PackedByteArray()
+	bytes.resize(count * 2)
+	var level := 0.0
+	var gain := 1.0 / sqrt(brightness)
+	for i in count:
+		level = lerpf(level, randf_range(-1.0, 1.0), brightness)
+		var life := float(i) / count
+		var shape := 1.0 if loop else minf(life / 0.04, 1.0) * pow(1.0 - life, 1.8)
+		bytes.encode_s16(i * 2, int(clampf(level * gain * shape * 0.6, -1.0, 1.0) * 32767.0))
+	var stream := AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = NOISE_RATE
+	stream.data = bytes
+	if loop:
+		stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		stream.loop_end = count
+	return stream
+
+
+# --- Farolas -----------------------------------------------------------------
+
+func _lights(delta: float) -> void:
+	if _flicker <= 0.0:
+		return
+	_flicker -= delta
+	var on := 1.0 if sin(_flicker * 23.0) + sin(_flicker * 9.0) > 0.0 else 0.05
+	for node in get_tree().get_nodes_in_group("night_light"):
+		if node is Light3D:
+			(node as Light3D).visible = on > 0.5
+			(node as Light3D).light_energy = float(node.get_meta("night_energy", 1.2)) * on
+	var bulb := get_tree().get_first_node_in_group("lamp_bulb") as MeshInstance3D
+	if bulb != null and bulb.material_override is StandardMaterial3D:
+		(bulb.material_override as StandardMaterial3D).emission_energy_multiplier = VisualStyle.num("light.bulb_emission", 3.4) * on
+
+
+# --- Sombra ------------------------------------------------------------------
+
+## Se ve la sombra, no la criatura: el juego nunca enseña lo que no existe.
+func _fly_over(player: Node3D) -> void:
+	_end_shadow()
+	_shadow = Decal.new()
+	var span := _num("shadow_span_m")
+	_shadow.size = Vector3(span, 40.0, span)
+	_shadow.texture_albedo = _silhouette()
+	_shadow.albedo_mix = 0.86
+	_shadow.upper_fade = 0.001
+	_shadow.lower_fade = 0.001
+	add_child(_shadow)
+	var angle := randf() * TAU
+	var path := Vector3(cos(angle), 0, sin(angle)) * _num("shadow_path_m")
+	_shadow_from = player.global_position - path * 0.5
+	_shadow_step = path
+	_shadow.rotation.y = atan2(-path.x, -path.z)
+	_shadow_age = 0.0
+	Sound.play_roar(player.global_position + Vector3.UP * 12.0, _num("roar_pitch"))
+	_move_shadow(0.0)
+	get_tree().call_group("animal", "startle", player.global_position)
+
+
+func _move_shadow(delta: float) -> void:
+	if _shadow == null:
+		return
+	_shadow_age += delta
+	var life := _shadow_age / _num("shadow_seconds")
+	if life >= 1.0:
+		_end_shadow()
+		return
+	_shadow.global_position = _shadow_from + _shadow_step * life
+	# El aleteo: las alas se recogen y se abren.
+	_shadow.size.x = _num("shadow_span_m") * (0.86 + 0.14 * sin(_shadow_age * 5.0))
+
+
+func _end_shadow() -> void:
+	if _shadow != null:
+		_shadow.queue_free()
+	_shadow = null
+
+
+## Silueta propia dibujada por código: cuerpo, cola y dos alas dentadas.
+static func _silhouette() -> ImageTexture:
+	const SIDE := 128
+	var image := Image.create(SIDE, SIDE, true, Image.FORMAT_RGBA8)
+	for y in SIDE:
+		for x in SIDE:
+			var u := absf((x + 0.5) / SIDE * 2.0 - 1.0)
+			var v := (y + 0.5) / SIDE * 2.0 - 1.0
+			var front := -0.3 + 0.55 * u * u - 0.25 * sin(u * PI)
+			var back := 0.12 + 0.16 * absf(sin(u * PI * 2.5)) - 0.1 * u
+			var wing := minf(minf(v - front, back - v), 0.97 - u)
+			var torso := (0.1 * sqrt(maxf(0.0, 1.0 - v * v * 1.3)) if v < 0.0 else 0.1 * (1.0 - v)) - u
+			var alpha := clampf(maxf(wing, torso) / 0.05, 0.0, 1.0)
+			image.set_pixel(x, y, Color(0.01, 0.01, 0.02, alpha))
+	image.generate_mipmaps()
+	return ImageTexture.create_from_image(image)
+
+
+# --- Meteorito ---------------------------------------------------------------
+
+func _drop_meteor(player: Node3D) -> bool:
+	if _meteor != null:
+		return false
+	_meteor_left = _num("meteor_warning_seconds")
+	_mark = MeshInstance3D.new()
+	var ring := TorusMesh.new()
+	ring.outer_radius = _num("meteor_radius_m")
+	ring.inner_radius = ring.outer_radius - 0.25
+	_mark.mesh = ring
+	_mark.scale.y = 0.15
+	_mark.material_override = _glow(Color(1.0, 0.28, 0.1), 2.5)
+	add_child(_mark)
+	_mark.global_position = player.global_position
+	_meteor = Node3D.new()
+	var rock := MeshInstance3D.new()
+	var ball := SphereMesh.new()
+	ball.radius = 0.9
+	ball.height = 1.8
+	ball.radial_segments = 9
+	ball.rings = 5
+	rock.mesh = ball
+	rock.material_override = _glow(Color(1.0, 0.45, 0.14), 4.0)
+	_meteor.add_child(rock)
+	var light := OmniLight3D.new()
+	light.light_color = Color(1.0, 0.55, 0.25)
+	light.light_energy = 6.0
+	light.omni_range = 18.0
+	_meteor.add_child(light)
+	add_child(_meteor)
+	# Llega de frente, por donde mira la cámara, para que se vea venir.
+	var view := get_viewport().get_camera_3d()
+	var ahead := -view.global_basis.z if view != null else Vector3.FORWARD
+	_meteor_side = Vector3(ahead.x, 0, ahead.z).normalized() * 1.7
+	_move_meteor(0.0)
+	return true
+
+
+func _move_meteor(delta: float) -> void:
+	if _meteor == null:
+		return
+	_meteor_left -= delta
+	var player := _player()
+	# Persigue hasta el último instante y entonces se fija: siempre se puede esquivar.
+	if player != null and _meteor_left > _num("meteor_lock_seconds"):
+		_mark.global_position = player.global_position + Vector3.UP * 0.06
+	var height := maxf(0.0, _meteor_left) * 16.0
+	_meteor.global_position = _mark.global_position + (Vector3.UP + _meteor_side) * height
+	if _meteor_left > 0.0:
+		return
+	var at := _mark.global_position
+	_end_meteor()
+	Sound.play_gun(at)
+	_dust(at)
+	# Solo afecta a quien lo pidió. Nadie más sale herido.
+	if player != null and player.global_position.distance_to(at) <= _num("meteor_radius_m"):
+		player.call("apply_damage", _num("meteor_damage"))
+	get_tree().call_group("animal", "startle", at)
+	_scatter(at)
+
+
+func _end_meteor() -> void:
+	if _meteor != null:
+		_meteor.queue_free()
+		_mark.queue_free()
+	_meteor = null
+	_mark = null
+
+
+func _dust(at: Vector3) -> void:
+	var cloud := GPUParticles3D.new()
+	cloud.one_shot = true
+	cloud.explosiveness = 0.95
+	cloud.amount = 60
+	cloud.lifetime = 1.8
+	var burst := ParticleProcessMaterial.new()
+	burst.direction = Vector3.UP
+	burst.spread = 75.0
+	burst.initial_velocity_min = 3.0
+	burst.initial_velocity_max = 9.0
+	burst.scale_min = 0.5
+	burst.scale_max = 1.4
+	cloud.process_material = burst
+	var bit := SphereMesh.new()
+	bit.radius = 0.12
+	bit.height = 0.24
+	bit.radial_segments = 6
+	bit.rings = 3
+	var dirt := StandardMaterial3D.new()
+	dirt.albedo_color = Color(0.3, 0.24, 0.2)
+	bit.material = dirt
+	cloud.draw_pass_1 = bit
+	add_child(cloud)
+	cloud.global_position = at
+	cloud.finished.connect(cloud.queue_free)
+	cloud.emitting = true
+
+
+func _glow(tint: Color, energy: float) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = tint
+	material.emission_enabled = true
+	material.emission = tint
+	material.emission_energy_multiplier = energy
+	return material
+
+
+func _player() -> Node3D:
+	return get_tree().get_first_node_in_group("player") as Node3D
+
+
+func _num(key: String) -> float:
+	return float(GameData.dig(GameData.director, "effects." + key))

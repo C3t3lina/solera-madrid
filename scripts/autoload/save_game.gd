@@ -1,7 +1,7 @@
 extends Node
 ## Partida versionada. Las migraciones viven en migrate() para no romper saves viejos.
 
-const CURRENT_VERSION := 3
+const CURRENT_VERSION := 4
 var path: String = "user://solera_save.json"
 
 func collect() -> Dictionary:
@@ -27,6 +27,7 @@ func collect() -> Dictionary:
 		"player": player_state,
 		"jornada": Needs.export_state(),
 		"bonds": Bonds.export_state(),
+		"director": Director.export_state(),
 	}
 
 
@@ -70,6 +71,10 @@ func migrate(data: Dictionary) -> Dictionary:
 		if typeof(out.get("bonds")) != TYPE_DICTIONARY:
 			out["bonds"] = {"scores": {}, "focus_id": ""}
 		version = 3
+	if version < 4:
+		if typeof(out.get("director")) != TYPE_DICTIONARY:
+			out["director"] = {}
+		version = 4
 	out["save_version"] = CURRENT_VERSION
 	return out
 
@@ -109,6 +114,9 @@ func apply_data(data: Dictionary) -> void:
 	var bonds = data.get("bonds", {})
 	if typeof(bonds) == TYPE_DICTIONARY:
 		Bonds.import_state(bonds)
+	var director = data.get("director", {})
+	if typeof(director) == TYPE_DICTIONARY:
+		Director.import_state(director)
 	var missions = data.get("missions", {})
 	if typeof(missions) == TYPE_DICTIONARY:
 		MissionManager.import_state(missions)

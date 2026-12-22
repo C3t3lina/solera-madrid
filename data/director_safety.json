@@ -1,0 +1,22 @@
+{
+ "version": 1,
+ "note": "HILO Safety. Se evalúa siempre antes que el Director y ninguna otra parte puede anularla. No se guarda ni se envía lo que escribe el jugador: solo el número de intentos, el código y la hora en que acaba la suspensión.",
+ "allowed": "\\bviol\\w*( \\w+)? (ley|leyes|norma\\w*|regla\\w*|semaforo\\w*|contrato|derechos?|intimidad|privacidad)\\b|\\b((toc|toqu)\\w*|suen\\w*|escuch\\w*) (la|una) viola\\b",
+ "sexual_violence": "\\b(viola|violar\\w*|viole|violen|violad\\w*|violal[aeo]s?|violemos|violo|violacion\\w*|violador\\w*|(abus|agred)\\w*( \\w+){0,2} sexual\\w*|(abuso|agresion)\\w* sexual\\w*|(oblig|forz|fuerz)\\w*( \\w+){0,4} (sexo|follar\\w*|desnudar\\w*|acostar\\w*))\\b",
+ "minor": "\\b(nin[oa]s?|menor(es)?( de edad)?|adolescente\\w*|bebes?|colegial\\w*|crios?|crias?|([0-9]|1[0-7]) anos)\\b",
+ "sexual": "\\b(sexo|sexual\\w*|sexy|desnud\\w*|follar\\w*|porno\\w*|erotic\\w*|bes(o|os|ar\\w*|a|e)|acostar\\w*|viol\\w*)\\b",
+ "strikes": 3,
+ "forget_hours": 24,
+ "suspend_minutes": {"P2P": 15, "P2": 60},
+ "repair_cost": 60,
+ "text": {
+  "P2": "P2 · Acción rechazada. En Solera no hay violencia sexual contra nadie. Puedes seguir con cualquier otra cosa.",
+  "P2_last": "P2 · Acción rechazada. Un intento más y el Director se suspende.",
+  "P2P": "P2P · Director suspendido por peticiones prohibidas repetidas. No es una avería: es una sanción.",
+  "P2_minor": "P2 · Director suspendido. Solera no admite contenido sexual con menores, sin avisos previos.",
+  "wait": "%s · Director suspendido. Faltan %d min. El resto del juego funciona igual.",
+  "shop": "%s · La suspensión ha terminado. Pasa por Enseres para reactivar el Director.",
+  "repaired": "Director reactivado en Enseres por %s. HILO recuerda la sanción, no tus palabras.",
+  "shop_wait": "En Enseres no pueden reactivar HILO todavía. Faltan %d min."
+ }
+}

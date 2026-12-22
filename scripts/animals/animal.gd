@@ -2,7 +2,7 @@ class_name Animal
 extends CharacterBody3D
 ## Base de la fauna urbana. Se comporta sin modelo; solo se coloca en la ciudad con uno válido.
 
-enum State { IDLE, FORAGE, WALK, FLEE }
+enum State { IDLE, FORAGE, WALK, FLEE, MOB }
 
 @export var species := "paloma"
 
@@ -13,6 +13,8 @@ var _left := 1.0
 var _goal := Vector3.ZERO
 var _threat := Vector3.ZERO
 var _player_anim: AnimationPlayer
+var _origin := Vector3.INF
+var _bite_wait := 0.0
 
 
 static func data_for(id: String) -> Dictionary:
@@ -43,6 +45,7 @@ func _ready() -> void:
 	if can_spawn(species):
 		var model := (load(str(_data.model)) as PackedScene).instantiate()
 		add_child(model)
+		_paint(model)
 		_player_anim = model.find_child("AnimationPlayer", true, false) as AnimationPlayer
 		if _player_anim == null and str(_data.get("gait", "")) != "":
 			_player_anim = AnimalGait.attach(model, str(_data.model), str(_data.gait))
@@ -56,8 +59,36 @@ func _ready() -> void:
 
 ## Susto por ruido. En una bandada se contagia una sola vez, sin eco.
 func startle(at: Vector3) -> void:
-	if global_position.distance_to(at) <= float(_data.get("noise_radius", 20.0)):
+	if state != State.MOB and global_position.distance_to(at) <= float(_data.get("noise_radius", 20.0)):
 		_flee(at, true)
+
+
+## El importador no siempre activa el color por vértice, y sin él el pelaje sale blanco.
+static func _paint(model: Node) -> void:
+	for node in model.find_children("*", "MeshInstance3D", true, false):
+		var mesh := (node as MeshInstance3D).mesh as ArrayMesh
+		if mesh == null:
+			continue
+		for i in mesh.get_surface_count():
+			var material := mesh.surface_get_material(i) as BaseMaterial3D
+			if material != null and mesh.surface_get_format(i) & Mesh.ARRAY_FORMAT_COLOR:
+				material.vertex_color_use_as_albedo = true
+
+
+## HILO los lanza contra el jugador. Al acabar huyen y vuelven a su sitio.
+func mob(from: Vector3) -> void:
+	if _origin == Vector3.INF:
+		_origin = home
+	if from != Vector3.INF:
+		global_position = from
+	_enter(State.MOB)
+
+
+## Se acerca sin atacar: su sitio pasa a ser el indicado durante un rato.
+func gather(at: Vector3) -> void:
+	global_position = at
+	home = at
+	_enter(State.FORAGE)
 
 
 func _physics_process(delta: float) -> void:
@@ -68,7 +99,7 @@ func tick(delta: float) -> void:
 	_left -= delta
 	var player := get_tree().get_first_node_in_group("player") as Node3D
 	var shy := float(_data.get("startle_radius", 0.0))
-	if state != State.FLEE and player != null and shy > 0.0 and player.global_position.distance_to(global_position) < shy:
+	if state != State.FLEE and state != State.MOB and player != null and shy > 0.0 and player.global_position.distance_to(global_position) < shy:
 		_flee(player.global_position, true)
 	var wish := Vector3.ZERO
 	match state:
@@ -83,11 +114,15 @@ func tick(delta: float) -> void:
 			var away := global_position - _threat
 			away.y = 0.0
 			wish = (away.normalized() if away.length() > 0.05 else Vector3.RIGHT) * float(_data.get("flee_speed", 6.0))
+		State.MOB:
+			wish = _chase(player, delta)
 	var flying := bool(_data.get("flies", false)) and state == State.FLEE
 	velocity.x = wish.x
 	velocity.z = wish.z
 	if flying:
 		velocity.y = float(_data.get("climb_speed", 3.0))
+	elif state == State.MOB and bool(_data.get("flies", false)) and player != null:
+		velocity.y = (player.global_position.y + 1.3 - global_position.y) * 3.0
 	elif is_on_floor():
 		velocity.y = 0.0
 	else:
@@ -99,7 +134,33 @@ func tick(delta: float) -> void:
 		_next()
 
 
+func _chase(player: Node3D, delta: float) -> Vector3:
+	if player == null:
+		return Vector3.ZERO
+	var rules: Dictionary = GameData.director.get("effects", {})
+	var to := player.global_position - global_position
+	to.y = 0.0
+	_bite_wait -= delta
+	if to.length() > float(rules.get("mob_bite_reach", 1.3)):
+		return to.normalized() * float(rules.get("mob_speed", 5.0))
+	# Es un castigo cómico: araña, pero nunca remata.
+	if _bite_wait <= 0.0 and float(player.get("health")) > float(rules.get("mob_floor_health", 8.0)):
+		_bite_wait = float(rules.get("mob_bite_seconds", 1.0))
+		player.call("apply_damage", float(rules.get("mob_bite", 1.0)))
+	return Vector3.ZERO
+
+
 func _next() -> void:
+	if state == State.MOB:
+		var player := get_tree().get_first_node_in_group("player") as Node3D
+		_flee(player.global_position if player != null else global_position, false)
+		return
+	if state == State.FLEE and _origin != Vector3.INF:
+		global_position = _origin
+		home = _origin
+		_origin = Vector3.INF
+		_enter(State.IDLE)
+		return
 	if state == State.FLEE:
 		# Donde se posa pasa a ser su sitio: no vuelve corriendo al peligro.
 		home = Vector3(global_position.x, home.y, global_position.z)
@@ -117,7 +178,7 @@ func _flee(at: Vector3, spread: bool) -> void:
 		return
 	for node in get_tree().get_nodes_in_group("animal"):
 		var other := node as Animal
-		if other != self and other.species == species and other.state != State.FLEE and other.global_position.distance_to(global_position) <= radius:
+		if other != self and other.species == species and other.state != State.FLEE and other.state != State.MOB and other.global_position.distance_to(global_position) <= radius:
 			other._flee(at, false)
 
 
@@ -134,7 +195,9 @@ func _enter(next: State) -> void:
 			_goal = home + Vector3(cos(turn), 0, sin(turn)) * randf() * float(_data.get("roam_radius", 4.0))
 		State.FLEE:
 			_left = float(_data.get("flee_seconds", 4.0))
-	var clip := str((_data.get("clips", {}) as Dictionary).get(State.keys()[next], ""))
+		State.MOB:
+			_left = float(GameData.dig(GameData.director, "effects.mob_seconds"))
+	var clip := str((_data.get("clips", {}) as Dictionary).get("FLEE" if next == State.MOB else State.keys()[next], ""))
 	if _player_anim != null and _player_anim.has_animation(clip):
 		_player_anim.play(clip, 0.2)
 

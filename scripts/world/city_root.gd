@@ -26,6 +26,12 @@ func _ready() -> void:
 	crowd.name = "CrowdLodManager"
 	add_child(crowd)
 	_animals()
+	var events := preload("res://scripts/director/world_events.gd").new()
+	events.name = "WorldEvents"
+	add_child(events)
+	var director_panel := preload("res://scripts/ui/director_panel.gd").new()
+	director_panel.name = "DirectorPanel"
+	add_child(director_panel)
 	var beacons := preload("res://scripts/world/mission_beacons.gd").new()
 	beacons.name = "MissionBeacons"
 	add_child(beacons)

@@ -48,7 +48,7 @@ Una entrada en `data/vehicles.json` (nombre) y, si cambia el rendimiento, númer
 
 ## Guardado
 
-`save_version` actual: **3**. Campos: dinero, libro, búsqueda, hora, misiones, pose del jugador (posición, vida, munición, arma, aire), la jornada (hambre, energía, aseo, ánimo, enseres, canon pendiente) y el trato (puntuación por id de personaje).
+`save_version` actual: **4**. Campos: dinero, libro, búsqueda, hora, misiones, pose del jugador (posición, vida, munición, arma, aire), la jornada (hambre, energía, aseo, ánimo, enseres, canon pendiente) y el trato (puntuación por id de personaje) y el Director (universo, caos, hechos y encargo de HILO).
 
 Para la versión 2: en `SaveGame.migrate`, si `version < 2`, rellena los campos nuevos y sube `CURRENT_VERSION`. Añade un test con un JSON viejo. No borres el camino desde la versión 0.
 
@@ -106,4 +106,27 @@ Si un adulto ve la caída, grita, la cámara gira hacia él y acuden los servici
 
 `Animal` (`scripts/animals/animal.gd`) con estados `IDLE`, `FORAGE`, `WALK` y `FLEE`. Las especies y dónde aparecen (`spawn`) están en `data/animals.json`. Una especie solo sale si existe su archivo. `AnimalGait` crea los movimientos de los modelos que traen esqueleto sin animar.
 
-La paloma y el gato ya están configurados: basta con dejar `pigeon.glb` y `orange-tabby.glb` en `assets/models/animals/`.
+`MOB` es el ataque que lanza el Director: persiguen al jugador, no lo rematan y vuelven a su sitio.
+
+## Director de HILO
+
+El jugador escribe (tecla T) y el juego decide. Orden fijo en `Director.ask`:
+
+1. `DirectorSafety` (`data/director_safety.json`). Va primero y no depende del resto. Guarda en `user://hilo_seguridad.cfg` el número de intentos, el código y la hora de fin. No guarda ni envía el texto.
+2. `DirectorReader` convierte la frase en una propuesta: `{kind, id, param}`. No ejecuta nada.
+3. `Director.problem` valida contra la lista cerrada de `data/director.json`.
+4. `WorldEvents` ejecuta en la ciudad y responde si ha podido. Si no puede, no se cobra carga.
+5. Se anota un hecho (acción y hora, sin la frase) y puede llegar una consecuencia.
+
+Una IA local debe devolver el mismo diccionario y entrar por `Director.submit`. Antes hay que pasar la frase original por `DirectorSafety`: `submit` no la ve.
+
+| Código | Significado |
+|---|---|
+| P1 | No se entiende o no se puede ahora |
+| P2 | Petición prohibida |
+| P2P | Repetición: Director suspendido |
+| P3 | Anomalía: se acepta y ocurre otra cosa |
+| P4 | Reservado para fallos de la IA |
+| P5 | La ciudad no ha podido hacerlo |
+
+**Añadir una acción**: una entrada en `actions` con patrón, coste, caos, consecuencias y ejemplo, y su efecto en `WorldEvents.run`. El test comprueba solo que cada ejemplo se entienda.

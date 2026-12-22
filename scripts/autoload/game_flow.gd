@@ -34,7 +34,7 @@ func _on_player_died() -> void:
 	Economy.loss_on_death()
 	Wanted.set_level(0)
 	_respawn("hospital", GameData.num("player.respawn_health_ratio", 0.4))
-	EventBus.toast_requested.emit(GameData.t("died"))
+	EventBus.toast_requested.emit(Director.hospital_bill() if Director.sends_to_hospital() else GameData.t("died"))
 	handling_down = false
 
 
@@ -47,9 +47,14 @@ func arrest() -> void:
 		player.force_exit()
 	Economy.loss_on_arrest()
 	Wanted.set_level(0)
-	_respawn("comisaria", GameData.num("player.respawn_health_ratio", 0.4))
+	var note := GameData.t("arrested")
+	if Director.sends_to_hospital():
+		_respawn("hospital", float(GameData.dig(GameData.director, "chaos.hospital_health")))
+		note = Director.hospital_bill()
+	else:
+		_respawn("comisaria", GameData.num("player.respawn_health_ratio", 0.4))
 	EventBus.player_arrested.emit()
-	EventBus.toast_requested.emit(GameData.t("arrested"))
+	EventBus.toast_requested.emit(note)
 	handling_down = false
 
 

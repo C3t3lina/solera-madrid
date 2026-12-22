@@ -3,7 +3,7 @@ extends RefCounted
 func run(tree: SceneTree) -> Array:
 	var out: Array = []
 	var migrated := SaveGame.migrate({"money": 77})
-	out.append(TestUtil.check("migra_version_0", int(migrated.get("save_version")) == 3 and int(migrated.get("money")) == 77 and typeof(migrated.get("missions")) == TYPE_DICTIONARY and typeof(migrated.get("jornada")) == TYPE_DICTIONARY and typeof(migrated.get("bonds")) == TYPE_DICTIONARY))
+	out.append(TestUtil.check("migra_version_0", int(migrated.get("save_version")) == 4 and int(migrated.get("money")) == 77 and typeof(migrated.get("missions")) == TYPE_DICTIONARY and typeof(migrated.get("jornada")) == TYPE_DICTIONARY and typeof(migrated.get("bonds")) == TYPE_DICTIONARY))
 	Economy.reset()
 	MissionManager.reset()
 	Wanted.reset()
