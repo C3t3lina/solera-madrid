@@ -25,6 +25,7 @@ func _ready() -> void:
 	var crowd := CrowdLodManager.new()
 	crowd.name = "CrowdLodManager"
 	add_child(crowd)
+	_animals()
 	var beacons := preload("res://scripts/world/mission_beacons.gd").new()
 	beacons.name = "MissionBeacons"
 	add_child(beacons)
@@ -120,6 +121,22 @@ func _environment() -> void:
 	fill.rotation = Vector3(-0.62, 1.2, 0.0)
 	fill.add_to_group("fill")
 	add_child(fill)
+
+
+## Solo salen las especies que tienen modelo y licencia.
+func _animals() -> void:
+	for group: Dictionary in GameData.animals.get("spawn", []):
+		var species := str(group.get("species", ""))
+		if not Animal.can_spawn(species):
+			continue
+		var at: Array = group.get("at", [0, 0])
+		var spread := float(group.get("spread", 3.0))
+		for _i in int(group.get("count", 1)):
+			var animal := Animal.new()
+			animal.species = species
+			animal.position = Vector3(float(at[0]) + randf_range(-spread, spread), 0.3, float(at[1]) + randf_range(-spread, spread))
+			animal.rotation.y = randf() * TAU
+			add_child(animal)
 
 
 func _population() -> void:

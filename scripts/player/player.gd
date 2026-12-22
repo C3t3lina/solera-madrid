@@ -582,7 +582,7 @@ func _build_body() -> void:
 	shape.position = Vector3(0, 0.85, 0)
 	add_child(shape)
 	var palette := {"outfit": "men_casual2", "shirt": "#c46b4a", "pants": "#2a2e38", "suit": "#c46b4a", "skin": "#d7a27a", "hair": "#241810"}
-	var body := Humanoid.build(palette, 1.76)
+	var body := Humanoid.build(CharacterModels.dress(palette, "player"), 1.78)
 	add_child(body)
 	Humanoid.play_locomotion(body, 0.0, false)
 

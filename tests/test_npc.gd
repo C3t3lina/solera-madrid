@@ -10,6 +10,7 @@ func run(tree: SceneTree) -> Array:
 	_lod(out)
 	await _bodies(tree, out)
 	await _humanoid(tree, out)
+	await _cast(tree, out)
 	await _pair(tree, out)
 	await _animals(tree, out)
 	await _city(tree, out)
@@ -182,6 +183,43 @@ func _humanoid(tree: SceneTree, out: Array) -> void:
 	body.free()
 
 
+## Todo el reparto entra, con esqueleto conocido, expresiones y animaciones ya horneadas.
+func _cast(tree: SceneTree, out: Array) -> void:
+	var ids: Array = []
+	for entry: Dictionary in GameData.character_models.models:
+		var id := str(entry.id)
+		ids.append(id)
+		_check(out, "reparto_valido_" + id, CharacterModels.problem(entry) == "", CharacterModels.problem(entry))
+		var baked := load(AnimationBaker.baked_path(id)) as AnimationLibrary
+		_check(out, "reparto_horneado_al_dia_" + id, baked != null and str(baked.get_meta("recipe", "")) == AnimationBaker.recipe(), "ejecuta tools/bake_characters.gd")
+	_check(out, "veinte_personas", ids.size() == 20, str(ids.size()))
+	var known := true
+	for role: String in GameData.character_models.cast:
+		for id: String in GameData.character_models.cast[role]:
+			known = known and ids.has(id)
+	_check(out, "papeles_con_modelo_existente", known)
+	for id: String in ["rb_medical_female_03", "valid_black_f_2"]:
+		var body := Humanoid.build({"model": id}, 1.7) as NpcRealistic
+		tree.root.add_child(body)
+		await _frames(tree, 2)
+		var map := BoneMaps.detect(body.skeleton())
+		body.enter("Scream")
+		for _i in 20:
+			body.tree.advance(0.1)
+		var skeleton := body.skeleton()
+		var place := func(bone: String) -> Vector3: return skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone(str(map[bone]))).origin
+		var hand: Vector3 = place.call("hand_l")
+		var head: Vector3 = place.call("Head")
+		_check(out, "grita_con_manos_en_la_cara_" + id, hand.distance_to(head) < 0.32, "%s %s" % [hand, head])
+		_check(out, "tiene_cara_" + id, body.set_expression("scream", 1.0) and body.set_expression("kiss", 0.0))
+		body.enter("Death")
+		for _i in 40:
+			body.tree.advance(0.1)
+		head = place.call("Head")
+		_check(out, "cae_al_suelo_" + id, head.y < 0.5, str(head))
+		body.free()
+
+
 func _actor(tree: SceneTree, outfit: String, at: Vector3) -> Node3D:
 	var actor := Node3D.new()
 	actor.add_child(Humanoid.build({"outfit": outfit}, 1.75))
@@ -221,7 +259,16 @@ func _pair(tree: SceneTree, out: Array) -> void:
 
 
 func _animals(tree: SceneTree, out: Array) -> void:
-	_check(out, "fauna_sin_licencia_no_aparece", not Animal.can_spawn("paloma"))
+	for species: String in GameData.animals.species:
+		var data := Animal.data_for(species)
+		_check(out, "fauna_solo_con_archivo_" + species, Animal.can_spawn(species) == ResourceLoader.exists(str(data.model)))
+	var dog := Animal.new()
+	dog.species = "perro_beagle"
+	dog.position = Vector3(0, 0, 520)
+	tree.root.add_child(dog)
+	var names: PackedStringArray = dog._player_anim.get_animation_list() if dog._player_anim != null else PackedStringArray()
+	_check(out, "perro_con_movimientos", names.has("Walk") and names.has("Run") and names.has("Eat"), str(names))
+	dog.free()
 	var flock: Array[Animal] = []
 	for i in 3:
 		var bird := Animal.new()

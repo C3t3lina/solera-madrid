@@ -121,7 +121,7 @@ const BASE := preload("res://scenes/npc/npc_realistic.tscn")
 static func _rigged(palette: Dictionary, height: float) -> Node3D:
 	var entry := CharacterModels.entry_for(palette)
 	if not entry.is_empty():
-		var real := _assemble(str(entry.path), height, float(entry.get("height", 1.75)))
+		var real := _assemble(str(entry.path), height, float(entry.get("height", 1.75)), str(entry.get("skin", "")) == "auto", str(entry.id))
 		if real != null:
 			real.woman = str(entry.get("presents", "")) == "woman"
 			real.set_meta("outfit", str(entry.id))
@@ -137,7 +137,7 @@ static func _rigged(palette: Dictionary, height: float) -> Node3D:
 	return body
 
 
-static func _assemble(path: String, height: float, model_height: float) -> NpcRealistic:
+static func _assemble(path: String, height: float, model_height: float, auto_skin: bool = false, model_id: String = "") -> NpcRealistic:
 	if not ResourceLoader.exists(path):
 		return null
 	var packed := load(path) as PackedScene
@@ -145,7 +145,7 @@ static func _assemble(path: String, height: float, model_height: float) -> NpcRe
 		return null
 	var rig := BASE.instantiate() as NpcRealistic
 	var model := packed.instantiate() as Node3D
-	if not rig.mount(model, height, model_height):
+	if not rig.mount(model, height, model_height, auto_skin, model_id):
 		model.free()
 		rig.free()
 		return null

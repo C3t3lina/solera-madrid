@@ -5,6 +5,8 @@ extends RefCounted
 
 ## Altura del tobillo respecto a la de la cadera en un cuerpo adulto.
 const ANKLE_HEIGHT := 0.11
+## Súbelo si cambia el cálculo: invalida lo horneado.
+const VERSION := 1
 const UPPER := ["spine_01", "spine_02", "spine_03", "neck_01", "Head", "clavicle_l", "upperarm_l", "lowerarm_l", "hand_l", "clavicle_r", "upperarm_r", "lowerarm_r", "hand_r"]
 
 static var _cache: Dictionary = {}
@@ -16,10 +18,16 @@ static func config() -> Dictionary:
 
 
 ## Biblioteca para este esqueleto. Dos cuerpos con los mismos huesos comparten la misma.
-static func library_for(skeleton: Skeleton3D) -> AnimationLibrary:
-	var key := _fingerprint(skeleton)
+## model_id permite usar la versión ya horneada (tools/bake_characters.gd) y no esperar al arrancar.
+static func library_for(skeleton: Skeleton3D, model_id: String = "") -> AnimationLibrary:
+	var key: Variant = model_id if model_id != "" else _fingerprint(skeleton)
 	if _cache.has(key):
 		return _cache[key]
+	if model_id != "" and ResourceLoader.exists(baked_path(model_id)):
+		var ready := load(baked_path(model_id)) as AnimationLibrary
+		if ready != null and str(ready.get_meta("recipe", "")) == recipe():
+			_cache[key] = ready
+			return ready
 	var map := BoneMaps.detect(skeleton)
 	if map.is_empty() or not _load_source():
 		return null
@@ -32,6 +40,15 @@ static func library_for(skeleton: Skeleton3D) -> AnimationLibrary:
 			library.add_animation(clip_name, animation)
 	_cache[key] = library
 	return library
+
+
+static func baked_path(model_id: String) -> String:
+	return "res://assets/models/characters/baked/%s.res" % model_id
+
+
+## Si cambian los clips del JSON, lo horneado deja de valer y se vuelve a calcular.
+static func recipe() -> String:
+	return JSON.stringify([VERSION, config().get("fps", 30), config().get("clips", {})]).md5_text()
 
 
 static func _fingerprint(skeleton: Skeleton3D) -> int:
@@ -122,7 +139,11 @@ static func _describe_target(skeleton: Skeleton3D, map: Dictionary) -> Dictionar
 	var hips: Vector3 = (rest[map["pelvis"]] as Transform3D).origin
 	var foot: Vector3 = (rest[map["foot_l"]] as Transform3D).origin
 	# Los cuerpos de Quaternius tienen el hueso del pie en el suelo, no en el tobillo.
-	var lift := maxf(0.0, (hips - foot).dot(up) * ANKLE_HEIGHT - foot.dot(up))
+	# Se nota porque el pie es el hueso más bajo; si hay dedos por debajo, ya es un tobillo.
+	var lowest := INF
+	for bone: Dictionary in bones:
+		lowest = minf(lowest, (rest[bone.name] as Transform3D).origin.dot(up))
+	var lift := (hips - foot).dot(up) * ANKLE_HEIGHT if foot.dot(up) - lowest < 0.004 * (hips - foot).dot(up) else 0.0
 	foot += up * lift
 	var source_hips: Vector3 = (_source.rest["pelvis"] as Transform3D).origin
 	var source_foot: Vector3 = (_source.rest["foot_l"] as Transform3D).origin
@@ -130,7 +151,21 @@ static func _describe_target(skeleton: Skeleton3D, map: Dictionary) -> Dictionar
 	var head: Vector3 = (rest[map["Head"]] as Transform3D).origin
 	var source_head: Vector3 = (_source.rest["Head"] as Transform3D).origin
 	var metre := (head - foot).dot(up) / (source_head - source_foot).dot((_source.frame as Basis).y)
+	# Un modelo puede reposar con los brazos caídos (pose en A). Se mide cuánto le falta para la T.
+	var straighten: Dictionary = {}
+	var change := frame * (_source.frame as Basis).inverse()
+	for side: String in ["_l", "_r"]:
+		for link: Array in [["upperarm", "lowerarm"], ["lowerarm", "hand"]]:
+			var a: String = link[0] + side
+			var b: String = link[1] + side
+			var mine := ((rest[map[b]] as Transform3D).origin - (rest[map[a]] as Transform3D).origin).normalized()
+			var theirs := (change * ((_source.rest[b] as Transform3D).origin - (_source.rest[a] as Transform3D).origin)).normalized()
+			if mine.angle_to(theirs) > deg_to_rad(8.0):
+				straighten[map[a]] = Quaternion(mine, theirs)
+				if link[1] == "hand":
+					straighten[map[b]] = straighten[map[a]]
 	return {
+		"straighten": straighten,
 		"skeleton": skeleton.name, "bones": bones, "rest": rest, "map": map, "frame": frame, "ratio": ratio,
 		# Unidad de las manos de los datos: metros de un cuerpo de 1,75 m.
 		"metre": metre, "lift": lift, "hips": map["pelvis"],
@@ -184,7 +219,8 @@ static func _target_pose(source: Dictionary, target: Dictionary, spec: Dictionar
 			continue
 		var delta: Basis = (source[source_bone] as Transform3D).basis.orthonormalized() * (_source.rest[source_bone] as Transform3D).basis.orthonormalized().inverse()
 		var rest_basis: Basis = (target.rest[bone] as Transform3D).basis.orthonormalized()
-		turns[bone] = ((change * delta * change.inverse()).orthonormalized() * rest_basis).get_rotation_quaternion()
+		var fix: Quaternion = target.straighten.get(bone, Quaternion.IDENTITY)
+		turns[bone] = (change * delta * change.inverse()).orthonormalized().get_rotation_quaternion() * fix * rest_basis.get_rotation_quaternion()
 	_lean(turns, target, spec)
 	var hips_shift: Vector3 = (source["pelvis"] as Transform3D).origin - (_source.rest["pelvis"] as Transform3D).origin
 	var hips_at: Vector3 = (target.rest[target.hips] as Transform3D).origin + change * hips_shift * float(target.ratio)
@@ -226,7 +262,9 @@ static func _chain(turns: Dictionary, hips_at: Vector3, target: Dictionary) -> D
 		var local: Transform3D = bone.rest
 		var world: Transform3D = pose[bone.parent] * local if bone.parent != "" else local
 		if turns.has(bone.name):
-			world.basis = Basis(turns[bone.name] as Quaternion)
+			# Hay modelos con escala dentro del hueso (centímetros a metros): se conserva.
+			var turned := Basis(turns[bone.name] as Quaternion)
+			world.basis = turned.scaled_local((target.rest[bone.name] as Transform3D).basis.get_scale())
 			if bone.name == target.hips:
 				world.origin = hips_at
 			elif _loose(bone, target):
@@ -239,7 +277,7 @@ static func _chain(turns: Dictionary, hips_at: Vector3, target: Dictionary) -> D
 				var foot_rest: Transform3D = target.rest[bone.name]
 				var knee_rest: Transform3D = target.rest[bone.parent]
 				var ankle: Vector3 = pose[bone.parent] * (knee_rest.affine_inverse() * (foot_rest.origin + up))
-				world.origin = ankle + world.basis * (foot_rest.basis.orthonormalized().inverse() * -up)
+				world.origin = ankle + turned * (foot_rest.basis.orthonormalized().inverse() * -up)
 		pose[bone.name] = world
 	return pose
 

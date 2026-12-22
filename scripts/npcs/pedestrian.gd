@@ -31,7 +31,7 @@ func _ready() -> void:
 	shape.shape = capsule
 	shape.position = Vector3(0, 0.825, 0)
 	add_child(shape)
-	var body := Humanoid.build(palette, 1.72)
+	var body := _person()
 	add_child(body)
 	Humanoid.play_locomotion(body, 0.0, false)
 	if not EventBus.gunshot.is_connected(_on_gunshot):
@@ -57,6 +57,12 @@ func hurt(amount: float, from: Vector3, by_player: bool = true) -> void:
 		EventBus.casualty.emit(self, by_player)
 	elif rig() != null:
 		rig().play_once("Hit", 0.4)
+
+
+func _person() -> Node3D:
+	var look := CharacterModels.dress(palette, "street")
+	var entry := CharacterModels.entry_for(look)
+	return Humanoid.build(look, 1.65 if str(entry.get("presents", "")) == "woman" else 1.77)
 
 
 func rig() -> NpcRealistic:
@@ -152,7 +158,7 @@ func _newcomer(home: Vector3) -> void:
 	var palettes: Array = GameData.crowd.get("palettes", [])
 	if not palettes.is_empty():
 		palette = palettes[randi() % palettes.size()]
-	add_child(Humanoid.build(palette, 1.72))
+	add_child(_person())
 	rotation.z = 0.0
 	health = GameData.num("npc.health", 36.0)
 	brain.state = "wander"

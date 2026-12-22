@@ -40,7 +40,7 @@ func _ready() -> void:
 	add_child(shape)
 	var look: Dictionary = LOOKS.get(kind, LOOKS.civilian)
 	var outfits: Array = look.outfits
-	var body := Humanoid.build({"outfit": str(outfits[slot % outfits.size()])}, 1.74)
+	var body := Humanoid.build(CharacterModels.dress({"outfit": str(outfits[slot % outfits.size()])}, kind), 1.74)
 	add_child(body)
 	if body is NpcRealistic and look.has("torso"):
 		(body as NpcRealistic).tint_clothes(Color(str(look.torso)), Color(str(look.legs)))

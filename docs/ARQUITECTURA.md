@@ -80,17 +80,17 @@ Todas pasan por `Humanoid.build`, que devuelve un `NpcRealistic` (`scenes/npc/np
 - **Piel.** `SkinMaterials` aplica `skin_realistic.gdshader` a las superficies cuyo material contiene «skin», «face» o «eye».
 - **Multitud.** `CrowdLodManager` asigna el nivel: hasta 15 m, completo; hasta 40 m, sin blendshapes ni mirada; más lejos, simplificado. El perfil `mobile` es más estricto.
 
-### Cómo se añade un modelo realista
+### El reparto
 
-1. Importa el `.glb` con un `BoneMap` de `SkeletonProfileHumanoid`, **Rest Fixer** activado y *Generate LODs*.
-2. Añade una fila a `models` en `data/character_models.json`:
+`data/character_models.json` tiene dos partes: `models`, una fila por persona con su licencia, y `cast`, qué personas hacen cada papel (`street`, `medic`, `police`, `player`...). `street_mobile` es la lista corta para iOS y Android.
 
-```json
-{"id": "vecina_01", "path": "res://assets/models/characters/real/vecina_01.glb", "adult": true, "presents": "woman", "height": 1.68, "license": "CC0-1.0", "author": "Autor", "source": "https://..."}
-```
+Para añadir a alguien:
 
-3. Pon `"model": "vecina_01"` en una paleta de `crowd.json` o en un personaje. Sin licencia, autor, fuente o `adult: true` no se carga y se usa el cuerpo CC0.
-4. Los blendshapes se buscan por nombre en `expressions` (nombres ARKit incluidos).
+1. Deja su `.glb` en `assets/models/characters/people/`. Sirven los esqueletos `SkeletonProfileHumanoid`, Rocketbox y VALID.
+2. Añade su fila en `models` y su `id` en el papel que quieras de `cast`. Sin licencia, autor, fuente o `adult: true` no se carga y sale el cuerpo CC0.
+3. Ejecuta `godot --headless --path . -s res://tools/bake_characters.gd`. Guarda sus animaciones en `characters/baked/`. Hay que repetirlo si cambian los clips; un test avisa si están anticuadas.
+
+`"skin": "auto"` es para modelos con piel y ropa en la misma textura: el shader reconoce la piel por su tono.
 
 ### Parejas
 
@@ -104,4 +104,6 @@ Si un adulto ve la caída, grita, la cámara gira hacia él y acuden los servici
 
 ## Fauna
 
-`Animal` (`scripts/animals/animal.gd`) con estados `IDLE`, `FORAGE`, `WALK` y `FLEE`. Las especies están en `data/animals.json`. Ninguna aparece mientras no tenga modelo con licencia, autor y fuente.
+`Animal` (`scripts/animals/animal.gd`) con estados `IDLE`, `FORAGE`, `WALK` y `FLEE`. Las especies y dónde aparecen (`spawn`) están en `data/animals.json`. Una especie solo sale si existe su archivo. `AnimalGait` crea los movimientos de los modelos que traen esqueleto sin animar.
+
+La paloma y el gato ya están configurados: basta con dejar `pigeon.glb` y `orange-tabby.glb` en `assets/models/animals/`.

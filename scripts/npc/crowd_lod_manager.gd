@@ -11,6 +11,7 @@ var _wait := 0.0
 
 func _ready() -> void:
 	add_to_group("crowd_lod")
+	CharacterModels.warm_up()
 	EventBus.gunshot.connect(func(at: Vector3) -> void: broadcast("noise", at + Vector3.UP))
 	EventBus.casualty.connect(func(victim: Node3D, _by_player: bool) -> void: broadcast("victim", victim.global_position + Vector3.UP * 0.4))
 
@@ -41,6 +42,8 @@ func _process(delta: float) -> void:
 	if _wait > 0.0:
 		return
 	_wait = float(settings().get("refresh_seconds", 0.2))
+	if CharacterModels.warming():
+		CharacterModels.collect_warm()
 	var camera := get_viewport().get_camera_3d()
 	if camera != null:
 		refresh(camera.global_position)

@@ -17,7 +17,7 @@ func _ready() -> void:
 	shape.shape = capsule
 	shape.position = Vector3(0, height * 0.5, 0)
 	add_child(shape)
-	add_child(Humanoid.build(data.get("palette", {}), height))
+	add_child(Humanoid.build(CharacterModels.dress(data.get("palette", {}), character_id), height))
 	var label := Label3D.new()
 	var name := str(data.get("display_name", ""))
 	var title := str(data.get("title", ""))

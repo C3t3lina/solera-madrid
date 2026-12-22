@@ -1,6 +1,43 @@
 {
   "version": 1,
-  "note": "Modelos realistas opcionales. Solo adultos ficticios y con licencia válida. Vacío: se usan los cuerpos CC0 de Quaternius. Formato en docs/ARQUITECTURA.md.",
+  "note": "Reparto de personas. Solo adultos ficticios y con licencia válida. Sin una fila válida se usan los cuerpos CC0 de Quaternius. Formato en docs/ARQUITECTURA.md.",
   "allowed_licenses": ["CC0-1.0", "CC-BY-4.0", "MIT", "PROPIO"],
-  "models": []
+  "cast": {
+    "player": ["valid_hispanic_m_1"],
+    "street": ["rb_female_adult_01", "rb_male_adult_12", "rb_female_adult_13", "rb_male_adult_05", "valid_black_f_2", "rb_male_adult_03", "rb_female_adult_06", "valid_mena_m_1", "rb_female_adult_15", "rb_male_adult_14", "valid_hispanic_f_1", "rb_female_adult_07"],
+    "street_mobile": ["rb_female_adult_01", "rb_male_adult_12", "rb_female_adult_13", "rb_male_adult_05", "rb_female_adult_15", "rb_male_adult_03"],
+    "medic": ["rb_medical_female_03", "rb_medical_male_02"],
+    "driver": ["rb_business_male_02", "rb_male_adult_14"],
+    "civilian": ["rb_female_adult_07", "rb_male_adult_05", "rb_female_adult_15"],
+    "police": ["rb_police_male_01"],
+    "guard": ["rb_security_male_01"],
+    "soldier": ["rb_military_male_02"],
+    "regional_president": ["rb_business_female_02"],
+    "national_president": ["rb_business_male_02"],
+    "vecina_teja": ["rb_female_adult_13"],
+    "archivero_pozo": ["rb_male_adult_03"],
+    "guarda_olivar": ["rb_female_adult_07"]
+  },
+  "models": [
+    {"id": "rb_female_adult_01", "path": "res://assets/models/characters/people/rb_female_adult_01.glb", "adult": true, "presents": "woman", "height": 1.74, "skin": "auto", "license": "MIT", "author": "Microsoft Rocketbox", "source": "https://github.com/microsoft/Microsoft-Rocketbox"},
+    {"id": "rb_business_female_02", "path": "res://assets/models/characters/people/rb_business_female_02.glb", "adult": true, "presents": "woman", "height": 1.74, "skin": "auto", "license": "MIT", "author": "Microsoft Rocketbox", "source": "https://github.com/microsoft/Microsoft-Rocketbox"},
+    {"id": "rb_female_adult_06", "path": "res://assets/models/characters/people/rb_female_adult_06.glb", "adult": true, "presents": "woman", "height": 1.74, "skin": "auto", "license": "MIT", "author": "Microsoft Rocketbox", "source": "https://github.com/microsoft/Microsoft-Rocketbox"},
+    {"id": "rb_female_adult_07", "path": "res://assets/models/characters/people/rb_female_adult_07.glb", "adult": true, "presents": "woman", "height": 1.74, "skin": "auto", "license": "MIT", "author": "Microsoft Rocketbox", "source": "https://github.com/microsoft/Microsoft-Rocketbox"},
+    {"id": "rb_female_adult_13", "path": "res://assets/models/characters/people/rb_female_adult_13.glb", "adult": true, "presents": "woman", "height": 1.74, "skin": "auto", "license": "MIT", "author": "Microsoft Rocketbox", "source": "https://github.com/microsoft/Microsoft-Rocketbox"},
+    {"id": "rb_female_adult_15", "path": "res://assets/models/characters/people/rb_female_adult_15.glb", "adult": true, "presents": "woman", "height": 1.74, "skin": "auto", "license": "MIT", "author": "Microsoft Rocketbox", "source": "https://github.com/microsoft/Microsoft-Rocketbox"},
+    {"id": "rb_male_adult_03", "path": "res://assets/models/characters/people/rb_male_adult_03.glb", "adult": true, "presents": "man", "height": 1.82, "skin": "auto", "license": "MIT", "author": "Microsoft Rocketbox", "source": "https://github.com/microsoft/Microsoft-Rocketbox"},
+    {"id": "rb_male_adult_05", "path": "res://assets/models/characters/people/rb_male_adult_05.glb", "adult": true, "presents": "man", "height": 1.82, "skin": "auto", "license": "MIT", "author": "Microsoft Rocketbox", "source": "https://github.com/microsoft/Microsoft-Rocketbox"},
+    {"id": "rb_male_adult_12", "path": "res://assets/models/characters/people/rb_male_adult_12.glb", "adult": true, "presents": "man", "height": 1.82, "skin": "auto", "license": "MIT", "author": "Microsoft Rocketbox", "source": "https://github.com/microsoft/Microsoft-Rocketbox"},
+    {"id": "rb_male_adult_14", "path": "res://assets/models/characters/people/rb_male_adult_14.glb", "adult": true, "presents": "man", "height": 1.82, "skin": "auto", "license": "MIT", "author": "Microsoft Rocketbox", "source": "https://github.com/microsoft/Microsoft-Rocketbox"},
+    {"id": "rb_business_male_02", "path": "res://assets/models/characters/people/rb_business_male_02.glb", "adult": true, "presents": "man", "height": 1.82, "skin": "auto", "license": "MIT", "author": "Microsoft Rocketbox", "source": "https://github.com/microsoft/Microsoft-Rocketbox"},
+    {"id": "rb_medical_female_03", "path": "res://assets/models/characters/people/rb_medical_female_03.glb", "adult": true, "presents": "woman", "height": 1.76, "skin": "auto", "license": "MIT", "author": "Microsoft Rocketbox", "source": "https://github.com/microsoft/Microsoft-Rocketbox"},
+    {"id": "rb_medical_male_02", "path": "res://assets/models/characters/people/rb_medical_male_02.glb", "adult": true, "presents": "man", "height": 1.82, "skin": "auto", "license": "MIT", "author": "Microsoft Rocketbox", "source": "https://github.com/microsoft/Microsoft-Rocketbox"},
+    {"id": "rb_police_male_01", "path": "res://assets/models/characters/people/rb_police_male_01.glb", "adult": true, "presents": "man", "height": 1.84, "skin": "auto", "license": "MIT", "author": "Microsoft Rocketbox", "source": "https://github.com/microsoft/Microsoft-Rocketbox"},
+    {"id": "rb_security_male_01", "path": "res://assets/models/characters/people/rb_security_male_01.glb", "adult": true, "presents": "man", "height": 1.84, "skin": "auto", "license": "MIT", "author": "Microsoft Rocketbox", "source": "https://github.com/microsoft/Microsoft-Rocketbox"},
+    {"id": "rb_military_male_02", "path": "res://assets/models/characters/people/rb_military_male_02.glb", "adult": true, "presents": "man", "height": 1.84, "skin": "auto", "license": "MIT", "author": "Microsoft Rocketbox", "source": "https://github.com/microsoft/Microsoft-Rocketbox"},
+    {"id": "valid_hispanic_f_1", "path": "res://assets/models/characters/people/valid_hispanic_f_1.glb", "adult": true, "presents": "woman", "height": 1.74, "skin": "auto", "license": "MIT", "author": "Tiffany D. Do et al. (VALID)", "source": "https://github.com/xrtlab/Validated-Avatar-Library-for-Inclusion-and-Diversity---VALID"},
+    {"id": "valid_hispanic_m_1", "path": "res://assets/models/characters/people/valid_hispanic_m_1.glb", "adult": true, "presents": "man", "height": 1.8, "skin": "auto", "license": "MIT", "author": "Tiffany D. Do et al. (VALID)", "source": "https://github.com/xrtlab/Validated-Avatar-Library-for-Inclusion-and-Diversity---VALID"},
+    {"id": "valid_mena_m_1", "path": "res://assets/models/characters/people/valid_mena_m_1.glb", "adult": true, "presents": "man", "height": 1.8, "skin": "auto", "license": "MIT", "author": "Tiffany D. Do et al. (VALID)", "source": "https://github.com/xrtlab/Validated-Avatar-Library-for-Inclusion-and-Diversity---VALID"},
+    {"id": "valid_black_f_2", "path": "res://assets/models/characters/people/valid_black_f_2.glb", "adult": true, "presents": "woman", "height": 1.74, "skin": "auto", "license": "MIT", "author": "Tiffany D. Do et al. (VALID)", "source": "https://github.com/xrtlab/Validated-Avatar-Library-for-Inclusion-and-Diversity---VALID"}
+  ]
 }

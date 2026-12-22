@@ -22,6 +22,7 @@ var _last_yaw := 0.0
 var _interval := 0.0
 var _skins: Array[Dictionary] = []
 var _meshes: Array[MeshInstance3D] = []
+var _faces: Array[Dictionary] = []
 var _has_blink := false
 var _blink_wait := 3.0
 var _speed := 0.0
@@ -34,14 +35,14 @@ static var _shared: AnimationNodeStateMachine
 
 
 ## Monta el modelo ya instanciado. Falso si su esqueleto no es compatible.
-func mount(model: Node3D, height: float, model_height: float) -> bool:
+func mount(model: Node3D, height: float, model_height: float, auto_skin: bool = false, model_id: String = "") -> bool:
 	_skeleton = _first_skeleton(model)
 	if _skeleton == null:
 		return false
 	_skeleton.name = "Skeleton3D"
 	# El modelo puede venir guardado en otra pose: se parte siempre del reposo.
 	_skeleton.reset_bone_poses()
-	var library := AnimationBaker.library_for(_skeleton)
+	var library := AnimationBaker.library_for(_skeleton, model_id)
 	if library == null:
 		return false
 	model.name = "Rig"
@@ -61,7 +62,8 @@ func mount(model: Node3D, height: float, model_height: float) -> bool:
 	_skeleton.add_child(look)
 	for node in model.find_children("*", "MeshInstance3D", true, false):
 		_meshes.append(node as MeshInstance3D)
-	_skins = SkinMaterials.collect(model)
+	_read_faces()
+	_skins = SkinMaterials.collect(model, auto_skin)
 	_show_skin(true)
 	_has_blink = set_expression("blink", 0.0)
 	add_to_group(CrowdLodManager.GROUP)
@@ -115,6 +117,18 @@ func release() -> void:
 	enter("Move")
 
 
+## Índice de expresiones por nombre. Algunos programas anteponen el del grupo: "blendShape1.JawOpen".
+func _read_faces() -> void:
+	for mesh in _meshes:
+		var shapes: Dictionary = {}
+		var count := (mesh.mesh as ArrayMesh).get_blend_shape_count() if mesh.mesh is ArrayMesh else 0
+		for i in count:
+			var title := str((mesh.mesh as ArrayMesh).get_blend_shape_name(i))
+			shapes[title.get_slice(".", title.get_slice_count(".") - 1)] = i
+		if count > 0:
+			_faces.append({"mesh": mesh, "shapes": shapes})
+
+
 ## Expresión facial, si el modelo trae blendshapes. Los cuerpos actuales no los tienen.
 func set_expression(kind: String, weight: float) -> bool:
 	# De lejos no se ven: solo se admite devolverlas a cero.
@@ -122,12 +136,10 @@ func set_expression(kind: String, weight: float) -> bool:
 		return false
 	var names: Array = (AnimationBaker.config().get("expressions", {}) as Dictionary).get(kind, [])
 	var found := false
-	for node in find_children("*", "MeshInstance3D", true, false):
-		var mesh := node as MeshInstance3D
+	for face: Dictionary in _faces:
 		for shape: String in names:
-			var index := mesh.find_blend_shape_by_name(shape)
-			if index >= 0:
-				mesh.set_blend_shape_value(index, clampf(weight, 0.0, 1.0))
+			if face.shapes.has(shape):
+				(face.mesh as MeshInstance3D).set_blend_shape_value(face.shapes[shape], clampf(weight, 0.0, 1.0))
 				found = true
 	return found
 

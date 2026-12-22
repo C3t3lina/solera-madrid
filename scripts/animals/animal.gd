@@ -44,6 +44,12 @@ func _ready() -> void:
 		var model := (load(str(_data.model)) as PackedScene).instantiate()
 		add_child(model)
 		_player_anim = model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+		if _player_anim == null and str(_data.get("gait", "")) != "":
+			_player_anim = AnimalGait.attach(model, str(_data.model), str(_data.gait))
+		if _player_anim != null:
+			for clip: String in (_data.get("clips", {}) as Dictionary).values():
+				if _player_anim.has_animation(clip):
+					_player_anim.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
 	EventBus.gunshot.connect(startle)
 	_enter(State.IDLE)
 

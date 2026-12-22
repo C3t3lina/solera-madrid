@@ -71,3 +71,65 @@ La ciudad actual es ficticia y no contiene datos de OSM. Si en el futuro se gene
 Gracias a Kenney, Quaternius y Poly Haven (y a sus mecenas) por publicar sus recursos en CC0.
 
 El grito de los testigos lo sintetiza `scripts/world/scream_synth.gd` (código propio, MIT). No es una grabación.
+
+## Personas y animales (MIT)
+
+| Archivos | Recurso | Autor | Fuente |
+|---|---|---|---|
+| `assets/models/characters/people/rb_*.glb` (16 personas) | Microsoft Rocketbox Avatar Library | Microsoft / Rocketbox Studios | https://github.com/microsoft/Microsoft-Rocketbox |
+| `assets/models/animals/bird_sparrow_01.glb`, `dog_beagle_01.glb`, `dog_germanshepard_01.glb` | Microsoft Rocketbox Avatar Library | Microsoft / Rocketbox Studios | https://github.com/microsoft/Microsoft-Rocketbox |
+| `assets/models/characters/people/valid_*.glb` (4 personas) | VALID, a través de https://github.com/c-frame/valid-avatars-glb | Tiffany D. Do y otros | https://github.com/xrtlab/Validated-Avatar-Library-for-Inclusion-and-Diversity---VALID |
+
+Cambios hechos para SOLERA: conversión a glTF, texturas a 1024 px, menos triángulos en VALID y selección de expresiones faciales. En los uniformes se borraron banderas, escudos y nombres reales, y se cambiaron los colores. Los movimientos de los animales están creados por código (`scripts/animals/animal_gait.gd`).
+
+### Licencia de Microsoft Rocketbox
+
+```
+MIT License
+
+Copyright (c) 2020 Microsoft
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+### Licencia de VALID
+
+```
+MIT License
+
+Copyright (c) 2022 Tiffany Do
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```

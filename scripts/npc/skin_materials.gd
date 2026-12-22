@@ -21,8 +21,10 @@ static func kind_of(material_name: String) -> String:
 	return ""
 
 
-static func converted(base: BaseMaterial3D) -> ShaderMaterial:
+static func converted(base: BaseMaterial3D, auto: bool = false) -> ShaderMaterial:
 	var kind := kind_of(base.resource_name)
+	if auto and kind == "" and base.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED:
+		kind = "auto"
 	if kind == "":
 		return null
 	if _cache.has(base):
@@ -50,12 +52,13 @@ static func converted(base: BaseMaterial3D) -> ShaderMaterial:
 	out.set_shader_parameter("sss_strength", float(rules.get("sss_strength", 0.6)))
 	out.set_shader_parameter("translucency", float(rules.get("translucency", 0.25)))
 	out.set_shader_parameter("eye_mode", 1.0 if kind == "eye" else 0.0)
+	out.set_shader_parameter("auto_mask", 1.0 if kind == "auto" else 0.0)
 	_cache[base] = out
 	return out
 
 
 ## Lista de {mesh, surface, material} que el personaje enciende cerca y apaga lejos.
-static func collect(model: Node) -> Array[Dictionary]:
+static func collect(model: Node, auto: bool = false) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for node in model.find_children("*", "MeshInstance3D", true, false):
 		var mesh := node as MeshInstance3D
@@ -63,7 +66,12 @@ static func collect(model: Node) -> Array[Dictionary]:
 			continue
 		for surface in mesh.mesh.get_surface_count():
 			var base := mesh.mesh.surface_get_material(surface) as BaseMaterial3D
-			var skin := converted(base) if base != null else null
+			var skin := converted(base, auto) if base != null else null
+			if base != null and auto and base.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA:
+				# Pelo y pestañas: recorte en vez de mezcla, mucho más barato en móvil.
+				base.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+				base.alpha_scissor_threshold = 0.35
+				base.cull_mode = BaseMaterial3D.CULL_DISABLED
 			if skin != null:
 				out.append({"mesh": mesh, "surface": surface, "material": skin})
 	return out

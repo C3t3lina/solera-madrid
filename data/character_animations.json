@@ -90,7 +90,7 @@
   "states": {"Talk": "talk", "Hit": "hit", "Death": "death", "Sit": "sit", "Attend": "attend", "Scream": "scream", "PairA": "pair_a", "PairB": "pair_b", "KissA": "kiss_a", "KissB": "kiss_b"},
   "crossfade_seconds": 0.22,
   "speed_response": 14.0,
-  "expressions": {"scream": ["jawOpen", "JawOpen", "mouthOpen", "viseme_aa"], "kiss": ["mouthPucker", "MouthPucker"], "blink": ["eyeBlinkLeft", "eyeBlinkRight", "EyeBlinkLeft", "EyeBlinkRight", "blink"]},
+  "expressions": {"scream": ["jawOpen", "JawOpen", "mouthOpen", "viseme_aa", "Shout_h", "AK_25_JawOpen"], "kiss": ["mouthPucker", "MouthPucker", "Kiss_h", "AK_38_MouthPucker"], "blink": ["eyeBlinkLeft", "eyeBlinkRight", "EyeBlinkLeft", "EyeBlinkRight", "blink", "ReyeClose_h", "LeyeClose_h", "AK_09_EyeBlinkLeft", "AK_10_EyeBlinkRight"]},
   "turn": {"full_rad_per_second": 2.4, "speed_response": 5.0},
   "look": {"yaw_deg": 68, "pitch_deg": 32, "give_up_deg": 115, "neck_share": 0.4, "speed": 5.0},
   "attention": {
@@ -108,7 +108,7 @@
     "desktop": {"max_full": 24, "animation_hz": [0, 20, 6], "ai_hz": [0, 10, 3], "shadows": [true, true, false], "lod_bias": [1.0, 0.8, 0.4]},
     "mobile": {"max_full": 6, "animation_hz": [0, 15, 5], "ai_hz": [0, 8, 2.5], "shadows": [true, false, false], "lod_bias": [0.8, 0.5, 0.25]}
   },
-  "skin": {"skin": ["skin", "face", "head_mat"], "eye": ["eye"], "exclude": ["brow", "lash", "hair"], "roughness": 0.58, "sss_strength": 0.6, "translucency": 0.25},
+  "skin": {"skin": ["skin", "face", "head_mat"], "eye": ["eye"], "exclude": ["brow", "lash", "hair"], "roughness": 0.58, "sss_strength": 0.4, "translucency": 0.12},
   "blink": {"min_seconds": 2.2, "max_seconds": 5.5, "close_seconds": 0.14},
   "pair": {"align_seconds": 0.7, "kiss_seconds": 2.6, "embrace_seconds": 1.8, "fade_seconds": 0.9, "black_seconds": 1.6, "camera_distance": 1.9, "camera_height": 1.5, "camera_fov": 38}
 }

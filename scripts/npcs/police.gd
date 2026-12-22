@@ -35,7 +35,7 @@ func _ready() -> void:
 	var look := _unit_data()
 	if look.has("outfit"):
 		palette["outfit"] = str(look.outfit)
-	var visual := Humanoid.build(palette, 1.8)
+	var visual := Humanoid.build(CharacterModels.dress(palette, unit), 1.8)
 	if visual is NpcRealistic and look.has("torso"):
 		(visual as NpcRealistic).tint_clothes(Color(str(look.torso)), Color(str(look.legs)))
 	add_child(visual)
