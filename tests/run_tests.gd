@@ -52,5 +52,13 @@ func _run() -> void:
 		else:
 			failed += 1
 			print("FAIL %s :: %s" % [item.name, item.detail])
+	var npc_results: Array = await load("res://tests/test_npc.gd").new().run(self)
+	for item in npc_results:
+		if item.ok:
+			passed += 1
+			print("PASS %s" % item.name)
+		else:
+			failed += 1
+			print("FAIL %s :: %s" % [item.name, item.detail])
 	print("SUMMARY passed=%d failed=%d" % [passed, failed])
 	quit(0 if failed == 0 else 1)

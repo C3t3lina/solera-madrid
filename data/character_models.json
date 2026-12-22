@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "note": "Modelos realistas opcionales. Solo adultos ficticios y con licencia válida. Vacío: se usan los cuerpos CC0 de Quaternius. Formato en docs/ARQUITECTURA.md.",
+  "allowed_licenses": ["CC0-1.0", "CC-BY-4.0", "MIT", "PROPIO"],
+  "models": []
+}

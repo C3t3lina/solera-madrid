@@ -16,6 +16,9 @@ var signs: Dictionary = {}
 var world: Dictionary = {}
 var transit: Dictionary = {}
 var visual: Dictionary = {}
+var character_animations: Dictionary = {}
+var character_models: Dictionary = {}
+var animals: Dictionary = {}
 
 func _ready() -> void:
 	reload()
@@ -40,6 +43,9 @@ func reload() -> void:
 	world = _load("res://data/world.json")
 	transit = _load("res://data/transit.json")
 	visual = _load("res://data/visual_style.json")
+	character_animations = _load("res://data/character_animations.json")
+	character_models = _load("res://data/character_models.json")
+	animals = _load("res://data/animals.json")
 
 
 func _load(path: String) -> Dictionary:

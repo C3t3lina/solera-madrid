@@ -14,12 +14,17 @@ func decide(ctx: Dictionary) -> Dictionary:
 	var shoot_range := float(ctx.get("shoot_range", 26.0))
 	var arrest_range := float(ctx.get("arrest_range", 1.8))
 	var arrest_speed := float(ctx.get("arrest_speed", 2.0))
+	var lethal := bool(ctx.get("lethal", false))
 	if not sees:
 		mode = "search"
+	elif lethal and distance <= shoot_range:
+		# Con orden letal no hay detención posible.
+		mode = "combat"
+		shoot = true
 	elif wanted >= shoot_min and distance <= shoot_range:
 		mode = "combat"
 		shoot = true
-	elif (not in_vehicle) and distance <= arrest_range and player_speed <= arrest_speed:
+	elif (not lethal) and (not in_vehicle) and distance <= arrest_range and player_speed <= arrest_speed:
 		mode = "arrest"
 		arrest = true
 	return {"mode": mode, "shoot": shoot, "arrest": arrest}

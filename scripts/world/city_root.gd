@@ -19,6 +19,12 @@ func _ready() -> void:
 	var director := preload("res://scripts/npcs/police_director.gd").new()
 	director.name = "PoliceDirector"
 	add_child(director)
+	var response := preload("res://scripts/world/response_director.gd").new()
+	response.name = "ResponseDirector"
+	add_child(response)
+	var crowd := CrowdLodManager.new()
+	crowd.name = "CrowdLodManager"
+	add_child(crowd)
 	var beacons := preload("res://scripts/world/mission_beacons.gd").new()
 	beacons.name = "MissionBeacons"
 	add_child(beacons)

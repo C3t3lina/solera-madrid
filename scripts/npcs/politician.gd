@@ -33,7 +33,7 @@ func _ready() -> void:
 	set_meta("solera_ready", true)
 
 
-func hurt(amount: float, from: Vector3) -> void:
+func hurt(_amount: float, from: Vector3, _by_player: bool = true) -> void:
 	# Los caricatos no mueren en esta versión: se apartan un paso y el delito ya lo cuenta el jugador.
 	global_position += (global_position - from).normalized() * 0.4
 

@@ -40,7 +40,7 @@ Licencia: https://polyhaven.com/license. Atribución no obligatoria; se incluye 
 | `assets/models/transit/bus/bus.glb` | Public Transport Pack (Bus) | Quaternius | https://quaternius.com/packs/publictransport.html | CC0 1.0 |
 | `assets/models/characters/outfits/men_*.glb` | Ultimate Modular Men Pack | Quaternius | https://quaternius.com/packs/ultimatemodularcharacters.html | CC0 1.0 |
 | `assets/models/characters/outfits/women_*.glb` | Ultimate Modular Women Pack | Quaternius | https://quaternius.com/packs/ultimatemodularwomen.html | CC0 1.0 |
-| `assets/models/characters/UAL1_Standard.fbx` (clips Idle, Walk, Jog_Fwd, Sprint) | Universal Animation Library (versión gratuita) | Quaternius | https://quaternius.com/packs/universalanimationlibrary.html | CC0 1.0 |
+| `assets/models/characters/UAL1_Standard.fbx` (clips de movimiento, conversación, impacto, caída, sentado y arrodillado; las poses de grito y de pareja se derivan de ellos por código) | Universal Animation Library (versión gratuita) | Quaternius | https://quaternius.com/packs/universalanimationlibrary.html | CC0 1.0 |
 | `assets/models/street/tree1.glb`, `tree2.glb`, `tree3.glb` | Simple Nature Pack | Quaternius | https://quaternius.com/packs/simplenature.html | CC0 1.0 |
 | `assets/models/street/traffic_light.glb` | Modular Streets Pack | Quaternius | https://quaternius.com/packs/modularstreets.html | CC0 1.0 |
 
@@ -69,3 +69,5 @@ La ciudad actual es ficticia y no contiene datos de OSM. Si en el futuro se gene
 ## Agradecimientos
 
 Gracias a Kenney, Quaternius y Poly Haven (y a sus mecenas) por publicar sus recursos en CC0.
+
+El grito de los testigos lo sintetiza `scripts/world/scream_synth.gd` (código propio, MIT). No es una grabación.

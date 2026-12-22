@@ -2,6 +2,7 @@ extends Node
 
 var officers: Array = []
 var patrol: SoleraCar = null
+var _replace_wait := 0.0
 const POLICE_SCENE := preload("res://scenes/npcs/police.tscn")
 const CAR_SCENE := preload("res://scenes/vehicles/car.tscn")
 
@@ -11,7 +12,7 @@ func _process(delta: float) -> void:
 	var player := get_tree().get_first_node_in_group("player") as Node3D
 	if player == null:
 		return
-	_match_count(player)
+	_match_count(player, delta)
 	_match_car(player)
 	var in_transit := str(player.get("mode")) == "transit"
 	var seen := _player_seen(player) and not in_transit
@@ -19,17 +20,39 @@ func _process(delta: float) -> void:
 	Wanted.note_place(str(district.get("id", "")), in_transit, seen, delta)
 
 
-func _match_count(player: Node3D) -> void:
-	var target := Wanted.police_count()
-	while officers.size() < target:
-		var officer := POLICE_SCENE.instantiate()
-		officer.position = _spawn_point(player)
-		get_parent().add_child(officer)
-		officers.append(officer)
-	while officers.size() > target:
-		var extra = officers.pop_back()
-		if is_instance_valid(extra):
-			extra.queue_free()
+## Iguala las unidades vivas a la dotación que pide la respuesta actual.
+func _match_count(player: Node3D, delta: float) -> void:
+	var before := officers.size()
+	officers = officers.filter(func(one: Variant) -> bool: return is_instance_valid(one) and float(one.health) > 0.0)
+	if officers.size() < before:
+		# El relevo tarda: abatir a un agente da un respiro, no un reemplazo inmediato.
+		_replace_wait = GameData.num("response.officer_replace_seconds", 12.0)
+	_replace_wait = maxf(0.0, _replace_wait - delta)
+	var wanted_units := _roster()
+	var have: Dictionary = {}
+	for i in range(officers.size() - 1, -1, -1):
+		var kind := str(officers[i].unit)
+		have[kind] = int(have.get(kind, 0)) + 1
+		if int(have[kind]) > int(wanted_units.get(kind, 0)):
+			have[kind] = int(have[kind]) - 1
+			officers[i].queue_free()
+			officers.remove_at(i)
+	if _replace_wait > 0.0:
+		return
+	for kind: String in wanted_units:
+		for _n in int(wanted_units[kind]) - int(have.get(kind, 0)):
+			var officer := POLICE_SCENE.instantiate()
+			officer.unit = kind
+			officer.position = _spawn_point(player) + Vector3(randf_range(-1.6, 1.6), 0, randf_range(-1.6, 1.6))
+			get_parent().add_child(officer)
+			officers.append(officer)
+
+
+func _roster() -> Dictionary:
+	var response := get_tree().get_first_node_in_group("response")
+	if response == null:
+		return {"police": Wanted.police_count()}
+	return response.roster()
 
 
 func _match_car(player: Node3D) -> void:

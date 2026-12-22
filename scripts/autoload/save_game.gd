@@ -95,6 +95,7 @@ func load_from(target: String = "") -> bool:
 	if typeof(parsed) != TYPE_DICTIONARY:
 		return false
 	apply_data(migrate(parsed))
+	EventBus.game_loaded.emit()
 	return true
 
 

@@ -60,14 +60,18 @@ func _roads(parent: Node3D) -> void:
 		if horizontal:
 			_visual(parent, mid, Vector3(length, 0.04, width), mats.asphalt, 4.0)
 			_visual(parent, mid + Vector3(0, 0.02, width * 0.5 + sidewalk * 0.5), Vector3(length, 0.16, sidewalk), mats.sidewalk, 2.5)
+			_walkway(parent, mid + Vector3(0, 0.02, width * 0.5 + sidewalk * 0.5), Vector3(length, 0.16, sidewalk))
 			_visual(parent, mid + Vector3(0, 0.02, -(width * 0.5 + sidewalk * 0.5)), Vector3(length, 0.16, sidewalk), mats.sidewalk, 2.5)
+			_walkway(parent, mid + Vector3(0, 0.02, -(width * 0.5 + sidewalk * 0.5)), Vector3(length, 0.16, sidewalk))
 			_visual(parent, mid + Vector3(0, 0.02, width * 0.5), Vector3(length, 0.14, 0.18), mats.stone, 1.4)
 			_visual(parent, mid + Vector3(0, 0.02, -width * 0.5), Vector3(length, 0.14, 0.18), mats.stone, 1.4)
 			_lane(parent, mid + Vector3(0, 0.05, 0), length, true)
 		else:
 			_visual(parent, mid, Vector3(width, 0.04, length), mats.asphalt, 4.0)
 			_visual(parent, mid + Vector3(width * 0.5 + sidewalk * 0.5, 0.02, 0), Vector3(sidewalk, 0.16, length), mats.sidewalk, 2.5)
+			_walkway(parent, mid + Vector3(width * 0.5 + sidewalk * 0.5, 0.02, 0), Vector3(sidewalk, 0.16, length))
 			_visual(parent, mid + Vector3(-(width * 0.5 + sidewalk * 0.5), 0.02, 0), Vector3(sidewalk, 0.16, length), mats.sidewalk, 2.5)
+			_walkway(parent, mid + Vector3(-(width * 0.5 + sidewalk * 0.5), 0.02, 0), Vector3(sidewalk, 0.16, length))
 			_visual(parent, mid + Vector3(width * 0.5, 0.02, 0), Vector3(0.18, 0.14, length), mats.stone, 1.4)
 			_visual(parent, mid + Vector3(-width * 0.5, 0.02, 0), Vector3(0.18, 0.14, length), mats.stone, 1.4)
 			_lane(parent, mid + Vector3(0, 0.05, 0), length, false)
@@ -535,6 +539,7 @@ func _paint_plaza(parent: Node3D, plaza: Dictionary) -> void:
 	var size := Vector3(float(plaza.get("w", 40)), 0.05, float(plaza.get("h", 30)))
 	var pos := Vector3(float(plaza.get("x", 0)) + size.x * 0.5, 0.045, float(plaza.get("z", 0)) + size.z * 0.5)
 	_visual(parent, pos, size, mats.plaza, 3.0)
+	_walkway(parent, pos, size)
 
 
 func _paint_park(parent: Node3D, park: Dictionary) -> void:
@@ -671,6 +676,27 @@ func _visual(parent: Node3D, pos: Vector3, size: Vector3, material: Material, ti
 	mesh.position = pos
 	parent.add_child(mesh)
 	return mesh
+
+
+## Suelo pisable con bordes en rampa: se sube a la acera andando, sin escalón.
+func _walkway(parent: Node3D, pos: Vector3, size: Vector3) -> void:
+	const RAMP := 0.45
+	var top := pos.y + size.y
+	var points := PackedVector3Array()
+	for x: float in [-0.5, 0.5]:
+		for z: float in [-0.5, 0.5]:
+			points.append(Vector3(x * size.x, top, z * size.z))
+			points.append(Vector3(x * (size.x + RAMP * 2.0), 0.0, z * (size.z + RAMP * 2.0)))
+	var hull := ConvexPolygonShape3D.new()
+	hull.points = points
+	var shape := CollisionShape3D.new()
+	shape.shape = hull
+	var body := StaticBody3D.new()
+	body.collision_layer = Layers.WALKWAY
+	body.collision_mask = 0
+	body.position = Vector3(pos.x, 0.0, pos.z)
+	body.add_child(shape)
+	parent.add_child(body)
 
 
 func _multi(parent: Node, mesh: Mesh, transforms: Array, material: Material, view_end: float = 82.0) -> void:

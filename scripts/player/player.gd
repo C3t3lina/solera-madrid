@@ -26,7 +26,7 @@ var rig: Node3D
 func _ready() -> void:
 	add_to_group("player")
 	collision_layer = Layers.PLAYER
-	collision_mask = Layers.WORLD | Layers.VEHICLE | Layers.CHARACTER
+	collision_mask = Layers.WORLD | Layers.WALKWAY | Layers.VEHICLE | Layers.CHARACTER
 	max_health = GameData.num("player.max_health", 55.0)
 	health = max_health
 	max_stamina = GameData.num("player.stamina_seconds", 7.5)
@@ -248,7 +248,7 @@ func _leave_transit() -> void:
 	velocity = Vector3.ZERO
 	mode = "foot"
 	collision_layer = Layers.PLAYER
-	collision_mask = Layers.WORLD | Layers.VEHICLE | Layers.CHARACTER
+	collision_mask = Layers.WORLD | Layers.WALKWAY | Layers.VEHICLE | Layers.CHARACTER
 	var where := ""
 	if carrier.has_method("current_stop_name"):
 		where = str(carrier.current_stop_name())
@@ -344,7 +344,7 @@ func _exit_car(bailed: bool) -> void:
 	mode = "foot"
 	visible = true
 	collision_layer = Layers.PLAYER
-	collision_mask = Layers.WORLD | Layers.VEHICLE | Layers.CHARACTER
+	collision_mask = Layers.WORLD | Layers.WALKWAY | Layers.VEHICLE | Layers.CHARACTER
 	cam.current = true
 	if bailed or speed > GameData.num("vehicle.bail_speed", 6.5):
 		apply_damage(speed * GameData.num("vehicle.bail_damage_factor", 3.2))
@@ -378,7 +378,7 @@ func respawn_at(pos: Vector3, ratio: float) -> void:
 	visible = true
 	mode = "foot"
 	collision_layer = Layers.PLAYER
-	collision_mask = Layers.WORLD | Layers.VEHICLE | Layers.CHARACTER
+	collision_mask = Layers.WORLD | Layers.WALKWAY | Layers.VEHICLE | Layers.CHARACTER
 
 
 func export_save() -> Dictionary:
@@ -575,10 +575,11 @@ func _animate(speed: float) -> void:
 func _build_body() -> void:
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = 0.32
-	capsule.height = 1.15
+	# De los pies a la cabeza: antes acababa a 37 cm del suelo y el cuerpo se hundía.
+	capsule.height = 1.7
 	var shape := CollisionShape3D.new()
 	shape.shape = capsule
-	shape.position = Vector3(0, 0.95, 0)
+	shape.position = Vector3(0, 0.85, 0)
 	add_child(shape)
 	var palette := {"outfit": "men_casual2", "shirt": "#c46b4a", "pants": "#2a2e38", "suit": "#c46b4a", "skin": "#d7a27a", "hair": "#241810"}
 	var body := Humanoid.build(palette, 1.76)

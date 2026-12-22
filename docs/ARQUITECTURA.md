@@ -56,7 +56,7 @@ La dificultad no se guarda: siempre manda `difficulty.json`. Los gráficos van a
 
 ## Capas de física
 
-1 mundo, 2 jugador, 3 vehículos, 4 personajes. El coche usa el motor de Godot (`GodotPhysics3D`), no Jolt: `VehicleBody3D` depende de él.
+1 mundo, 2 jugador, 3 vehículos, 4 personajes, 5 aceras y plazas (solo las pisan las personas). El coche usa el motor de Godot (`GodotPhysics3D`), no Jolt: `VehicleBody3D` depende de él.
 
 ## Gráficos
 
@@ -70,3 +70,38 @@ La dificultad no se guarda: siempre manda `difficulty.json`. Los gráficos van a
 - **Posprocesado.** `scripts/world/post_process.gd` (capa 5, bajo el HUD) mueve `hilo_active` de 0 a 1 en `shaders/post_process.gdshader`.
 - **HILO.** `scripts/ui/hilo_link.gd` lee `Hilo.aim_at` y dibuja la línea y la tarjeta. No ejecuta acciones.
 - **Móvil.** `GraphicsSettings.adapt` apaga SSAO, SSIL, SSR, SDFGI, niebla volumétrica, TAA y FSR si el renderizador es Mobile. En iOS y Android se arranca con el preset `mobile`.
+
+## Personas
+
+Todas pasan por `Humanoid.build`, que devuelve un `NpcRealistic` (`scenes/npc/npc_realistic.tscn`).
+
+- **Animación.** `AnimationBaker` convierte los clips CC0 a cada esqueleto una sola vez al cargar. Después los mueve un `AnimationTree` nativo. `Move` es un `BlendSpace2D`: X es el giro e Y la velocidad. Los estados y clips están en `data/character_animations.json`.
+- **Mirada.** `NpcAttention` elige el punto y `HeadLookModifier` gira cuello y cabeza. Ruido, testigo, víctima, coche y jugador tienen prioridad y alcance en el mismo JSON.
+- **Piel.** `SkinMaterials` aplica `skin_realistic.gdshader` a las superficies cuyo material contiene «skin», «face» o «eye».
+- **Multitud.** `CrowdLodManager` asigna el nivel: hasta 15 m, completo; hasta 40 m, sin blendshapes ni mirada; más lejos, simplificado. El perfil `mobile` es más estricto.
+
+### Cómo se añade un modelo realista
+
+1. Importa el `.glb` con un `BoneMap` de `SkeletonProfileHumanoid`, **Rest Fixer** activado y *Generate LODs*.
+2. Añade una fila a `models` en `data/character_models.json`:
+
+```json
+{"id": "vecina_01", "path": "res://assets/models/characters/real/vecina_01.glb", "adult": true, "presents": "woman", "height": 1.68, "license": "CC0-1.0", "author": "Autor", "source": "https://..."}
+```
+
+3. Pon `"model": "vecina_01"` en una paleta de `crowd.json` o en un personaje. Sin licencia, autor, fuente o `adult: true` no se carga y se usa el cuerpo CC0.
+4. Los blendshapes se buscan por nombre en `expressions` (nombres ARKit incluidos).
+
+### Parejas
+
+`PairScene.start(a, b, PairScene.KISS)` o `PairScene.INTIMATE`. Solo adultos. La segunda funde a negro y emite `blackout`. `cancel()` devuelve cuerpos, cámara y luz. Todavía no hay ninguna acción del jugador que la inicie.
+
+## Víctimas, testigos y respuesta
+
+`EventBus.casualty` avisa de cada persona que cae. `ResponseDirector` cuenta con `CasualtyLedger` y aplica el escalón de `difficulty.json#response.tiers`: por golpe (`min_burst`, dentro de `burst_window_seconds`) o por racha (`min_streak`). El escalón pone el suelo y el techo de `Wanted`, y la dotación de `PoliceDirector`.
+
+Si un adulto ve la caída, grita, la cámara gira hacia él y acuden los servicios de `difficulty.json#witness.arrivals`, distintos de día y de noche.
+
+## Fauna
+
+`Animal` (`scripts/animals/animal.gd`) con estados `IDLE`, `FORAGE`, `WALK` y `FLEE`. Las especies están en `data/animals.json`. Ninguna aparece mientras no tenga modelo con licencia, autor y fuente.

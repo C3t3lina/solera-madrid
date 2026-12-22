@@ -13,3 +13,6 @@ signal wanted_changed(level: int)
 signal toast_requested(text: String)
 signal pause_changed(is_paused: bool)
 signal gunshot(origin: Vector3)
+## Alguien ha caído. by_player distingue al jugador del tráfico de la ciudad.
+signal casualty(victim: Node3D, by_player: bool)
+signal game_loaded

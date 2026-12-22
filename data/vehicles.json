@@ -15,6 +15,9 @@
       "display_name": "Patrulla de la Guardia",
       "class": "sedan",
       "livery": "guardia"
-    }
+    },
+    "taxi": {"display_name": "Taxi de Solera", "class": "sedan", "paint": "#EDE6D6"},
+    "vtc": {"display_name": "Coche con conductor", "class": "sedan", "paint": "#15161A"},
+    "sanitarios": {"display_name": "Sanitarios de la Meseta", "class": "sedan", "paint": "#F2C230"}
   }
 }

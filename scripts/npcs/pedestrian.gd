@@ -6,23 +6,30 @@ var palette: Dictionary = {}
 var brain := PedestrianBrain.new()
 var health := 36.0
 var places: Dictionary = {}
+var _shock_left := 0.0
+var _shock_at := Vector3.ZERO
+var _absent_left := 0.0
+var _think_debt := 0.0
+var _last_step: Dictionary = {}
 
 func _ready() -> void:
+	set_process(false)
 	add_to_group("npc")
 	add_to_group("character")
 	add_to_group("witness")
 	collision_layer = Layers.CHARACTER
-	collision_mask = Layers.WORLD | Layers.VEHICLE | Layers.CHARACTER
+	collision_mask = Layers.WORLD | Layers.WALKWAY | Layers.VEHICLE | Layers.CHARACTER
 	health = GameData.num("npc.health", 36.0)
 	brain.walk_speed = GameData.num("npc.walk_speed", 1.35)
 	brain.flee_speed = GameData.num("npc.flee_speed", 4.6)
 	floor_snap_length = 0.2
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = 0.28
-	capsule.height = 1.05
+	# De los pies a la cabeza: antes acababa a 37 cm del suelo y el cuerpo se hundía.
+	capsule.height = 1.65
 	var shape := CollisionShape3D.new()
 	shape.shape = capsule
-	shape.position = Vector3(0, 0.9, 0)
+	shape.position = Vector3(0, 0.825, 0)
 	add_child(shape)
 	var body := Humanoid.build(palette, 1.72)
 	add_child(body)
@@ -40,17 +47,50 @@ func set_places(home: Vector3, work: Vector3, eat: Vector3) -> void:
 	places = {"home": home, "work": work, "eat": eat}
 
 
-func hurt(amount: float, from: Vector3) -> void:
+func hurt(amount: float, from: Vector3, by_player: bool = true) -> void:
+	if health <= 0.0:
+		return
 	health -= amount
 	brain.flee_from(from, GameData.num("npc.flee_seconds", 5.5))
 	if health <= 0.0:
 		_collapse()
+		EventBus.casualty.emit(self, by_player)
+	elif rig() != null:
+		rig().play_once("Hit", 0.4)
+
+
+func rig() -> NpcRealistic:
+	return get_node_or_null("Visual") as NpcRealistic
+
+
+## Testigo: se queda clavado mirando, grita y después huye.
+func witness_scream(at: Vector3, seconds: float) -> void:
+	_shock_left = seconds
+	_shock_at = at
+	if rig() != null:
+		rig().play_once("Scream", seconds)
+		rig().set_expression("scream", 1.0)
 
 
 func _physics_process(delta: float) -> void:
 	var activity := GameClock.activity(schedule_id)
-	var step: Dictionary = brain.update(global_position, delta, activity, places)
+	# Lejos de la cámara decide menos veces por segundo, pero sigue avanzando igual.
+	_think_debt += delta
+	if _last_step.is_empty() or rig() == null or _think_debt >= rig().ai_interval:
+		_last_step = brain.update(global_position, _think_debt, activity, places)
+		_think_debt = 0.0
+	var step := _last_step
 	var wish: Vector3 = step.get("velocity", Vector3.ZERO)
+	if _shock_left > 0.0:
+		wish = Vector3.ZERO
+		_shock_left -= delta
+		var toward := _shock_at - global_position
+		if rig() != null:
+			rig().rotation.y = lerp_angle(rig().rotation.y, atan2(toward.x, toward.z), minf(1.0, delta * 10.0))
+		if _shock_left <= 0.0:
+			if rig() != null:
+				rig().set_expression("scream", 0.0)
+			brain.flee_from(_shock_at, GameData.num("npc.flee_seconds", 5.5))
 	velocity.x = wish.x
 	velocity.z = wish.z
 	if not is_on_floor():
@@ -75,8 +115,50 @@ func _on_gunshot(origin: Vector3) -> void:
 
 
 func _collapse() -> void:
-	remove_from_group("witness")
-	remove_from_group("character")
+	_shock_left = 0.0
+	# También sale de "npc": el tráfico ya no se atasca detrás de un cuerpo.
+	for title: String in ["witness", "character", "npc"]:
+		remove_from_group(title)
 	collision_layer = 0
 	set_physics_process(false)
-	rotation.z = 1.25
+	if rig() != null:
+		rig().enter("Death")
+	else:
+		rotation.z = 1.25
+	_absent_left = GameData.num("response.corpse_seconds", 40.0)
+	set_process(true)
+
+
+## Pasado un tiempo, otra persona ocupa su ruta, siempre lejos del jugador.
+func _process(delta: float) -> void:
+	_absent_left -= delta
+	if _absent_left > 0.0:
+		return
+	var home: Vector3 = places.get("home", brain.route[0] if not brain.route.is_empty() else global_position)
+	var player := get_tree().get_first_node_in_group("player") as Node3D
+	var far := GameData.num("response.return_distance", 38.0)
+	if player != null and (player.global_position.distance_to(home) < far or player.global_position.distance_to(global_position) < far * 0.5):
+		_absent_left = 2.0
+		return
+	_newcomer(home)
+
+
+func _newcomer(home: Vector3) -> void:
+	set_process(false)
+	var old := get_node_or_null("Visual")
+	if old != null:
+		remove_child(old)
+		old.queue_free()
+	var palettes: Array = GameData.crowd.get("palettes", [])
+	if not palettes.is_empty():
+		palette = palettes[randi() % palettes.size()]
+	add_child(Humanoid.build(palette, 1.72))
+	rotation.z = 0.0
+	health = GameData.num("npc.health", 36.0)
+	brain.state = "wander"
+	brain.flee_left = 0.0
+	global_position = home + Vector3(0, 0.1, 0)
+	collision_layer = Layers.CHARACTER
+	for title: String in ["witness", "character", "npc"]:
+		add_to_group(title)
+	set_physics_process(true)

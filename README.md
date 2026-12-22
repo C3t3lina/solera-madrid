@@ -105,6 +105,9 @@ Menú de pausa → **Gráficos**: Bajo, Medio, Alto, Ultra, escala de resolució
 | `data/economy.json` | Moneda y hueco para tiendas |
 | `data/graphics_presets.json` | Presets de imagen |
 | `data/visual_style.json` | Paleta, luz, posprocesado y HUD |
+| `data/character_animations.json` | Clips, mirada, expresiones y niveles de multitud |
+| `data/character_models.json` | Modelos realistas con su licencia |
+| `data/animals.json` | Fauna urbana |
 | `data/ui_es.json` | Textos en español |
 
 Cómo encajan los sistemas: `docs/ARQUITECTURA.md`. Hacia dónde va el juego: `docs/ROADMAP.md`.

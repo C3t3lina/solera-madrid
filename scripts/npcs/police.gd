@@ -11,23 +11,33 @@ var path_index := 0
 var last_seen := Vector3.ZERO
 var has_seen := false
 var search_wander := Vector3.ZERO
+var unit := "police"
+var _corpse_left := 0.0
 
 func _ready() -> void:
+	set_process(false)
+	health = _stat("health", health)
 	add_to_group("police")
 	add_to_group("character")
 	add_to_group("witness")
 	add_to_group("npc")
 	collision_layer = Layers.CHARACTER
-	collision_mask = Layers.WORLD | Layers.VEHICLE | Layers.CHARACTER
+	collision_mask = Layers.WORLD | Layers.WALKWAY | Layers.VEHICLE | Layers.CHARACTER
 	var shape := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = 0.32
-	capsule.height = 1.1
+	# De los pies a la cabeza: antes acababa a 37 cm del suelo y el cuerpo se hundía.
+	capsule.height = 1.72
 	shape.shape = capsule
-	shape.position = Vector3(0, 0.95, 0)
+	shape.position = Vector3(0, 0.86, 0)
 	add_child(shape)
 	var palette := {"suit": "#1d3558", "shirt": "#d9e2ea", "pants": "#121820", "skin": "#c48a6a", "hair": "#1a1a1a"}
+	var look := _unit_data()
+	if look.has("outfit"):
+		palette["outfit"] = str(look.outfit)
 	var visual := Humanoid.build(palette, 1.8)
+	if visual is NpcRealistic and look.has("torso"):
+		(visual as NpcRealistic).tint_clothes(Color(str(look.torso)), Color(str(look.legs)))
 	add_child(visual)
 	Humanoid.play_locomotion(visual, 0.0, false)
 	if visual.has_meta("outfit"):
@@ -45,13 +55,43 @@ func _ready() -> void:
 	set_meta("solera_ready", true)
 
 
-func hurt(amount: float, from: Vector3) -> void:
-	health -= amount
+func hurt(amount: float, _from: Vector3, by_player: bool = true) -> void:
 	if health <= 0.0:
-		collision_layer = 0
-		remove_from_group("witness")
-		set_physics_process(false)
+		return
+	health -= amount
+	var rig := get_node_or_null("Visual") as NpcRealistic
+	if health > 0.0:
+		if rig != null:
+			rig.play_once("Hit", 0.4)
+		return
+	collision_layer = 0
+	sees_player = false
+	for title: String in ["witness", "character", "npc"]:
+		remove_from_group(title)
+	set_physics_process(false)
+	if rig != null:
+		rig.enter("Death")
+	else:
 		rotation.z = 1.2
+	_corpse_left = GameData.num("response.corpse_seconds", 40.0)
+	set_process(true)
+	EventBus.casualty.emit(self, by_player)
+
+
+func _process(delta: float) -> void:
+	_corpse_left -= delta
+	if _corpse_left <= 0.0:
+		queue_free()
+
+
+func _unit_data() -> Dictionary:
+	var data: Variant = GameData.dig(GameData.difficulty, "response.units." + unit)
+	return data if typeof(data) == TYPE_DICTIONARY else {}
+
+
+## Cifra propia de la unidad o, si no la tiene, la general de la Guardia.
+func _stat(key: String, fallback: float) -> float:
+	return float(_unit_data().get(key, fallback))
 
 
 func _physics_process(delta: float) -> void:
@@ -82,9 +122,10 @@ func _physics_process(delta: float) -> void:
 			path_index = 0
 	var wanted := Wanted.level
 	var distance := global_position.distance_to(player.global_position)
-	var accuracy := GameData.num("wanted.police_accuracy", 0.62) + float(wanted) * GameData.num("wanted.police_accuracy_per_level", 0.06)
+	var accuracy := _stat("accuracy", GameData.num("wanted.police_accuracy", 0.62)) + float(wanted) * GameData.num("wanted.police_accuracy_per_level", 0.06)
 	var decision: Dictionary = brain.decide({
 		"wanted": wanted,
+		"lethal": _lethal(),
 		"distance": distance,
 		"sees": sees_player,
 		"player_in_vehicle": str(player.get("mode")) == "driving",
@@ -104,7 +145,7 @@ func _physics_process(delta: float) -> void:
 	if str(decision.get("mode")) == "arrest":
 		wish = Vector3.ZERO
 	elif wish.length() > 0.2:
-		wish = wish.normalized() * GameData.num("wanted.police_run_speed", 7.15)
+		wish = wish.normalized() * _stat("run_speed", GameData.num("wanted.police_run_speed", 7.15))
 	velocity.x = wish.x
 	velocity.z = wish.z
 	if not is_on_floor():
@@ -124,10 +165,10 @@ func _physics_process(delta: float) -> void:
 	else:
 		arrest_timer = maxf(0.0, arrest_timer - delta)
 	if bool(decision.get("shoot")) and shot_cd <= 0.0 and player.has_method("apply_damage"):
-		shot_cd = GameData.num("wanted.police_fire_interval", 0.72)
+		shot_cd = _stat("fire_interval", GameData.num("wanted.police_fire_interval", 0.72))
 		var miss := (1.0 - clampf(accuracy, 0.05, 0.95)) * 3.2
 		if randf() <= accuracy:
-			player.apply_damage(GameData.num("wanted.police_damage", 10.0))
+			player.apply_damage(_stat("damage", GameData.num("wanted.police_damage", 10.0)))
 		else:
 			# Fallo deliberado: la precisión sale de difficulty.json (miss no se usa como daño).
 			var _unused_spread := miss
@@ -150,6 +191,11 @@ func _sees(from: Vector3, to: Vector3) -> bool:
 		return true
 	var body = hit.collider
 	return body != null and body.is_in_group("player")
+
+
+func _lethal() -> bool:
+	var response := get_tree().get_first_node_in_group("response")
+	return response != null and bool(response.is_lethal())
 
 
 func _graph() -> RoadGraph:

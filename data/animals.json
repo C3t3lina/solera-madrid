@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "note": "Fauna urbana. 'model' vacío: la especie está preparada pero no aparece hasta tener un .glb con licencia válida.",
+  "species": {
+    "paloma": {"model": "", "license": "", "author": "", "source": "", "flies": true, "walk_speed": 0.5, "flee_speed": 7.5, "climb_speed": 3.2, "startle_radius": 4.5, "noise_radius": 30, "flock_radius": 7, "flee_seconds": 5, "idle_seconds": [1, 3], "forage_seconds": [3, 8], "walk_seconds": [1, 4], "roam_radius": 5, "clips": {"IDLE": "Idle", "FORAGE": "Eat", "WALK": "Walk", "FLEE": "Fly"}},
+    "gorrion": {"model": "", "license": "", "author": "", "source": "", "flies": true, "walk_speed": 0.7, "flee_speed": 8.5, "climb_speed": 4.0, "startle_radius": 5.5, "noise_radius": 32, "flock_radius": 6, "flee_seconds": 4, "idle_seconds": [0.5, 2], "forage_seconds": [2, 5], "walk_seconds": [1, 2], "roam_radius": 4, "clips": {"IDLE": "Idle", "FORAGE": "Eat", "WALK": "Walk", "FLEE": "Fly"}},
+    "perro": {"model": "", "license": "", "author": "", "source": "", "flies": false, "walk_speed": 1.3, "flee_speed": 6.0, "climb_speed": 0, "startle_radius": 0, "noise_radius": 26, "flock_radius": 0, "flee_seconds": 6, "idle_seconds": [2, 6], "forage_seconds": [2, 5], "walk_seconds": [4, 10], "roam_radius": 14, "clips": {"IDLE": "Idle", "FORAGE": "Eating", "WALK": "Walk", "FLEE": "Gallop"}},
+    "gato": {"model": "", "license": "", "author": "", "source": "", "flies": false, "walk_speed": 1.0, "flee_speed": 7.0, "climb_speed": 0, "startle_radius": 3.0, "noise_radius": 30, "flock_radius": 0, "flee_seconds": 5, "idle_seconds": [4, 12], "forage_seconds": [2, 4], "walk_seconds": [3, 7], "roam_radius": 10, "clips": {"IDLE": "Idle", "FORAGE": "Eating", "WALK": "Walk", "FLEE": "Gallop"}}
+  }
+}

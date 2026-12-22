@@ -75,6 +75,56 @@
       "favor": {"stars": 1, "unwitnessed_stars": 0}
     }
   },
+  "response": {
+    "burst_window_seconds": 45,
+    "streak_reset_seconds": 180,
+    "corpse_seconds": 40,
+    "officer_replace_seconds": 12,
+    "return_distance": 38,
+    "tiers": [
+      {"id": "calma", "min_burst": 0, "min_streak": 0, "level": 0, "ceiling": 3, "escape_scale": 1.0, "lethal": false},
+      {"id": "policia", "min_burst": 1, "min_streak": 1, "level": 2, "ceiling": 3, "escape_scale": 1.0, "lethal": false},
+      {"id": "alerta", "min_burst": 5, "min_streak": 5, "level": 3, "ceiling": 4, "escape_scale": 1.0, "lethal": false},
+      {"id": "alerta_alta", "min_burst": 8, "min_streak": 15, "level": 4, "ceiling": 4, "escape_scale": 1.0, "lethal": false},
+      {"id": "militar", "min_burst": 11, "min_streak": 30, "level": 5, "ceiling": 5, "escape_scale": 0.35, "lethal": true, "roster": {"police": 2, "guard": 2, "soldier": 4}}
+    ],
+    "units": {
+      "police": {},
+      "guard": {"health": 95, "run_speed": 7.2, "damage": 14, "fire_interval": 0.6, "accuracy": 0.66, "outfit": "men_worker", "torso": "#3F5A3C", "legs": "#2C3B2B"},
+      "soldier": {"health": 130, "run_speed": 7.4, "damage": 20, "fire_interval": 0.42, "accuracy": 0.72, "outfit": "men_worker", "torso": "#5B5A3E", "legs": "#454430"}
+    }
+  },
+  "witness": {
+    "grave_crimes": ["homicide"],
+    "radius": 24,
+    "alert_radius": 34,
+    "cooldown_seconds": 30,
+    "scream_seconds": 2.4,
+    "camera_seconds": 1.5,
+    "camera_blend_seconds": 0.3,
+    "night_threshold": 0.5,
+    "police_extra": 2,
+    "police_extra_seconds": 45,
+    "arrive_distance": 13,
+    "max_drive_seconds": 16,
+    "attend_seconds": 14,
+    "service_stay_seconds": 26,
+    "spawn_min_distance": 34,
+    "spawn_max_distance": 78,
+    "arrivals": {
+      "night": [
+        {"vehicle": "taxi", "crew": ["driver"]},
+        {"vehicle": "vtc", "crew": ["driver"]},
+        {"vehicle": "sanitarios", "crew": ["medic", "medic"]}
+      ],
+      "day": [
+        {"vehicle": "taxi", "crew": ["driver"]},
+        {"vehicle": "vtc", "crew": ["driver"]},
+        {"vehicle": "sanitarios", "crew": ["medic", "medic"]},
+        {"vehicle": "", "crew": ["civilian", "civilian", "civilian"]}
+      ]
+    }
+  },
   "economy": {
     "start_cash": 180,
     "death_loss_ratio": 0.5,

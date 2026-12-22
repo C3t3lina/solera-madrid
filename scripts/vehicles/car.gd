@@ -72,6 +72,13 @@ func activate_ai(points: PackedVector3Array, start_index: int = 0) -> void:
 	sleeping = false
 
 
+## Fin del recorrido: suelta el piloto y clava el freno.
+func park() -> void:
+	ai_active = false
+	engine_force = 0.0
+	brake = GameData.num("vehicle.brake_force", 16.0)
+
+
 func pursue(target: Vector3) -> void:
 	if pilot == null:
 		pilot = TrafficPilot.new()
@@ -187,13 +194,16 @@ func _apply_drive(steer_input: float, throttle: float, brake_input: float, handb
 func _ram_characters() -> void:
 	if _hit_cooldown > 0.0:
 		return
+	# Un taxi o unos sanitarios que acuden a ayudar no atropellan a nadie.
+	if role == "service" and driver == null:
+		return
 	if linear_velocity.length() < GameData.num("vehicle.hit_ped_speed", 5.5):
 		return
 	for body in get_colliding_bodies():
 		if body == null or not body.is_in_group("character"):
 			continue
 		if body.has_method("hurt"):
-			body.hurt(GameData.num("vehicle.hit_ped_damage", 30.0), global_position)
+			body.hurt(GameData.num("vehicle.hit_ped_damage", 30.0), global_position, driver != null)
 		_hit_cooldown = 0.6
 		if driver != null and driver.has_method("report_vehicle_hit"):
 			driver.report_vehicle_hit(global_position)
@@ -214,7 +224,9 @@ func _build_body() -> bool:
 	var model_path := "res://assets/models/cars/sedan.glb"
 	if role == "police":
 		model_path = "res://assets/models/cars/police.glb"
-	elif model_id == "oficial_regional":
+	elif model_id == "taxi":
+		model_path = "res://assets/models/cars/taxi.glb"
+	elif model_id in ["oficial_regional", "vtc", "sanitarios"]:
 		model_path = "res://assets/models/cars/sedan.glb"
 	elif int(global_position.x) % 2 == 0:
 		model_path = "res://assets/models/cars/taxi.glb"

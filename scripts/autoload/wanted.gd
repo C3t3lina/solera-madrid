@@ -5,6 +5,9 @@ var level: int = 0
 var time_since_seen: float = 0.0
 var decay_accum: float = 0.0
 var heat_district := ""
+## Los fija la respuesta de la ciudad según las víctimas. 0 = sin tope propio.
+var ceiling: int = 0
+var escape_factor: float = 1.0
 
 func _ready() -> void:
 	reset()
@@ -15,6 +18,8 @@ func reset() -> void:
 	time_since_seen = 0.0
 	decay_accum = 0.0
 	heat_district = ""
+	ceiling = 0
+	escape_factor = 1.0
 
 
 func commit_crime(crime_id: String, witnessed: bool) -> void:
@@ -25,7 +30,9 @@ func commit_crime(crime_id: String, witnessed: bool) -> void:
 		stars = mini(stars, int(entry.get("unwitnessed_stars", 0)))
 	if stars <= 0:
 		return
-	set_level(mini(_max_level(), level + stars))
+	var top := _max_level() if ceiling <= 0 else mini(ceiling, _max_level())
+	# El tope frena la subida, pero nunca rebaja una búsqueda que ya era mayor.
+	set_level(maxi(level, mini(top, level + stars)))
 	EventBus.crime_committed.emit(crime_id, witnessed)
 
 
@@ -51,7 +58,7 @@ func note_place(district_id: String, in_transit: bool, seen: bool, delta: float)
 		heat_district = district_id
 		notify_seen(true, delta)
 		return
-	notify_seen(false, delta * escape_scale(district_id, in_transit))
+	notify_seen(false, delta * escape_scale(district_id, in_transit) * escape_factor)
 
 
 func notify_seen(seen: bool, delta: float) -> void:

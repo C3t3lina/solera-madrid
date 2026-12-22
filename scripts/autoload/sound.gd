@@ -15,6 +15,7 @@ var door: AudioStream
 var menu: AudioStream
 var menu_player: AudioStreamPlayer
 var _step := 0
+var _screams: Dictionary = {}
 
 func _ready() -> void:
 	footsteps = _load_many([
@@ -56,6 +57,13 @@ func play_punch(at: Vector3) -> void:
 
 func play_door(at: Vector3) -> void:
 	_play_3d(door, at, -6.0)
+
+
+## Grito sintetizado por el propio juego: sin grabaciones ni licencias de terceros.
+func play_scream(at: Vector3, woman: bool) -> void:
+	if not _screams.has(woman):
+		_screams[woman] = ScreamSynth.build(1.0 if woman else 0.62)
+	_play_3d(_screams[woman], at, 4.0)
 
 
 func set_menu(playing: bool) -> void:
