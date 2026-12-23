@@ -5,6 +5,8 @@ const NOISE_RATE := 22050
 
 var rain_left := 0.0
 var arrived := 0
+## Lo que has pedido y conviene encontrar en el mapa: {body, until}.
+var pins: Array[Dictionary] = []
 var _rain: GPUParticles3D
 var _rain_sound: AudioStreamPlayer
 var _thunder: AudioStreamPlayer
@@ -28,6 +30,20 @@ func _ready() -> void:
 	EventBus.game_loaded.connect(clear)
 
 
+func pin(body: Node3D, seconds: float) -> void:
+	pins = pins.filter(func(one: Dictionary) -> bool: return is_instance_valid(one.body) and one.body != body and Time.get_ticks_msec() < int(one.until))
+	pins.append({"body": body, "until": Time.get_ticks_msec() + int(seconds * 1000.0)})
+
+
+## Dónde están ahora las cosas pedidas que siguen vigentes.
+func pin_spots() -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	for one in pins:
+		if is_instance_valid(one.body) and Time.get_ticks_msec() < int(one.until):
+			out.append((one.body as Node3D).global_position)
+	return out
+
+
 func run(id: String, params: Dictionary) -> bool:
 	var player := _player()
 	if player == null:
@@ -38,7 +54,7 @@ func run(id: String, params: Dictionary) -> bool:
 			return true
 		"sol":
 			rain_left = 0.0
-			if GameClock.hour < 8.0 or GameClock.hour > 17.5:
+			if GameClock.hour < 10.5 or GameClock.hour > 16.5:
 				GameClock.set_hour(12.0)
 			return true
 		"fiesta", "rina", "pareja", "gente", "vecino", "sorpresa":
@@ -122,6 +138,7 @@ func _park_car(player: Node3D) -> bool:
 		car.position = at + Vector3.UP * 0.5
 		car.rotation.y = atan2(-plan.heading.x, -plan.heading.z)
 		get_parent().add_child(car)
+		pin(car, 180.0)
 		return true
 	return false
 

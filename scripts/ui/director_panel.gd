@@ -47,8 +47,17 @@ func close() -> void:
 	box.visible = false
 	field.release_focus()
 	get_tree().paused = GameFlow.paused
+	_let_go()
 	if DisplayServer.get_name() != "headless" and not GameFlow.paused:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+## Lo que se teclea en el cuadro no mueve al personaje: se sueltan los mandos al cerrarlo.
+## Si no, la A o la S de una frase podían quedarse pulsadas y echarlo a la calzada.
+func _let_go() -> void:
+	for action: String in ["move_left", "move_right", "move_forward", "move_back", "run", "jump"]:
+		if Input.is_action_pressed(action):
+			Input.action_release(action)
 
 
 func send(phrase: String) -> void:

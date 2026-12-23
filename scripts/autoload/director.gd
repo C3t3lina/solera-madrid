@@ -209,7 +209,7 @@ func _action(proposal: Dictionary) -> Dictionary:
 	add_chaos(float(entry.get("chaos", 0)) + _repeats(str(entry.id)) * _num("chaos.repeat_extra"))
 	_rest()
 	_remember("action", str(entry.id))
-	if randf() < _num("twist.chance"):
+	if not (entry.get("twists", []) as Array).is_empty() and randf() < _num("twist.chance"):
 		var span: Array = _value("twist.delay_seconds")
 		_later(randf_range(float(span[0]), float(span[1])), "twist", str((entry.get("twists", []) as Array).pick_random()))
 	return _answer(true, "", text)

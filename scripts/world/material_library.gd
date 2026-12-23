@@ -39,6 +39,10 @@ func setup() -> void:
 	painted = _pbr("res://assets/textures/painted", Color(0.9, 0.84, 0.74), 0.78)
 	glass = _glass()
 	leaf = _flat(Color(0.18, 0.38, 0.16), 0.82)
+	# Las copas se deshacen cuando la cámara se les pega: antes tapaban toda la pantalla.
+	leaf.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
+	leaf.distance_fade_min_distance = 2.5
+	leaf.distance_fade_max_distance = 6.0
 	lamp = _flat(Color(1.0, 0.86, 0.62), 0.4)
 	lamp.emission_enabled = true
 	lamp.emission = VisualStyle.color("lamp")

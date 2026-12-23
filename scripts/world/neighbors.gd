@@ -318,7 +318,7 @@ func _go(one: Resident, at: Vector3) -> bool:
 		_drop(one, 60.0)
 		return false
 	one.plan.at = at
-	one.body.call("follow", way, 5.3 if str(one.plan.act) == "perseguir" else 2.7 if str(one.plan.act) in ["ayudar", "curiosear", "mediar"] else 1.35)
+	one.body.call("follow", way, 5.3 if str(one.plan.act) == "perseguir" else 2.7 if bool(one.plan.get("hurry", false)) or str(one.plan.act) in ["ayudar", "curiosear", "mediar"] else 1.35)
 	return true
 
 
@@ -1059,7 +1059,9 @@ func asked(what: String, name: String = "") -> bool:
 				return false
 			var a: Resident = close[0]
 			var b: Resident = close[1]
-			b.body.global_position = a.body.global_position + Vector3(1.6, 0, 0) if a.body.global_position.distance_to(b.body.global_position) > 30.0 else b.body.global_position
+			_bring(a, player, 22.0, 14.0, 0.0)
+			b.body.global_position = a.body.global_position + Vector3(1.6, 0, 0)
+			_pin(a, 30.0)
 			if what == "rina":
 				a.bonds[b.id] = 6.0
 				b.bonds[a.id] = 6.0
@@ -1095,5 +1097,26 @@ func _call_resident(name: String, player: Node3D) -> bool:
 			if not bool(one.body.call("is_free")):
 				return false
 		one.opinion = maxf(one.opinion, 45.0)
-		return begin(one, {"act": "saludar", "score": 130.0, "at": player.global_position, "with": ""})
+		# Aparece a tu espalda si está lejos, y viene a paso ligero.
+		_bring(one, player, 30.0, 16.0, PI)
+		_pin(one, 60.0)
+		return begin(one, {"act": "saludar", "score": 130.0, "at": player.global_position, "with": "", "hurry": true})
 	return false
+
+
+## Acerca a alguien que está a más de `far` metros. `turn` es la dirección respecto a donde miras: 0 delante, PI detrás.
+func _bring(one: Resident, player: Node3D, far: float, gap: float, turn: float) -> void:
+	if one.body.global_position.distance_to(player.global_position) <= far:
+		return
+	for extra: float in [0.0, 0.5, -0.5, 1.0, -1.0, 1.6, -1.6, 2.4, -2.4, PI]:
+		var way := Vector3.FORWARD.rotated(Vector3.UP, float(player.get("yaw")) + turn + extra)
+		var spot := map.snap(player.global_position + way * gap)
+		if spot != Vector3.INF and not map.path(spot, player.global_position).is_empty():
+			one.body.global_position = spot
+			return
+
+
+func _pin(one: Resident, seconds: float) -> void:
+	var events_node := get_tree().get_first_node_in_group("world_events")
+	if events_node != null:
+		events_node.call("pin", one.body, seconds)

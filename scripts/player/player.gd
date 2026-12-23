@@ -143,7 +143,7 @@ func _wants_to_run(delta: float) -> bool:
 	if Input.is_action_just_pressed("run"):
 		_run_tap = 0.0
 	_run_tap += delta
-	if Input.is_action_just_released("run") and _run_tap < 0.28:
+	if Input.is_action_just_released("run") and not Input.is_action_pressed("run") and _run_tap < 0.28:
 		_run_locked = not _run_locked
 	if Input.get_vector("move_left", "move_right", "move_forward", "move_back").length() < 0.1:
 		_run_locked = false

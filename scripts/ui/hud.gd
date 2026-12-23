@@ -329,6 +329,10 @@ class Minimap:
 				# Un encargo lejano se queda en el borde para que se vea hacia dónde ir.
 				var at := _to_map(Vector2(point.x, point.z), centre, pixels).clamp(Vector2(7, 7), size - Vector2(7, 7))
 				_diamond(at, 5.0, VisualStyle.color("lamp"))
+			var asked := get_tree().get_first_node_in_group("world_events")
+			if asked != null:
+				for point: Vector3 in asked.call("pin_spots"):
+					_diamond(_to_map(Vector2(point.x, point.z), centre, pixels).clamp(Vector2(7, 7), size - Vector2(7, 7)), 5.0, VisualStyle.color("tech"))
 			_arrow(size * 0.5, float(player.get("yaw")))
 		var alert := Wanted.level > 0
 		draw_rect(Rect2(0.5, 0.5, size.x - 1.0, size.y - 1.0), VisualStyle.color("danger") if alert else VisualStyle.color("text_dim"), false, 1.0)
