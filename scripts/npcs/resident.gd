@@ -21,6 +21,8 @@ var knows: Array = []
 var plan: Dictionary = {}
 var waits: Dictionary = {}
 var indoors := false
+## Fuera del barrio: su cuerpo lo lleva otro sistema.
+var away := false
 var gift_day := 0
 
 

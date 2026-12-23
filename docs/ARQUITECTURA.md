@@ -199,6 +199,17 @@ Las mallas son diseño propio y salen de `tools/make_vehicles.py` (numpy y Pillo
 
 **Añadir un acto**: una entrada en `acts`, su puntuación en `options` y, si hace algo especial al llegar o al acabar, un caso en `_settle_in` o `_finish`.
 
+## Peligro en la vida libre
+
+`Threat` (`scripts/world/threat.gd`) convierte cada cierto tiempo a dos vecinos en atacantes. Son ficción: sin causa, sin bandera y sin enseñar cómo se prepara nada. El jugador solo puede escuchar, avisar, esconderse o pararlos.
+
+- Fases: `espera`, `reunion` (se les puede oír), `mecha`, `guardia`, `civiles`, `resuelto`. Cifras y frases en `data/threat.json`.
+- Cuando uno queda fuera, `_pick_fate()` elige qué hace el otro: atacar ya, vengarse, huir y volver, rendirse o caer a la vez.
+- `Combatant` es el cuerpo de guardias y atacantes. `excuses()` evita que defenderse cuente como delito.
+- Morir durante el ataque acaba la partida: `game_over()` y vuelta a la portada.
+- `Resident.away` aparta la ficha del vecino mientras otro sistema lleva su cuerpo.
+- Se apaga en el menú de pausa.
+
 ## Vida de la calle
 
 Todo se ajusta en `data/street_life.json`: frases, tiempos, distancias y tráfico.

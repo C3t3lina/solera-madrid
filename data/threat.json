@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "note": "Dos atacantes de ficción, sin causa ni bandera. El jugador solo puede avisar, esquivar o pararlos. {uno} y {otro} son sus nombres.",
+  "first_seconds": [150, 260],
+  "every_seconds": [300, 540],
+  "guards": 5,
+  "guard_posts": [[-62, 14.2], [-6, -14.4], [44, 14.6], [-44, 52], [-100, -14.4], [-20, 30], [70, -14.4]],
+  "guard_return_seconds": 25,
+  "meet_distance": [8, 11],
+  "meet_seconds": 70,
+  "hear_distance": 13,
+  "line_seconds": 3.4,
+  "fuse_seconds": [45, 75],
+  "neighbor_reports": 0.2,
+  "resists": 0.35,
+  "arrest_reach": 2.4,
+  "attacker": {"health": 190, "walk": 2.1, "run": 4.4, "range": 17, "interval": 0.95, "accuracy": 0.52, "damage": 20, "civil_damage": 40, "player_damage": 8},
+  "guard": {"health": 70, "walk": 1.3, "run": 5.4, "range": 19, "interval": 0.95, "accuracy": 0.4, "damage": 14},
+  "player_notice": 12,
+  "flee_seconds": 45,
+  "return_seconds": [70, 130],
+  "thanks": 14,
+  "talks": [
+    ["¿Seguro que quieres seguir con esto?", "Hoy. Primero la Guardia, uno por uno.", "¿Y cuando no quede nadie que nos pare?", "Entonces, todos los demás."],
+    ["Baja la voz.", "Me da igual. Quiero atacar hoy.", "Sin Guardia, esta ciudad es nuestra.", "Y después no va a quedar nadie que lo cuente."],
+    ["No me falles ahora.", "No te voy a fallar. Los de uniforme, primero.", "¿Y la gente de la plaza?", "Después. Todos."]
+  ],
+  "fates": {
+    "adelanta": {"weight": 30, "line": "{otro} se entera y ataca ya."},
+    "venganza": {"weight": 22, "line": "{otro} sabe que has sido tú. Va a por ti."},
+    "huye": {"weight": 18, "line": "{otro} echa a correr. Si escapa, volverá."},
+    "entrega": {"weight": 14, "line": "{otro} suelta el arma y se rinde."},
+    "a_la_vez": {"weight": 16, "line": "La Guardia caza a {otro} en el mismo momento."}
+  },
+  "text": {
+    "heard": "Has oído lo que no debías. {uno} y {otro} van a atacar. Pulsa N para avisar a la Guardia.",
+    "hint_heard": "Avisa a la Guardia (N), o detén a {uno} y a {otro} por tu cuenta.",
+    "hint_guard": "¡Están atacando a la Guardia! Ponte a cubierto o ayuda.",
+    "hint_civil": "No queda Guardia. Van a por todo el mundo. Sálvate o páralos.",
+    "hint_hunt": "{otro} sigue suelto.",
+    "attack": "¡Disparos! Atacan a la Guardia.",
+    "civil": "No queda ningún guardia en pie. Ahora van a por la gente.",
+    "sent": "La Guardia va a por {uno}.",
+    "sent_both": "La Guardia sale a buscarlos.",
+    "nothing": "Sin nada concreto no pueden mandar a nadie. Escucha y vuelve a llamar.",
+    "keeps": "{otro} no para. Sigue disparando.",
+    "calm": "«Todo tranquilo por aquí, gracias por llamar».",
+    "neighbor": "{vecino} los ha oído y ha avisado a la Guardia.",
+    "caught": "Han detenido a {uno}.",
+    "down": "{uno} ha caído.",
+    "resists": "{uno} se resiste.",
+    "escaped": "{uno} ha escapado. No será la última vez que lo veas.",
+    "back": "{uno} ha vuelto, y viene sin compañía.",
+    "won": "Se acabó. La gente vuelve a salir a la calle.",
+    "won_you": "Se acabó, y ha sido gracias a ti. El barrio no lo va a olvidar."
+  },
+  "over": [
+    "Te han matado.",
+    "Cayeron {guardias} guardias y {vecinos} vecinos. Viviste {dias} días en Solera.",
+    "Fin de la partida."
+  ]
+}

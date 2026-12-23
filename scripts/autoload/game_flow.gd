@@ -64,6 +64,9 @@ func set_paused(value: bool) -> void:
 func _on_player_died() -> void:
 	if handling_down:
 		return
+	var threat := get_tree().get_first_node_in_group("threat") as Threat
+	if threat != null and threat.game_over():
+		return
 	handling_down = true
 	Economy.loss_on_death()
 	Wanted.set_level(0)

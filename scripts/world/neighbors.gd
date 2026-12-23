@@ -30,7 +30,12 @@ func _ready() -> void:
 	add_to_group("neighbors")
 	EventBus.casualty.connect(_on_casualty)
 	EventBus.crime_committed.connect(_on_crime)
-	EventBus.gunshot.connect(func(at: Vector3) -> void: witness("disparo", at))
+	EventBus.gunshot.connect(func(at: Vector3) -> void:
+		var player := _player()
+		var threat := get_tree().get_first_node_in_group("threat") as Threat
+		# Solo cuenta si disparas tú, y no si es para defenderte.
+		if player != null and player.global_position.distance_to(at) < 1.0 and (threat == null or not threat.excuses()):
+			witness("disparo", at))
 	Director.answered.connect(_on_director)
 
 
@@ -116,6 +121,8 @@ func tick(delta: float) -> void:
 		if float(events[i].left) <= 0.0:
 			events.remove_at(i)
 	for one in residents:
+		if one.away:
+			continue
 		_live(one, minutes)
 		_carry_on(one, delta)
 	# De uno en uno: con veinte vecinos, cada cual se lo piensa cada segundo y pico.
@@ -215,7 +222,7 @@ func _player_options(one: Resident, add: Callable) -> void:
 
 ## Disponible para que otro se le acerque.
 func _around(one: Resident) -> bool:
-	return not one.indoors and is_instance_valid(one.body) and bool(one.body.call("is_free")) and not str(one.plan.get("act", "")) in ["trabajar", "ayudar", "casa"]
+	return not one.indoors and not one.away and is_instance_valid(one.body) and bool(one.body.call("is_free")) and not str(one.plan.get("act", "")) in ["trabajar", "ayudar", "casa"]
 
 
 ## Un sitio cualquiera de su barrio, para pasear sin rumbo fijo.
@@ -249,7 +256,7 @@ func _place(kind: String, near: Vector3) -> Vector3:
 
 
 func _think(one: Resident) -> void:
-	if one.indoors or not is_instance_valid(one.body):
+	if one.indoors or one.away or not is_instance_valid(one.body):
 		return
 	var errand := str(one.body.get("errand"))
 	if errand in ["chat", "taxi"] or not bool(one.body.call("is_free")):
@@ -601,14 +608,25 @@ func _on_casualty(victim: Node3D, by_player: bool) -> void:
 		witness("muerte", victim.global_position, victim)
 	var one := of(victim)
 	if one != null:
-		# Quien llega después es otra persona: nadie la conoce y ella no sabe nada.
 		_drop(one, 0.0)
-		one.knows = []
-		one.opinion = float(rules().opinion.start)
-		one.bonds = {}
-		for other in residents:
-			other.bonds.erase(one.id)
-		one.name = _new_name(one)
+		replace(one)
+
+
+## Quien llega después es otra persona: nadie la conoce y ella no sabe nada.
+func replace(one: Resident) -> void:
+	one.knows = []
+	one.opinion = float(rules().opinion.start)
+	one.bonds = {}
+	for other in residents:
+		other.bonds.erase(one.id)
+	one.name = _new_name(one)
+
+
+## Apunta una noticia que viene de otro sistema.
+func news(line: String) -> void:
+	feed.append("%s  %s" % [GameClock.clock_text(), line])
+	if feed.size() > 40:
+		feed.pop_front()
 
 
 func _new_name(one: Resident) -> String:
@@ -726,6 +744,8 @@ func _treat(one: Resident) -> void:
 
 ## "Marta busca a Julián porque echa de menos hablar."
 func describe(one: Resident) -> String:
+	if one.away:
+		return "nadie sabe por dónde anda"
 	if one.plan.is_empty():
 		return "se lo está pensando"
 	var act := str(one.plan.act)

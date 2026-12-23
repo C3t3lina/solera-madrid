@@ -164,7 +164,7 @@ func _bubble(speaker: Node3D, words: String) -> Label3D:
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.font_size = 40
 	label.outline_size = 12
-	label.pixel_size = 0.0034
+	label.pixel_size = 0.0058
 	label.width = 560.0
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM

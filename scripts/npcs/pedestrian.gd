@@ -259,6 +259,10 @@ func _process(delta: float) -> void:
 	_absent_left -= delta
 	if _absent_left > 0.0:
 		return
+	var threat := get_tree().get_first_node_in_group("threat") as Threat
+	if threat != null and threat.fighting():
+		# En pleno ataque nadie sale a la calle a ocupar el sitio de quien ha caído.
+		return
 	var home: Vector3 = places.get("home", brain.route[0] if not brain.route.is_empty() else global_position)
 	var player := get_tree().get_first_node_in_group("player") as Node3D
 	var far := GameData.num("response.return_distance", 38.0)

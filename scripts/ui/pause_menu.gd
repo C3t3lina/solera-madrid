@@ -62,6 +62,16 @@ func _build() -> void:
 	ai_check.text = GameData.t("local_ai")
 	ai_check.toggled.connect(func(on: bool) -> void: Director.ai.set_enabled(on))
 	_vbox(panel).add_child(ai_check)
+	var danger := CheckBox.new()
+	danger.text = GameData.t("threats")
+	danger.button_pressed = true
+	danger.toggled.connect(func(on: bool) -> void:
+		var threat := get_tree().get_first_node_in_group("threat") as Threat
+		if threat != null:
+			threat.enabled = on
+			if not on:
+				threat.stand_down())
+	_vbox(panel).add_child(danger)
 	_vbox(panel).add_child(_caption(GameData.t("music") if not Sound.music.tracks.is_empty() else GameData.t("music_empty")))
 	var music_slider := HSlider.new()
 	music_slider.max_value = 1.0

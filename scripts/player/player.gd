@@ -98,6 +98,8 @@ func _physics_process(delta: float) -> void:
 	_on_foot(delta)
 	if Input.is_action_just_pressed("call_taxi"):
 		call_taxi()
+	if Input.is_action_just_pressed("call_guard"):
+		get_tree().call_group("threat", "call_guard")
 	if Input.is_action_just_pressed("interact"):
 		var taxi := _my_taxi()
 		if taxi != null and taxi.can_board(self):
@@ -187,7 +189,8 @@ func _shoot() -> void:
 		query.exclude.append(car)
 	var hit := space.intersect_ray(query)
 	var witnessed := _witnessed(global_position)
-	Wanted.commit_crime("shooting", witnessed)
+	if not _excused():
+		Wanted.commit_crime("shooting", witnessed)
 	if hit.is_empty():
 		return
 	var body = hit.collider
@@ -215,8 +218,13 @@ func _melee() -> void:
 			node.hurt(GameData.num("player.melee_damage", 14.0), global_position)
 			hit_any = true
 			Sound.play_punch(global_position)
-	if hit_any:
+	if hit_any and not _excused():
 		Wanted.commit_crime("assault", _witnessed(origin))
+
+
+func _excused() -> bool:
+	var threat := get_tree().get_first_node_in_group("threat") as Threat
+	return threat != null and threat.excuses()
 
 
 func _begin_reload() -> void:

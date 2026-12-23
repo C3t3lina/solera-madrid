@@ -33,6 +33,9 @@ func _ready() -> void:
 	add_child(town)
 	town.settle(get_tree().get_nodes_in_group("npc").filter(func(node: Node) -> bool: return node.has_method("follow")))
 	add_child(NeighborsPanel.new())
+	var threat := Threat.new()
+	threat.name = "Threat"
+	add_child(threat)
 	var crowd := CrowdLodManager.new()
 	crowd.name = "CrowdLodManager"
 	add_child(crowd)

@@ -60,7 +60,7 @@ func free_life() -> void:
 	_leave()
 	GameFlow.story.begin_free()
 	GameClock.frozen = false
-	EventBus.toast_requested.emit("Nadie te manda nada. V enseña qué hace cada vecino · E para hablar")
+	EventBus.toast_requested.emit("Nadie te manda nada. V vecinos · E hablar · N avisar a la Guardia")
 
 
 func resume() -> void:
