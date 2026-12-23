@@ -1,12 +1,20 @@
 # SOLERA
 
-Prototipo jugable de una ciudad abierta original, hecha en Godot 4.7 con GDScript. La ciudad se llama **Solera**, en la Comunidad de la Meseta. El aspecto se inspira en una avenida ancha, una plaza, un parque y una glorieta con un arco, con fachadas de ladrillo y estuco. Los nombres de calles, distritos, marcas y personas son inventados.
+Prototipo jugable de una ciudad abierta original, hecha en Godot 4 con GDScript. La ciudad se llama **Solera**, en la Comunidad de la Meseta. El aspecto se inspira en una avenida ancha, una plaza, un parque y una glorieta con un arco, con fachadas de ladrillo y estuco. Los nombres de calles, distritos, marcas y personas son inventados.
 
-Esta versión es la base: el jugador ya camina, conduce, dispara, acumula búsqueda y completa dos encargos. Los sistemas están separados para poder crecer sin reescribirlos. La dificultad por defecto es alta y se ajusta en un solo archivo.
+Qué se puede hacer ya:
+
+- Vivir una historia que empieza en un piso vacío, o jugar en vida libre.
+- Andar, correr, conducir, pedir un taxi, subir al autobús, comer, trabajar y acariciar perros y gatos.
+- Tratar con veinte vecinos que deciden solos: trabajan, se enfadan, hacen las paces, montan fiestas y se acuerdan de lo que haces.
+- Perseguir ladrones, buscar pistas, denunciar y defenderse.
+- Pedirle cosas a HILO con la tecla **T**, escribiendo con tus palabras: «que haga sol y dame un coche».
+
+Los sistemas están separados y casi todo se ajusta en los archivos de `data/`. Cómo encaja cada pieza está en `docs/ARQUITECTURA.md`.
 
 ## Abrir el proyecto en un Mac (Apple silicon)
 
-1. Instala **Godot 4.7.x stable** para macOS Apple silicon desde https://godotengine.org/download
+1. Instala **Godot 4.7 o 4.8 stable** para macOS Apple silicon desde https://godotengine.org/download
 2. Clona este repositorio.
 3. En Godot: **Importar** → elige `project.godot` → **Importar y editar**.
 4. Pulsa **F5** (o el botón de reproducir). La escena principal es `scenes/main/city.tscn`.
