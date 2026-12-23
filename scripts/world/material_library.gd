@@ -27,7 +27,7 @@ func setup() -> void:
 	stucco = _pbr("res://assets/textures/stucco", Color(0.83, 0.68, 0.48), 0.9)
 	stone = _pbr("res://assets/textures/stone", Color(0.62, 0.6, 0.56), 0.9)
 	sidewalk = _pbr("res://assets/textures/sidewalk", Color(0.62, 0.6, 0.56), 0.88)
-	plaza = _pbr("res://assets/textures/plaza", Color(0.7, 0.66, 0.58), 0.84)
+	plaza = _pbr("res://assets/textures/plaza", Color(0.53, 0.49, 0.43), 0.84)
 	grass = _pbr("res://assets/textures/grass", Color(0.28, 0.42, 0.22), 0.95)
 	bark = _pbr("res://assets/textures/bark", Color(0.35, 0.24, 0.16), 0.9)
 	metal = _pbr("res://assets/textures/metal", Color(0.55, 0.56, 0.58), 0.35)

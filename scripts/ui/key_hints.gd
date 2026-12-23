@@ -70,7 +70,7 @@ func context() -> Array[String]:
 static func alert_text(now: Array[String]) -> String:
 	if now.has("tiros"):
 		return "2 y clic: disparar     F: golpear     N: avisar"
-	return "F: golpear     Mayús: correr     N: denunciar" if now.has("pelea") and not now.has("usar") else ""
+	return "F: golpear     Mayús: correr (un toque lo deja puesto)     N: denunciar" if now.has("pelea") and not now.has("usar") else ""
 
 
 func _cap(fill: Color) -> StyleBoxFlat:

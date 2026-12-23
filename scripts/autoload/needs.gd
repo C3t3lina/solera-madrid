@@ -9,9 +9,10 @@ var down := false
 var down_until := 0.0
 var now := 0.0
 var last_hour := -1.0
-var hunger_per_minute := 0.55
-var energy_per_minute := 0.38
-var hygiene_per_minute := 0.22
+## Un día entero cansa y da hambre, pero deja jugar: hay que comer un par de veces.
+var hunger_per_minute := 0.12
+var energy_per_minute := 0.08
+var hygiene_per_minute := 0.05
 var meal_cost := 15
 var rent := 25
 var owned: Array = []
@@ -92,7 +93,7 @@ func pay_arrears() -> bool:
 func note_run(delta: float) -> void:
 	if down:
 		return
-	energy = maxf(0.0, energy - delta * 1.4)
+	energy = maxf(0.0, energy - delta * 0.25)
 	if energy <= 0.0:
 		faint(6.0)
 
@@ -101,7 +102,7 @@ func move_factor() -> float:
 	if down:
 		return 0.0
 	if hunger < 28.0 or energy < 28.0 or hygiene < 22.0 or mood < 22.0:
-		return 0.58
+		return 0.85
 	return 1.0
 
 

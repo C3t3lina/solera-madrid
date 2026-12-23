@@ -63,6 +63,13 @@ func _tell(line: String) -> void:
 	town().news(line)
 
 
+## Reparte los papeles si aún no se ha hecho.
+func ready_to_steal() -> bool:
+	if not _settled:
+		settle()
+	return true
+
+
 func busy() -> bool:
 	return not job.is_empty() or not cases.is_empty()
 

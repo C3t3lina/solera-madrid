@@ -124,6 +124,11 @@ func _build() -> void:
 	_notice.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 	_notice.position = Vector2(24, 96)
 	VisualStyle.style_label(_notice, 15, DialogBox.INK)
+	var shade := StyleBoxFlat.new()
+	shade.bg_color = VisualStyle.color("panel", 0.62)
+	shade.set_corner_radius_all(6)
+	shade.set_expand_margin_all(5)
+	_notice.add_theme_stylebox_override("normal", shade)
 	_notice.modulate.a = 0.0
 	add_child(_notice)
 

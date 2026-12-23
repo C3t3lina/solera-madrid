@@ -30,7 +30,7 @@ func open() -> void:
 		return
 	box.visible = true
 	var status := Director.safety.status(Time.get_unix_time_from_system())
-	hint.text = status if status != "" else "Escribe lo que quieres que pase. Intro envía, Esc cierra."
+	hint.text = status if status != "" else "Escribe lo que quieras, o pulsa una idea. Puedes pedir dos cosas a la vez. Intro envía, Esc cierra."
 	if status == "" and Director.ai.enabled and not OS.has_feature("mobile"):
 		hint.text += " " + str(GameData.dig(GameData.director, "text.ai_on"))
 	field.text = ""
@@ -132,19 +132,19 @@ func _build() -> void:
 		var button := Button.new()
 		button.text = str(entry.get("example", ""))
 		button.add_theme_font_override("font", VisualStyle.mono())
-		button.add_theme_font_size_override("font_size", 12)
+		button.add_theme_font_size_override("font_size", 14)
 		button.pressed.connect(send.bind(button.text))
 		ideas.add_child(button)
 
 
 func _layout() -> void:
 	var screen := get_viewport().get_visible_rect().size
-	var width := minf(720.0, screen.x - 40.0)
-	box.size = Vector2(width, 212)
-	box.position = Vector2((screen.x - width) * 0.5, screen.y * 0.5 - 106.0)
+	var width := minf(860.0, screen.x - 40.0)
+	box.size = Vector2(width, 380)
+	box.position = Vector2((screen.x - width) * 0.5, screen.y * 0.5 - 190.0)
 	field.size = Vector2(width - 40.0, 40)
 	hint.size = Vector2(width - 40.0, 34)
-	(box.get_node("Ideas") as Control).size = Vector2(width - 40.0, 100)
+	(box.get_node("Ideas") as Control).size = Vector2(width - 40.0, 230)
 	var card_width := minf(560.0, screen.x - 40.0)
 	card_text.size = Vector2(card_width - 32.0, 0)
 	# Suma la separación entre líneas: sin ella los avisos largos tocan el borde.

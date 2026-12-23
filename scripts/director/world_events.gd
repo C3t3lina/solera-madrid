@@ -36,6 +36,36 @@ func run(id: String, params: Dictionary) -> bool:
 		"tormenta":
 			rain_left = 0.0 if str(params.get("value", "")) == "stop" else float(params.get("seconds", 60.0))
 			return true
+		"sol":
+			rain_left = 0.0
+			if GameClock.hour < 8.0 or GameClock.hour > 17.5:
+				GameClock.set_hour(12.0)
+			return true
+		"fiesta", "rina", "pareja", "gente", "vecino", "sorpresa":
+			var town := get_tree().get_first_node_in_group("neighbors") as Neighbors
+			return town != null and town.asked(id, str(params.get("value", "")))
+		"robo":
+			var crimes := get_tree().get_first_node_in_group("crimes") as Crimes
+			return crimes != null and crimes.town().map.ready and crimes._quiet() and not crimes.busy() and crimes.ready_to_steal() and crimes.start_theft()
+		"guardia":
+			var threat := get_tree().get_first_node_in_group("threat") as Threat
+			return threat != null and threat.come_here(player.global_position)
+		"coche":
+			return _park_car(player)
+		"dinero":
+			Economy.credit(60, "hilo")
+			return true
+		"comida":
+			Needs.hunger = 100.0
+			return true
+		"salud":
+			player.set("health", player.get("max_health"))
+			player.set("stamina", player.get("max_stamina"))
+			Needs.energy = 100.0
+			return true
+		"veloz":
+			player.set("boost", 60.0)
+			return true
 		"servicios":
 			return _services(player.global_position)
 		"animales":
@@ -74,6 +104,26 @@ func _process(delta: float) -> void:
 	_lights(delta)
 	_move_shadow(delta)
 	_move_meteor(delta)
+
+
+## Deja un coche libre junto al bordillo más cercano.
+func _park_car(player: Node3D) -> bool:
+	var plan := TaxiRide.plan(player.global_position, GameData.city, 20.0, 70.0, true)
+	if plan.is_empty():
+		return false
+	for shift: float in [0.0, 7.0, -7.0, 14.0, -14.0]:
+		var at: Vector3 = plan.base + plan.heading * (float(plan.here) + shift) + plan.kerb * float(plan.side)
+		if get_tree().get_nodes_in_group("vehicle").any(func(node: Node) -> bool: return (node as Node3D).global_position.distance_to(at) < 6.0):
+			continue
+		var car := (load("res://scenes/vehicles/car.tscn") as PackedScene).instantiate() as SoleraCar
+		car.model_id = "berlina"
+		car.role = "gift"
+		car.paint = Color.from_hsv(randf(), 0.5, 0.6)
+		car.position = at + Vector3.UP * 0.5
+		car.rotation.y = atan2(-plan.heading.x, -plan.heading.z)
+		get_parent().add_child(car)
+		return true
+	return false
 
 
 # --- Gente, servicios y animales ---------------------------------------------

@@ -33,7 +33,7 @@ Luego ábrela con clic derecho → Abrir.
 | Mover | WASD |
 | Cámara | Ratón (se captura al jugar) |
 | Zoom | Rueda |
-| Correr | Shift (gasta aire) |
+| Correr | Shift mantenido, o un toque para seguir corriendo hasta pararte (gasta aire) |
 | Saltar | Espacio |
 | Hablar, subir o bajar del coche, del tren, del ómnibus o del subterráneo, comer o dormir | E |
 | Móvil HILO | H, y E sobre un nudo |

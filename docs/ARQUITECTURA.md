@@ -225,6 +225,15 @@ Las mallas son diseño propio y salen de `tools/make_vehicles.py` (numpy y Pillo
 - Un delito tuyo a la vista de una patrulla sube la búsqueda, y la patrulla corre detrás de ti.
 - `Combatant.embody` y `give_back` pasan a un vecino al cuerpo de acción y de vuelta, con su misma cara.
 
+## Pedir cosas a HILO y correr
+
+- Todo lo que HILO sabe hacer está en `actions` de `data/director.json`: `pattern` (qué palabras lo activan), `cost`, `chaos` y `example` (sale como botón en el panel de la T).
+- `DirectorReader.read_all()` parte una frase en varias peticiones, tres como mucho. `_named()` reconoce los nombres de los vecinos.
+- `WorldEvents.run()` ejecuta cada acción. Lo que afecta a los vecinos pasa por `Neighbors.asked()`.
+- Las necesidades bajas quitan un 15 % de velocidad, pero nunca impiden correr. Solo se para al quedarse sin aire.
+- `Player.boost` son los segundos que quedan de ir más rápido. Un coche con `role = "gift"` es del jugador: cogerlo no es delito.
+- `GraphicsSettings.brightness` es el brillo del menú de pausa. No cambia el perfil de gráficos.
+
 ## Vida de la calle
 
 Todo se ajusta en `data/street_life.json`: frases, tiempos, distancias y tráfico.

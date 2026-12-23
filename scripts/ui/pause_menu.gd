@@ -99,6 +99,15 @@ func _build() -> void:
 		preset_button.add_item(str(GraphicsSettings.resolve(id).get("label", id)))
 	preset_button.item_selected.connect(_on_preset)
 	_vbox(graphics_panel).add_child(preset_button)
+	_vbox(graphics_panel).add_child(_caption(GameData.t("brightness")))
+	var glow := HSlider.new()
+	glow.min_value = 0.5
+	glow.max_value = 1.4
+	glow.step = 0.05
+	glow.custom_minimum_size = Vector2(280, 24)
+	glow.set_value_no_signal(GraphicsSettings.brightness)
+	glow.value_changed.connect(func(v: float) -> void: GraphicsSettings.set_brightness(v))
+	_vbox(graphics_panel).add_child(glow)
 	_vbox(graphics_panel).add_child(_caption(GameData.t("resolution_scale")))
 	scale_slider = HSlider.new()
 	scale_slider.min_value = 0.5

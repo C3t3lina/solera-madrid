@@ -6,12 +6,12 @@ func run(_tree: SceneTree) -> Array:
 	Economy.reset()
 	var before := Needs.hunger
 	Needs.apply_minutes(12.0)
-	out.append(TestUtil.check("hambre_baja_con_el_reloj", Needs.hunger < before - 4.0, str(Needs.hunger)))
-	out.append(TestUtil.check("energia_baja_con_el_reloj", Needs.energy < 82.0 - 3.0, str(Needs.energy)))
+	out.append(TestUtil.check("hambre_baja_con_el_reloj", Needs.hunger < before - 1.0, str(Needs.hunger)))
+	out.append(TestUtil.check("energia_baja_con_el_reloj", Needs.energy < 82.0 - 0.5, str(Needs.energy)))
 	Needs.hunger = 12.0
 	Needs.energy = 40.0
 	Needs.down = false
-	out.append(TestUtil.check("correr_menos_con_hambre", Needs.move_factor() < 0.7, str(Needs.move_factor())))
+	out.append(TestUtil.check("correr_menos_con_hambre", Needs.move_factor() < 1.0, str(Needs.move_factor())))
 	Needs.hunger = 0.0
 	Needs.energy = 50.0
 	Needs.down = false
@@ -39,7 +39,7 @@ func run(_tree: SceneTree) -> Array:
 	var bought := Needs.buy_next()
 	out.append(TestUtil.check("amueblar_piso", bought == "cama" and Needs.owned.has("cama"), bought))
 	Needs.hygiene = 10.0
-	out.append(TestUtil.check("aseo_bajo_frena", Needs.move_factor() < 0.7, str(Needs.move_factor())))
+	out.append(TestUtil.check("aseo_bajo_frena", Needs.move_factor() < 1.0, str(Needs.move_factor())))
 	Needs.reset()
 	Economy.reset()
 	var hour := GameClock.hour

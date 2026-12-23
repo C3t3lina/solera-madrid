@@ -19,6 +19,11 @@ var _shot_cd := 0.0
 var _melee_cd := 0.0
 var _bob := 0.0
 var _step_wait := 0.0
+## Segundos que quedan de ir más rápido de lo normal.
+var boost := 0.0
+var _run_tap := 9.0
+var _run_locked := false
+var _winded := false
 var _pet: Animal
 var _pet_left := 0.0
 var cam: Camera3D
@@ -129,6 +134,25 @@ func _physics_process(delta: float) -> void:
 		_try_enter_or_talk()
 
 
+## Mayús mantenido corre. Un toque corto lo deja puesto hasta que te pares, para jugar con una mano.
+func _wants_to_run(delta: float) -> bool:
+	if _winded:
+		# Sin aire se recupera andando unos segundos, aunque sigas apretando.
+		_winded = stamina < max_stamina * 0.3
+		return false
+	if Input.is_action_just_pressed("run"):
+		_run_tap = 0.0
+	_run_tap += delta
+	if Input.is_action_just_released("run") and _run_tap < 0.28:
+		_run_locked = not _run_locked
+	if Input.get_vector("move_left", "move_right", "move_forward", "move_back").length() < 0.1:
+		_run_locked = false
+	if stamina <= 0.0:
+		_winded = true
+		_run_locked = false
+	return Input.is_action_pressed("run") or _run_locked
+
+
 func _on_foot(delta: float) -> void:
 	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var wish := Basis(Vector3.UP, yaw) * Vector3(input.x, 0.0, input.y)
@@ -136,13 +160,14 @@ func _on_foot(delta: float) -> void:
 		velocity = Vector3.ZERO
 		move_and_slide()
 		return
-	var running := Input.is_action_pressed("run") and wish.length() > 0.1 and stamina > 0.2 and Needs.move_factor() > 0.7
+	var running := _wants_to_run(delta) and wish.length() > 0.1 and stamina > 0.0
 	var speed := GameData.num("player.run_speed", 6.25) if running else GameData.num("player.walk_speed", 3.05)
-	speed *= Needs.move_factor()
+	speed *= Needs.move_factor() * (1.6 if boost > 0.0 else 1.0)
+	boost = maxf(0.0, boost - delta)
 	if running:
 		stamina = maxf(0.0, stamina - delta)
 		Needs.note_run(delta)
-	elif not Input.is_action_pressed("run"):
+	else:
 		stamina = minf(max_stamina, stamina + delta * GameData.num("player.stamina_regen_per_second", 1.6))
 	if wish.length() > 0.05:
 		wish = wish.normalized()

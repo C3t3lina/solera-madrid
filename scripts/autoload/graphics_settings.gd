@@ -3,6 +3,8 @@ extends Node
 
 var current: Dictionary = {}
 var preset_id: String = "alto"
+## Brillo a gusto de quien juega. No cambia el perfil de gráficos.
+var brightness := 1.0
 var settings_path: String = "user://solera_graphics.cfg"
 
 func _ready() -> void:
@@ -60,6 +62,11 @@ func set_override(key: String, value) -> void:
 	current[key] = value
 	preset_id = "custom"
 	apply_current()
+	_save_user_overrides()
+
+
+func set_brightness(value: float) -> void:
+	brightness = value
 	_save_user_overrides()
 
 
@@ -186,6 +193,7 @@ func _load_user_overrides() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(settings_path) != OK:
 		return
+	brightness = clampf(float(cfg.get_value("graphics", "brightness", 1.0)), 0.5, 1.4)
 	preset_id = str(cfg.get_value("graphics", "preset", preset_id))
 	if preset_id == "custom":
 		var stored = cfg.get_value("graphics", "current", {})
@@ -199,4 +207,5 @@ func _save_user_overrides() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("graphics", "preset", preset_id)
 	cfg.set_value("graphics", "current", current)
+	cfg.set_value("graphics", "brightness", brightness)
 	cfg.save(settings_path)

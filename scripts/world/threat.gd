@@ -123,6 +123,19 @@ func _keep_guards(delta: float) -> void:
 		return
 
 
+## Dos patrullas cambian la ronda y se acercan.
+func come_here(at: Vector3) -> bool:
+	var free := guards.filter(func(one: Variant) -> bool: return is_instance_valid(one) and one.alive() and one.mode == "calma")
+	if free.is_empty() or fighting():
+		return false
+	free.sort_custom(func(a: Combatant, b: Combatant) -> bool: return a.global_position.distance_squared_to(at) < b.global_position.distance_squared_to(at))
+	for guard: Combatant in free.slice(0, 2):
+		guard.post = at
+		guard._goal = at
+		guard._left = 12.0
+	return true
+
+
 func _guard_down(_who: Combatant, by_player: bool) -> void:
 	if not by_player:
 		fallen_guards += 1

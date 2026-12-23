@@ -64,8 +64,8 @@ func begin() -> void:
 	reset()
 	Economy.reset()
 	Needs.reset()
-	Needs.hygiene = 34.0
-	Needs.hunger = 52.0
+	Needs.hygiene = 48.0
+	Needs.hunger = 62.0
 	Bonds.reset()
 	MissionManager.reset()
 	Wanted.reset()

@@ -37,7 +37,9 @@ func _apply(hour: float) -> void:
 		env.ambient_light_sky_contribution = 0.85 if gi_on else 1.0
 		env.tonemap_mode = Environment.TONE_MAPPER_AGX
 		var preset_exposure := float(GraphicsSettings.current.get("exposure", 1.0))
-		env.tonemap_exposure = DayCycle.exposure(hour) * preset_exposure
+		# Con iluminación global el suelo claro rebota mucha luz: de día se cierra un poco el diafragma.
+		var glare := lerpf(0.84, 1.0, night) if gi_on else 1.0
+		env.tonemap_exposure = DayCycle.exposure(hour) * preset_exposure * glare * GraphicsSettings.brightness
 		var grade: Dictionary = DayCycle.grade(hour)
 		env.adjustment_enabled = true
 		env.adjustment_brightness = float(grade.get("brightness", 1.0))

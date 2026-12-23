@@ -9,7 +9,8 @@ static func any_within(distances: Array, radius: float) -> bool:
 
 
 static func theft_is_illegal(role: String, mission_active_for_vehicle: bool) -> bool:
-	if role == "mission" and mission_active_for_vehicle:
+	# El que te trae HILO es tuyo.
+	if role == "gift" or role == "mission" and mission_active_for_vehicle:
 		return false
 	return true
 

@@ -157,7 +157,7 @@ func _ai(tree: SceneTree, out: Array) -> void:
 	for bad: Dictionary in [{"kind": "action", "id": "borrar_partida", "param": "user://"}, {"kind": "action", "id": "hora", "param": "OS.execute('rm')"}, {"kind": "impossible", "id": "../../etc"}]:
 		_free()
 		fake.replies = [_said(bad)]
-		Director.ask("haz algo raro")
+		Director.ask("apetece penumbra")
 		await _wait_ai(tree, fake)
 		_check(out, "motor_rechaza_" + str(bad.id), not said.back().ok and said.back().code == "P3" and Hilo.charge == 100.0, str(said.back()))
 	# 3. La seguridad va antes: la frase prohibida ni siquiera llega a la IA.
@@ -234,7 +234,7 @@ func _rules(out: Array) -> void:
 	_check(out, "descanso", not Director.ask("Que amanezca").ok and GameClock.hour > 22.0)
 	_free()
 	Director.ask("Que amanezca")
-	_check(out, "repetir_encarece", Director.cost_of(Director.action_data("hora")) > 40.0)
+	_check(out, "repetir_encarece", Director.cost_of(Director.action_data("hora")) > float(Director.action_data("hora").cost))
 	_free()
 	Hilo.charge = 1.0
 	_check(out, "sin_carga_no_hay_trato", not Director.ask("Que la vecina confíe en mí").ok and Bonds.score_of("vecina_teja") == 36)

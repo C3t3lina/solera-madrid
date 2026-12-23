@@ -70,11 +70,20 @@ func ask(raw: String) -> Dictionary:
 		return _answer(false, str(rejected.code), str(rejected.text))
 	if ai.busy:
 		return _answer(false, "", _text("thinking"))
-	var proposal := DirectorReader.read(phrase)
+	var proposals := DirectorReader.read_all(phrase)
+	var proposal := proposals[0]
 	# Lo que ya se entiende no espera a la IA. Solo se le consulta lo desconocido.
 	if str(proposal.kind) == "unknown" and ai.ask(phrase):
 		return _answer(true, "", _text("thinking"))
-	return submit(proposal)
+	var reply := submit(proposal)
+	# El resto de la misma frase no espera el descanso entre peticiones.
+	for i in range(1, proposals.size()):
+		if not bool(reply.get("ok", false)):
+			break
+		_ready_at = now
+		var next := submit(proposals[i])
+		reply = _answer(bool(next.ok), str(next.code), "%s %s" % [reply.text, next.text])
+	return reply
 
 
 func _on_ai(proposal: Dictionary) -> void:
@@ -111,8 +120,10 @@ func problem(proposal: Dictionary) -> Dictionary:
 		return {"code": "P3", "text": _text("unknown")}
 	var value := str(proposal.get("param", ""))
 	var options: Dictionary = entry.get("options", {})
-	if value != "" and not options.has(value) and value != str(entry.get("default", "")):
+	if value != "" and str(entry.get("param", "")) != "resident" and not options.has(value) and value != str(entry.get("default", "")):
 		return {"code": "P3", "text": _text("unknown")}
+	if str(entry.get("param", "")) == "resident" and not _lives_here(value):
+		return {"code": "P3", "text": _text("nobody")}
 	if value == "" and str(entry.get("param", "")) in ["person", "hour"]:
 		return {"code": "P3", "text": _text("whom") if entry.param == "person" else _text("unknown")}
 	if entry.id == "encargo" and not job.is_empty():
@@ -123,6 +134,11 @@ func problem(proposal: Dictionary) -> Dictionary:
 	if Hilo.charge < cost:
 		return {"code": "", "text": _text("no_charge") % ceili(cost)}
 	return {}
+
+
+func _lives_here(name: String) -> bool:
+	var town := get_tree().get_first_node_in_group("neighbors") as Neighbors
+	return town != null and town.residents.any(func(one: Resident) -> bool: return one.name == name and not one.away)
 
 
 func action_data(id: String) -> Dictionary:
@@ -182,6 +198,9 @@ func _action(proposal: Dictionary) -> Dictionary:
 			done = true
 		_:
 			done = _world(str(entry.id), {"value": str(proposal.param), "seconds": float(entry.get("seconds", 0))})
+			var said: Dictionary = _value("text.done")
+			if said.has(str(entry.id)):
+				text = str(said[str(entry.id)])
 			if done and str(entry.id) == "animales":
 				text = str(_value("arrivals." + str(proposal.param))) % int(get_tree().get_first_node_in_group("world_events").get("arrived"))
 	if not done:

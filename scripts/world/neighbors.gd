@@ -1024,3 +1024,76 @@ func murmur(one: Resident) -> String:
 	var pool: Array = lines[act] if lines.has(act) and randf() < 0.6 else lines[one.state()]
 	var other := by_id(str(one.plan.get("with", "")))
 	return str(pool.pick_random()).replace("{el}", other.name if other != null else "esa gente")
+
+
+## Lo que pide HILO a la gente. Es un empujón: después cada cual sigue a lo suyo.
+func asked(what: String, name: String = "") -> bool:
+	var player := _player()
+	if player == null or not map.ready:
+		return false
+	if what == "vecino":
+		return _call_resident(name, player)
+	# Quien esté en casa o trabajando también se asoma.
+	var close := _outside(player, 90.0)
+	match what:
+		"fiesta":
+			if close.is_empty():
+				return false
+			start_party(close[0])
+			for one: Resident in close.slice(0, int(rules().party.guests)):
+				one.waits.erase("fiesta")
+				var spot := _place("fiesta", one.body.global_position)
+				if spot != Vector3.INF:
+					begin(one, {"act": "fiesta", "score": 95.0, "at": spot, "with": ""})
+			return true
+		"gente":
+			var came := 0
+			for one: Resident in close.slice(0, 9):
+				var turn := randf() * TAU
+				var spot := map.snap(player.global_position + Vector3(cos(turn), 0, sin(turn)) * randf_range(4.0, 10.0))
+				if spot != Vector3.INF and begin(one, {"act": "pasear", "score": 80.0, "at": spot, "with": ""}):
+					came += 1
+			return came > 0
+		"rina", "pareja":
+			if close.size() < 2:
+				return false
+			var a: Resident = close[0]
+			var b: Resident = close[1]
+			b.body.global_position = a.body.global_position + Vector3(1.6, 0, 0) if a.body.global_position.distance_to(b.body.global_position) > 30.0 else b.body.global_position
+			if what == "rina":
+				a.bonds[b.id] = 6.0
+				b.bonds[a.id] = 6.0
+				return start_brawl(a, b)
+			a.bonds[b.id] = 96.0
+			b.bonds[a.id] = 96.0
+			tell("pareja", a, b)
+			chat(a, b, "amigos")
+			return true
+		"sorpresa":
+			return pulse() != ""
+	return false
+
+
+func _outside(player: Node3D, radius: float) -> Array:
+	for one in residents:
+		if one.indoors and not one.away and one.body.global_position.distance_to(player.global_position) < radius:
+			_come_out(one)
+			one.needs.sueno = minf(one.needs.sueno, 50.0)
+	var close := _near(radius)
+	close.sort_custom(func(a: Resident, b: Resident) -> bool: return a.body.global_position.distance_squared_to(player.global_position) < b.body.global_position.distance_squared_to(player.global_position))
+	return close
+
+
+func _call_resident(name: String, player: Node3D) -> bool:
+	for one in residents:
+		if one.name != name or one.away:
+			continue
+		if one.indoors:
+			_come_out(one)
+		if not _around(one):
+			one.plan = {}
+			if not bool(one.body.call("is_free")):
+				return false
+		one.opinion = maxf(one.opinion, 45.0)
+		return begin(one, {"act": "saludar", "score": 130.0, "at": player.global_position, "with": ""})
+	return false

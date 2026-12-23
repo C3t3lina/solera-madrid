@@ -88,13 +88,14 @@ func _process(delta: float) -> void:
 	for line: Control in [prompt_label, toast_label, objective_label, start_label]:
 		line.visible = line.visible and not talking
 	if not talking:
-		objective_label.visible = true
+		objective_label.visible = objective_label.text != ""
 	stars.visible = Wanted.level > 0
 	stars.queue_redraw()
 	minimap.queue_redraw()
 	if Input.is_action_just_pressed("debug_fps"):
 		fps_label.visible = not fps_label.visible
 	mood_label.text = GameFlow.story.mood_line()
+	mood_label.visible = mood_label.text != ""
 	var fps := Engine.get_frames_per_second()
 	fps_label.text = "%d %s" % [fps, GameData.t("fps")]
 	fps_label.add_theme_color_override("font_color", Color(0.5, 0.85, 0.5) if fps >= 45 else (VisualStyle.color("lamp") if fps >= 28 else VisualStyle.color("danger")))
@@ -217,6 +218,10 @@ func _build() -> void:
 	fps_label = _corner_label(root, 124, 26, VisualStyle.color("text"))
 	mood_label = _label(root, Vector2.ZERO, 15)
 	mood_label.add_theme_color_override("font_color", VisualStyle.color("mood").lightened(0.35))
+	# Fondo oscuro: sobre el suelo claro, a pleno sol, las letras no se leían.
+	mood_label.add_theme_stylebox_override("normal", _shade())
+	objective_label.add_theme_stylebox_override("normal", _shade())
+	fps_label.add_theme_stylebox_override("normal", _shade())
 	_pin_bottom_left(mood_label, Rect2(MAP_MARGIN, -MAP_MARGIN - MAP_SIZE.y - 106.0, 340, 22))
 
 
@@ -251,6 +256,17 @@ func _corner_label(parent: Control, top: float, font_size: int, tint: Color) -> 
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	label.add_theme_color_override("font_color", tint)
 	return label
+
+
+func _shade() -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = VisualStyle.color("panel", 0.62)
+	box.set_corner_radius_all(6)
+	box.content_margin_left = 10
+	box.content_margin_right = 10
+	box.content_margin_top = 3
+	box.content_margin_bottom = 3
+	return box
 
 
 func _toast_box() -> StyleBoxFlat:

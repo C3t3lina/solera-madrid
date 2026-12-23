@@ -25,6 +25,8 @@ func run(tree: SceneTree) -> Array:
 	await _talk(tree, out, town)
 	_initiative(tree, out, town)
 	_help(out)
+	_hilo(tree, out, town)
+	await _run(tree, out)
 	_save(out, town)
 	city.queue_free()
 	await tree.process_frame
@@ -326,3 +328,68 @@ func _help(out: Array) -> void:
 		watch.note_second(60.0)
 	_check(out, "si_va_fluido_no_toca_nada", watch.note_second(60.0) == "" and watch.average() == 60.0)
 	watch.free()
+
+
+## Lo que Eduardo le pidió a HILO y no hacía, y todo lo nuevo.
+func _hilo(tree: SceneTree, out: Array, town: Neighbors) -> void:
+	var player := tree.get_first_node_in_group("player") as CharacterBody3D
+	player.global_position = Vector3(-40, 0.2, 30)
+	GameFlow.story._cool = 0.0
+	GameClock.set_hour(18.0)
+	_check(out, "entiende_un_sol", DirectorReader.read("que haga un sol espectacular").get("id", "") == "sol")
+	_check(out, "entiende_dos_cosas", DirectorReader.read_all("que llueva y que vengan perros").map(func(item: Dictionary) -> String: return str(item.id)) == ["tormenta", "animales"])
+	var who := town.residents[3]
+	_check(out, "entiende_nombres", DirectorReader.read("que venga %s" % who.name).get("param", "") == who.name)
+	var failed: Array = []
+	for phrase: String in ["que haga sol", "dame dinero", "dame de comer", "cúrame", "que corra más rápido", "dame un coche", "que venga la gente", "que haya una fiesta", "que se enamoren dos vecinos", "que se peleen dos vecinos", "que venga %s" % who.name]:
+		for one in town.residents:
+			_blank(one)
+			one.away = false
+			if one.indoors:
+				town._come_out(one)
+			one.body.call("disengage")
+			(one.body.get("brain") as PedestrianBrain).state = "wander"
+		for i in 6:
+			town.residents[i].body.global_position = Vector3(-46 + i * 2.0, 0.2, 36)
+		town.brawl = {}
+		Hilo.charge = Hilo.charge_max
+		Director._ready_at = 0.0
+		var reply := Director.ask(phrase)
+		if not bool(reply.get("ok", false)):
+			failed.append([phrase, reply.get("text", "")])
+	_check(out, "hilo_hace_lo_que_pides", failed.is_empty(), str(failed))
+	_check(out, "quien_llamas_viene", str(who.plan.get("act", "")) == "saludar", str(who.plan))
+	_check(out, "el_coche_es_tuyo", tree.get_nodes_in_group("vehicle").any(func(node: Node) -> bool: return node.get("role") == "gift") and not WitnessQuery.theft_is_illegal("gift", false))
+	_check(out, "nombres_que_no_existen", not bool(Director.submit({"kind": "action", "id": "vecino", "param": "Nadie"}).get("ok", true)))
+	town.brawl = {}
+	Director.reset()
+
+
+## Con hambre también se corre: antes el juego lo impedía sin decir por qué.
+func _run(tree: SceneTree, out: Array) -> void:
+	var player := tree.get_first_node_in_group("player") as CharacterBody3D
+	player.global_position = Vector3(-60, 0.2, 40)
+	player.set("boost", 0.0)
+	player.set("yaw", 0.0)
+	Needs.hunger = 5.0
+	Needs.energy = 60.0
+	Needs.hygiene = 5.0
+	GameFlow.story._cool = 0.0
+	player.set("stamina", player.get("max_stamina"))
+	Input.action_press("run")
+	Input.action_press("move_forward")
+	for _i in 25:
+		await tree.physics_frame
+	var fast := Vector2(player.velocity.x, player.velocity.z).length()
+	Input.action_release("run")
+	for _i in 25:
+		await tree.physics_frame
+	var slow := Vector2(player.velocity.x, player.velocity.z).length()
+	Input.action_release("move_forward")
+	_check(out, "con_hambre_tambien_corres", fast > 4.8 and slow < 3.2, "%.1f %.1f" % [fast, slow])
+	var start := Needs.hunger
+	Needs.hunger = 62.0
+	Needs.apply_minutes(180.0)
+	_check(out, "el_hambre_da_tiempo_a_jugar", Needs.hunger > 35.0, "%.0f" % Needs.hunger)
+	Needs.hunger = start
+	await tree.physics_frame
