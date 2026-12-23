@@ -121,6 +121,11 @@ func _physics_process(delta: float) -> void:
 		if taxi != null and taxi.can_board(self):
 			taxi.board(self)
 			return
+		# El coche que te ha traído HILO o el del encargo va antes que cualquier charla.
+		var mine := _car_beside()
+		if mine != null and _is_mine(mine):
+			_enter_car(mine)
+			return
 		if try_pet():
 			return
 		var close := _nearest_talk(2.4)
@@ -333,17 +338,34 @@ func _leave_transit() -> void:
 	EventBus.toast_requested.emit("Bajas en %s." % where)
 
 
-func _try_enter_or_talk() -> void:
+## El coche que tienes al lado. Si hay varios, primero el tuyo.
+func _car_beside() -> SoleraCar:
 	var best: SoleraCar = null
-	var best_d := GameData.num("vehicle.enter_distance", 2.9)
+	var best_d := INF
 	for node in get_tree().get_nodes_in_group("vehicle"):
-		if not node is SoleraCar:
+		var near := node as SoleraCar
+		if near == null or not near.can_enter(self):
 			continue
-		var dist := Vector2(global_position.x, global_position.z).distance_to(Vector2(node.global_position.x, node.global_position.z))
-		if dist < best_d and node.can_enter(self):
-			best = node
+		var dist := near.gap_to(global_position) - (10.0 if _is_mine(near) else 0.0)
+		if dist < best_d:
+			best = near
 			best_d = dist
-	if best != null:
+	return best
+
+
+func _is_mine(which: SoleraCar) -> bool:
+	return not WitnessQuery.theft_is_illegal(which.role, MissionManager.mission_vehicle_is_legal(which.model_id))
+
+
+## Alguien se ha parado a hablar contigo: no es momento de llevarte el coche de otro.
+func _someone_waits() -> bool:
+	var town := get_tree().get_first_node_in_group("neighbors") as Neighbors
+	return town != null and town.waiting_for(self)
+
+
+func _try_enter_or_talk() -> void:
+	var best := _car_beside()
+	if best != null and not _someone_waits():
 		_enter_car(best)
 		return
 	var person := _nearest_talk(2.4)
@@ -366,11 +388,14 @@ func interact_hint() -> String:
 		return "E  Separarlos"
 	if crimes != null and crimes.near_clue(global_position) >= 0:
 		return "E  Buscar pistas"
-	if _nearest_pet() != null:
-		return "E  " + GameData.t("pet")
 	var taxi := _my_taxi()
 	if taxi != null and taxi.can_board(self):
 		return "E  Subir al taxi"
+	var beside := _car_beside()
+	if beside != null and _is_mine(beside):
+		return "E  Subir al coche"
+	if _nearest_pet() != null:
+		return "E  " + GameData.t("pet")
 	var waiting := _nearest_talk(2.4)
 	if waiting != null and not GameFlow.story.pending_talk(str(waiting.get("character_id"))).is_empty():
 		return "E  Hablar"
@@ -397,6 +422,8 @@ func interact_hint() -> String:
 		return "E  Favor"
 	if _near_marker("piso", 3.4):
 		return "E  Descansar"
+	if beside != null and not _someone_waits():
+		return "E  Robar el coche"
 	var person := _nearest_talk(2.4)
 	if person != null:
 		Bonds.focus_id = str(person.get("character_id"))

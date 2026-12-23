@@ -2,6 +2,8 @@ class_name Resident
 extends RefCounted
 ## Una vecina o un vecino: quién es, qué necesita, a quién quiere y qué recuerda de ti.
 
+## Hasta cuándo sigue viniendo porque lo has llamado tú.
+var called_until := 0.0
 var id := ""
 var name := ""
 var woman := false

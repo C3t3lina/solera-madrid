@@ -231,6 +231,8 @@ Las mallas son diseño propio y salen de `tools/make_vehicles.py` (numpy y Pillo
 - `DirectorReader.read_all()` parte una frase en varias peticiones, tres como mucho. `_named()` reconoce los nombres de los vecinos.
 - `WorldEvents.run()` ejecuta cada acción. Lo que afecta a los vecinos pasa por `Neighbors.asked()`.
 - Las necesidades bajas quitan un 15 % de velocidad, pero nunca impiden correr. Solo se para al quedarse sin aire.
+- Quien llamas entra en el piso. Si la puerta está cerrada u ocupada, `_wait_at_door()` lo deja fuera (`stage` = `espera`) y avisa.
+- La E mira primero `_car_beside()`: tu coche va antes que las charlas. El de otro, solo si nadie se ha parado a hablarte. El aviso dice «Subir» o «Robar».
 - `Player.boost` son los segundos que quedan de ir más rápido. Un coche con `role = "gift"` es del jugador: cogerlo no es delito.
 - `GraphicsSettings.brightness` es el brillo del menú de pausa. No cambia el perfil de gráficos.
 

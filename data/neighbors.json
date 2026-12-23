@@ -5,6 +5,8 @@
   "pulse_seconds": [9, 16],
   "pulse_radius": 42,
   "murmur_seconds": [4, 8],
+  "door_wait": 45,
+  "door_line": "%s te espera en la puerta.",
   "party": {"hours": [16, 23], "seconds": 100, "guests": 9},
   "needs_per_minute": {"hambre": 0.19, "sueno": 0.085, "compania": 0.55},
   "opinion": {"start": 50, "avoid": 28, "friend": 54, "gift": 74, "report": 22},

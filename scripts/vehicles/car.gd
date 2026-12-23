@@ -44,7 +44,13 @@ func _ready() -> void:
 func can_enter(actor: Node3D) -> bool:
 	if driver != null or wrecked:
 		return false
-	return _flat(global_position).distance_to(_flat(actor.global_position)) <= GameData.num("vehicle.enter_distance", 2.9)
+	return _flat(global_position).distance_to(_flat(actor.global_position)) <= GameData.num("vehicle.enter_distance", 2.9) or gap_to(actor.global_position) <= GameData.num("vehicle.enter_gap", 1.2)
+
+
+## Metros hasta la chapa, no hasta el centro: junto al morro también estás al lado.
+func gap_to(at: Vector3) -> float:
+	var here := to_local(at)
+	return Vector2(maxf(0.0, absf(here.x) - 0.95), maxf(0.0, absf(here.z) - 2.25)).length()
 
 
 func enter(actor: Node) -> bool:

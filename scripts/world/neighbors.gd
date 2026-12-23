@@ -250,7 +250,7 @@ func _stroll(one: Resident) -> Vector3:
 		if gap > 16.0 and gap < 175.0:
 			var turn := randf() * TAU
 			var near := map.snap(player.global_position + Vector3(cos(turn), 0, sin(turn)) * randf_range(6.0, 18.0))
-			if near != Vector3.INF and not CityLayout.on_carriageway(GameData.city, near):
+			if near != Vector3.INF and not in_flat(near) and not CityLayout.on_carriageway(GameData.city, near):
 				return near
 	var route: PackedVector3Array = (one.body.get("brain") as PedestrianBrain).route
 	if route.size() < 2:
@@ -335,6 +335,9 @@ func _drop(one: Resident, rest: float = 25.0) -> void:
 # --- Hacer -------------------------------------------------------------------
 
 func _carry_on(one: Resident, delta: float) -> void:
+	# Si algo distrae a quien has llamado, retoma el camino en cuanto puede.
+	if _now < one.called_until and str(one.plan.get("act", "")) != "saludar" and is_instance_valid(one.body) and not one.indoors and not one.away and bool(one.body.call("is_free")) and _player() != null and not _come_to(one, _player()):
+		one.called_until = 0.0
 	if one.plan.is_empty() or not is_instance_valid(one.body):
 		return
 	var act := str(one.plan.act)
@@ -357,6 +360,10 @@ func _carry_on(one: Resident, delta: float) -> void:
 		_walk(one, act, delta)
 		return
 	one.plan.left -= delta
+	if str(one.plan.stage) == "espera" and _player() != null and _player().global_position.distance_to(one.body.global_position) < 3.0:
+		one.plan.left = float(rules().acts[act].seconds)
+		_reach(one, act, _player())
+		return
 	if act == "contigo" and _player() != null and _player().global_position.distance_to(one.body.global_position) < 5.0:
 		_treat(one)
 		return
@@ -371,16 +378,29 @@ func _walk(one: Resident, act: String, delta: float) -> void:
 	one.plan.moved += delta
 	if float(one.plan.moved) > 5.0:
 		if me.distance_to(one.plan.last) < 0.8:
+			# A quien has llamado tú no se rinde: si no puede pasar, espera en la puerta.
+			if bool(one.plan.get("hurry", false)) and _wait_at_door(one):
+				return
 			_drop(one, 30.0)
 			return
 		one.plan.last = me
 		one.plan.moved = 0.0
+	if bool(one.plan.get("porch", false)) and _player() != null and me.distance_to(_player().global_position) > 2.4:
+		if bool(one.body.call("at_spot")):
+			one.plan.stage = "espera"
+			one.plan.left = float(rules().door_wait)
+			one.called_until = 0.0
+			one.body.call("engage", "plan", me, CityLayout.marker_position(GameData.city, "piso"))
+		return
 	if act in FOLLOW:
 		var target := _target(one)
 		if target == null or float(one.plan.age) > 110.0:
 			_drop(one, 40.0)
 			return
-		if me.distance_to(target.global_position) < 2.2:
+		if bool(one.plan.get("hurry", false)) and target == _player() and in_flat(target.global_position) and (Needs.flat_locked or _door_blocked(one)) and not in_flat(me) and me.distance_to(target.global_position) < 9.0 and _wait_at_door(one):
+			return
+		# Dentro del piso entra del todo, para no quedarse tapando la puerta.
+		if me.distance_to(target.global_position) < (1.5 if bool(one.plan.get("hurry", false)) and in_flat(target.global_position) else 2.2):
 			_reach(one, act, target)
 			return
 		if target.global_position.distance_to(one.plan.at) > 3.0:
@@ -407,6 +427,7 @@ func _target(one: Resident) -> Node3D:
 func _reach(one: Resident, act: String, target: Node3D) -> void:
 	if act in ["saludar", "pedir"]:
 		one.plan.stage = "estar"
+		one.called_until = 0.0
 		one.body.call("engage", "plan", one.body.global_position, target.global_position)
 		var life := _life()
 		if life != null:
@@ -1100,8 +1121,13 @@ func _call_resident(name: String, player: Node3D) -> bool:
 		# Aparece a tu espalda si está lejos, y viene a paso ligero.
 		_bring(one, player, 30.0, 16.0, PI)
 		_pin(one, 60.0)
-		return begin(one, {"act": "saludar", "score": 130.0, "at": player.global_position, "with": "", "hurry": true})
+		one.called_until = _now + 60.0
+		return _come_to(one, player)
 	return false
+
+
+func _come_to(one: Resident, player: Node3D) -> bool:
+	return begin(one, {"act": "saludar", "score": 130.0, "at": player.global_position, "with": "", "hurry": true})
 
 
 ## Acerca a alguien que está a más de `far` metros. `turn` es la dirección respecto a donde miras: 0 delante, PI detrás.
@@ -1120,3 +1146,37 @@ func _pin(one: Resident, seconds: float) -> void:
 	var events_node := get_tree().get_first_node_in_group("world_events")
 	if events_node != null:
 		events_node.call("pin", one.body, seconds)
+
+
+# --- Visitas al piso ---------------------------------------------------------
+
+func in_flat(at: Vector3) -> bool:
+	var home := CityLayout.marker_position(GameData.city, "piso")
+	return home != Vector3.ZERO and absf(at.x - home.x) < 3.2 and absf(at.z - home.z) < 2.5
+
+
+## Hay otra persona ocupando el hueco de la puerta.
+func _door_blocked(one: Resident) -> bool:
+	var door := CityLayout.marker_position(GameData.city, "piso") + Vector3(3.2, 0, 0)
+	return residents.any(func(other: Resident) -> bool: return other != one and not other.indoors and is_instance_valid(other.body) and str(other.plan.get("stage", "")) != "ir" and other.body.global_position.distance_to(door) < 1.3)
+
+
+## No puede pasar: se queda a un lado de la entrada y te avisa.
+func _wait_at_door(one: Resident) -> bool:
+	var player := _player()
+	if player == null or bool(one.plan.get("porch", false)) or not in_flat(player.global_position):
+		return false
+	var home := CityLayout.marker_position(GameData.city, "piso")
+	var side := 1.6 if one.body.global_position.z > home.z else -1.6
+	var spot := map.snap(home + Vector3(5.0, 0, side))
+	one.plan.porch = true
+	if spot == Vector3.INF or map.path(one.body.global_position, spot).is_empty():
+		return false
+	_go(one, spot)
+	EventBus.toast_requested.emit(str(rules().door_line) % one.name)
+	return true
+
+
+## Hay un vecino parado delante del jugador para hablar con él.
+func waiting_for(player: Node3D) -> bool:
+	return residents.any(func(one: Resident) -> bool: return str(one.plan.get("act", "")) in ["saludar", "pedir"] and str(one.plan.get("stage", "")) == "estar" and is_instance_valid(one.body) and one.body.global_position.distance_to(player.global_position) < 2.6)

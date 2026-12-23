@@ -26,6 +26,8 @@ func run(tree: SceneTree) -> Array:
 	_initiative(tree, out, town)
 	_help(out)
 	_hilo(tree, out, town)
+	await _visit(tree, out, town)
+	await _car_first(tree, out, town)
 	await _run(tree, out)
 	_save(out, town)
 	city.queue_free()
@@ -401,4 +403,56 @@ func _run(tree: SceneTree, out: Array) -> void:
 	Needs.apply_minutes(180.0)
 	_check(out, "el_hambre_da_tiempo_a_jugar", Needs.hunger > 35.0, "%.0f" % Needs.hunger)
 	Needs.hunger = start
+	await tree.physics_frame
+
+
+## Llamar a alguien desde el piso: entra. Con la puerta cerrada, espera fuera.
+func _visit(tree: SceneTree, out: Array, town: Neighbors) -> void:
+	var player := tree.get_first_node_in_group("player") as CharacterBody3D
+	var home := CityLayout.marker_position(GameData.city, "piso")
+	player.global_position = home + Vector3(0.5, 0.15, 0.0)
+	for shut: bool in [false, true]:
+		Needs.flat_locked = shut
+		for one in town.residents:
+			_blank(one)
+			one.plan = {}
+			one.body.call("disengage")
+			one.body.global_position = Vector3(-120, 0.2, 60)
+		var who := town.residents[4]
+		who.body.global_position = home + Vector3(12.0, 0.1, 3.0)
+		town.asked("vecino", who.name)
+		var want := "espera" if shut else "estar"
+		for _i in 900:
+			await tree.physics_frame
+			town._carry_on(who, 1.0 / 60.0)
+			if str(who.plan.get("stage", "")) == want:
+				break
+		_check(out, "te_espera_en_la_puerta" if shut else "entra_en_tu_piso", str(who.plan.get("stage", "")) == want and town.in_flat(who.body.global_position) != shut, "%s %s" % [who.plan.get("stage", ""), who.body.global_position])
+		if shut:
+			player.global_position = who.body.global_position + Vector3(1.5, 0, 0)
+			town._carry_on(who, 0.1)
+			_check(out, "al_salir_te_habla", str(who.plan.get("stage", "")) == "estar", str(who.plan))
+			_check(out, "cuenta_como_espera", town.waiting_for(player))
+		town._drop(who, 0.0)
+	Needs.flat_locked = false
+
+
+## Junto a tu coche, la E sube aunque haya gente. El de otro no se roba si alguien te está hablando.
+func _car_first(tree: SceneTree, out: Array, town: Neighbors) -> void:
+	var player := tree.get_first_node_in_group("player") as CharacterBody3D
+	var car := (load("res://scenes/vehicles/car.tscn") as PackedScene).instantiate() as SoleraCar
+	car.role = "gift"
+	car.position = Vector3(-60, 0.6, 40)
+	tree.get_first_node_in_group("world_events").get_parent().add_child(car)
+	await tree.physics_frame
+	var who := town.residents[4]
+	player.global_position = car.global_position + Vector3(0, -0.4, 3.1)
+	who.body.global_position = player.global_position + Vector3(1.2, 0, 0.6)
+	who.plan = {"act": "saludar", "stage": "estar", "score": 130.0, "left": 9.0}
+	_check(out, "tu_coche_va_primero", str(player.call("interact_hint")).contains("Subir al coche"), str(player.call("interact_hint")))
+	car.role = "parked"
+	_check(out, "no_robas_si_te_hablan", not str(player.call("interact_hint")).contains("coche"), str(player.call("interact_hint")))
+	who.plan = {}
+	_check(out, "avisa_de_que_es_robo", str(player.call("interact_hint")).contains("Robar"), str(player.call("interact_hint")))
+	car.queue_free()
 	await tree.physics_frame

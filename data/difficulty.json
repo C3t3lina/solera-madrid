@@ -30,6 +30,7 @@
   },
   "vehicle": {
     "enter_distance": 2.9,
+    "enter_gap": 1.2,
     "engine_force": 4300,
     "brake_force": 16,
     "handbrake_force": 28,
