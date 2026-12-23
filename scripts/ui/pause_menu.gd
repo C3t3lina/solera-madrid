@@ -67,6 +67,11 @@ func _build() -> void:
 	danger.button_pressed = true
 	danger.toggled.connect(func(on: bool) -> void:
 		var threat := get_tree().get_first_node_in_group("threat") as Threat
+		var crimes := get_tree().get_first_node_in_group("crimes") as Crimes
+		if crimes != null:
+			crimes.enabled = on
+			if not on:
+				crimes.stand_down()
 		if threat != null:
 			threat.enabled = on
 			if not on:

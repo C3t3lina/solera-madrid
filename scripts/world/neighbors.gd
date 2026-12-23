@@ -745,7 +745,7 @@ func _treat(one: Resident) -> void:
 ## "Marta busca a Julián porque echa de menos hablar."
 func describe(one: Resident) -> String:
 	if one.away:
-		return "nadie sabe por dónde anda"
+		return one.cover if one.cover != "" else "nadie sabe por dónde anda"
 	if one.plan.is_empty():
 		return "se lo está pensando"
 	var act := str(one.plan.act)

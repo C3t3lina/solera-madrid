@@ -23,6 +23,8 @@ var waits: Dictionary = {}
 var indoors := false
 ## Fuera del barrio: su cuerpo lo lleva otro sistema.
 var away := false
+## Lo que parece que hace mientras tanto.
+var cover := ""
 var gift_day := 0
 
 

@@ -99,8 +99,15 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("call_taxi"):
 		call_taxi()
 	if Input.is_action_just_pressed("call_guard"):
-		get_tree().call_group("threat", "call_guard")
+		get_tree().call_group("crimes", "call_guard")
 	if Input.is_action_just_pressed("interact"):
+		var crimes := _crimes()
+		if crimes != null and crimes.can_detain(self):
+			crimes.detain()
+			return
+		if crimes != null and crimes.near_clue(global_position) >= 0:
+			crimes.take_clue(crimes.near_clue(global_position))
+			return
 		var taxi := _my_taxi()
 		if taxi != null and taxi.can_board(self):
 			taxi.board(self)
@@ -205,6 +212,7 @@ func _melee() -> void:
 	var origin := global_position + Vector3(0, 1.1, 0)
 	var forward := Vector3(-sin(yaw), 0, -cos(yaw))
 	var hit_any := false
+	ArmAim.jab(get_node_or_null("Visual") as NpcRealistic)
 	for node in get_tree().get_nodes_in_group("character"):
 		if not node is Node3D:
 			continue
@@ -224,7 +232,12 @@ func _melee() -> void:
 
 func _excused() -> bool:
 	var threat := get_tree().get_first_node_in_group("threat") as Threat
-	return threat != null and threat.excuses()
+	var crimes := _crimes()
+	return threat != null and threat.excuses() or crimes != null and crimes.excuses()
+
+
+func _crimes() -> Crimes:
+	return get_tree().get_first_node_in_group("crimes") as Crimes
 
 
 func _begin_reload() -> void:
@@ -314,6 +327,11 @@ func _try_enter_or_talk() -> void:
 func interact_hint() -> String:
 	if _pet_left > 0.0:
 		return ""
+	var crimes := _crimes()
+	if crimes != null and crimes.can_detain(self):
+		return "E  Detener"
+	if crimes != null and crimes.near_clue(global_position) >= 0:
+		return "E  Buscar pistas"
 	if _nearest_pet() != null:
 		return "E  " + GameData.t("pet")
 	var taxi := _my_taxi()

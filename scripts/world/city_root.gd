@@ -36,6 +36,9 @@ func _ready() -> void:
 	var threat := Threat.new()
 	threat.name = "Threat"
 	add_child(threat)
+	var crimes := Crimes.new()
+	crimes.name = "Crimes"
+	add_child(crimes)
 	var crowd := CrowdLodManager.new()
 	crowd.name = "CrowdLodManager"
 	add_child(crowd)

@@ -77,9 +77,11 @@ func _fill(town: Neighbors, player: Node3D) -> void:
 	var list := town.residents.duplicate()
 	list.sort_custom(func(a: Resident, b: Resident) -> bool: return a.body.global_position.distance_squared_to(player.global_position) < b.body.global_position.distance_squared_to(player.global_position))
 	var lines := PackedStringArray()
+	var crimes := get_tree().get_first_node_in_group("crimes") as Crimes
 	for one: Resident in list:
 		var why := town.reason(one)
-		lines.append("[b]%s[/b]  %s%s  [color=#%s]%s[/color]" % [one.name, town.describe(one), "" if why == "" else ", " + why, _tint(one).to_html(false), regard(one)])
+		var mark := "  [color=#%s]encaja con las pistas[/color]" % VisualStyle.color("lamp").to_html(false) if crimes != null and crimes.fits(one) else ""
+		lines.append("[b]%s[/b]  %s%s  [color=#%s]%s[/color]%s" % [one.name, town.describe(one), "" if why == "" else ", " + why, _tint(one).to_html(false), regard(one), mark])
 	_people.text = "\n".join(lines)
 	var news := town.feed.slice(maxi(0, town.feed.size() - 9))
 	news.reverse()

@@ -11,8 +11,9 @@ var display := ""
 var mode := "calma"
 var foe: Node3D
 var post := Vector3.ZERO
-var ward: Threat
-var _stats: Dictionary = {}
+## Quien decide por él: Threat o Crimes.
+var ward: Node
+var stats: Dictionary = {}
 var _way := PackedVector3Array()
 var _goal := Vector3.INF
 var _repath := 0.0
@@ -24,10 +25,13 @@ var _left := 0.0
 
 
 func _ready() -> void:
-	_stats = GameData.threat[("guard" if side == "guard" else "attacker")]
-	health = float(_stats.health)
+	if stats.is_empty():
+		stats = GameData.threat[("guard" if side == "guard" else "attacker")]
+	health = float(stats.health)
 	add_to_group("character")
 	add_to_group("combatant")
+	if side != "guard":
+		add_to_group("criminal")
 	if side == "guard":
 		add_to_group("npc")
 		add_to_group("witness")
@@ -43,6 +47,45 @@ func _ready() -> void:
 	add_child(shape)
 	if get_node_or_null("Visual") == null:
 		add_child(Humanoid.build(CharacterModels.dress({"suit": "#1d3558"}, "police"), 1.8))
+
+
+## El vecino pasa a moverse con este cuerpo y conserva su cara.
+static func embody(one: Resident, as_side: String, numbers: Dictionary, keeper: Node) -> Combatant:
+	var body := Combatant.new()
+	body.side = as_side
+	body.stats = numbers
+	body.display = one.name
+	body.ward = keeper
+	body.position = one.body.global_position + Vector3.UP * 0.05
+	var visual := one.body.get_node_or_null("Visual")
+	one.away = true
+	one.indoors = false
+	one.plan = {}
+	one.body.call("ride", true)
+	one.body.visible = false
+	if visual != null:
+		one.body.remove_child(visual)
+		body.add_child(visual)
+	keeper.get_parent().add_child(body)
+	if body.rig() != null:
+		body.rig().release()
+	return body
+
+
+## El camino de vuelta: el vecino sigue donde estaba este cuerpo.
+func give_back(one: Resident) -> void:
+	var visual := get_node_or_null("Visual")
+	_hold_gun(false)
+	if one != null and is_instance_valid(one.body) and visual != null:
+		remove_child(visual)
+		one.body.add_child(visual)
+		(visual as Node3D).position = Vector3.ZERO
+		one.away = false
+		one.body.global_position = global_position
+		one.body.call("ride", false)
+		if visual is NpcRealistic:
+			(visual as NpcRealistic).release()
+	queue_free()
 
 
 func rig() -> NpcRealistic:
@@ -61,7 +104,7 @@ func hurt(amount: float, from: Vector3, by_player: bool = true) -> void:
 		if rig() != null:
 			rig().play_once("Hit", 0.35)
 		if ward != null:
-			ward.provoked(self, by_player, from)
+			ward.call("provoked", self, by_player, from)
 		return
 	mode = "caido"
 	_hold_gun(false)
@@ -106,7 +149,7 @@ func _physics_process(delta: float) -> void:
 	var wish := Vector3.ZERO
 	match mode:
 		"ir", "huye":
-			wish = _along(delta, float(_stats.run if mode == "huye" else _stats.walk))
+			wish = _along(delta, float(stats.run if mode == "huye" else stats.walk))
 		"calma":
 			if side == "guard":
 				wish = _patrol(delta)
@@ -133,9 +176,9 @@ func _along(delta: float, speed: float) -> Vector3:
 	if arrived():
 		return Vector3.ZERO
 	_repath -= delta
-	if _repath <= 0.0 and ward != null and ward.town().map.ready:
+	if _repath <= 0.0 and ward != null and (ward.call("town") as Neighbors).map.ready:
 		_repath = 1.2
-		_way = ward.town().map.path(global_position, _goal)
+		_way = (ward.call("town") as Neighbors).map.path(global_position, _goal)
 	while not _way.is_empty() and Vector2(_way[0].x - global_position.x, _way[0].z - global_position.z).length() < 0.7:
 		_way.remove_at(0)
 	var next := (_way[0] if not _way.is_empty() else _goal) - global_position
@@ -149,7 +192,7 @@ func _patrol(delta: float) -> Vector3:
 	if arrived() and _left <= 0.0:
 		_left = randf_range(6.0, 16.0)
 		_goal = post + Vector3(randf_range(-9, 9), 0, randf_range(-1.2, 1.2))
-	return _along(delta, float(_stats.walk))
+	return _along(delta, float(stats.walk))
 
 
 func _fight(delta: float) -> Vector3:
@@ -158,13 +201,16 @@ func _fight(delta: float) -> Vector3:
 		return Vector3.ZERO
 	var to := foe.global_position - global_position
 	to.y = 0.0
-	if to.length() > float(_stats.range) or not sees(foe):
+	if to.length() > float(stats.range) or not sees(foe):
 		_goal = foe.global_position
-		_hold_gun(to.length() < float(_stats.range) * 1.6)
-		return _along(delta, float(_stats.run))
-	_hold_gun(true)
+		_hold_gun(not stats.has("melee") and to.length() < float(stats.range) * 1.6)
+		return _along(delta, float(stats.run))
+	if not stats.has("melee"):
+		_hold_gun(true)
 	_face(to, delta)
-	if _cool <= 0.0:
+	if _cool <= 0.0 and stats.has("melee"):
+		_punch()
+	elif _cool <= 0.0:
 		_fire(to.length())
 	return Vector3.ZERO
 
@@ -174,21 +220,34 @@ func sees(who: Node3D) -> bool:
 	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
 
+## Puñetazo: un golpe de brazo y, si no te has apartado, duele.
+func _punch() -> void:
+	_cool = float(stats.interval) * randf_range(0.8, 1.4)
+	ArmAim.jab(rig())
+	if randf() > float(stats.accuracy):
+		return
+	Sound.play_punch(global_position)
+	if foe.is_in_group("player"):
+		foe.call("apply_damage", float(stats.player_damage))
+	elif foe.has_method("hurt"):
+		foe.call("hurt", float(stats.get("damage", 10.0)), global_position, false)
+
+
 func _fire(distance: float) -> void:
-	_cool = float(_stats.interval) * randf_range(0.8, 1.35)
+	_cool = float(stats.interval) * randf_range(0.8, 1.35)
 	Sound.play_gun(global_position)
 	if _flash != null:
 		_flash.light_energy = 5.0
 	EventBus.gunshot.emit(global_position)
 	# De lejos se falla más.
-	if randf() > float(_stats.accuracy) * clampf(1.35 - distance / 32.0, 0.45, 1.2):
+	if randf() > float(stats.accuracy) * clampf(1.35 - distance / 32.0, 0.45, 1.2):
 		return
 	if foe.is_in_group("player"):
-		foe.call("apply_damage", float(_stats.get("player_damage", 8.0)))
+		foe.call("apply_damage", float(stats.get("player_damage", 8.0)))
 	elif foe is Combatant:
-		foe.call("hurt", float(_stats.damage), global_position, false)
+		foe.call("hurt", float(stats.damage), global_position, false)
 	elif foe.has_method("hurt"):
-		foe.call("hurt", float(_stats.get("civil_damage", 30.0)), global_position, false)
+		foe.call("hurt", float(stats.get("civil_damage", 30.0)), global_position, false)
 
 
 func _hold_gun(on: bool) -> void:

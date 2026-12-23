@@ -210,6 +210,17 @@ Las mallas son diseño propio y salen de `tools/make_vehicles.py` (numpy y Pillo
 - `Resident.away` aparta la ficha del vecino mientras otro sistema lleva su cuerpo.
 - Se apaga en el menú de pausa.
 
+## Delitos y denuncias
+
+`Crimes` (`scripts/world/crimes.gd`) lleva a los ladrones, al asesino y las denuncias. Cifras y frases en `data/crimes.json`.
+
+- Tres vecinos son ladrones y otro es el asesino. En la lista (V) no se nota: `Resident.cover` dice que pasean.
+- `job` es el delito en marcha: `acecho`, `huida`, `pelea`, `aturdido`. Con pocas fuerzas se le puede detener con E.
+- El asesino solo actúa de noche y si su víctima está a solas. Cada caso deja un dato cierto (`facts`); `fits()` dice quién encaja.
+- `accuse()` manda una patrulla contra cualquiera. Si no era, `false_report()`: o te descubren y te persiguen, o paga quien no debía.
+- Un delito tuyo a la vista de una patrulla sube la búsqueda, y la patrulla corre detrás de ti.
+- `Combatant.embody` y `give_back` pasan a un vecino al cuerpo de acción y de vuelta, con su misma cara.
+
 ## Vida de la calle
 
 Todo se ajusta en `data/street_life.json`: frases, tiempos, distancias y tráfico.

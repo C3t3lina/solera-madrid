@@ -17,6 +17,19 @@ static func hold(body: NpcRealistic) -> ArmAim:
 	return arm
 
 
+## Golpe rápido al frente.
+static func jab(body: NpcRealistic) -> void:
+	if body == null:
+		return
+	var arm := hold(body)
+	if arm == null:
+		return
+	arm.weight = 0.35
+	body.get_tree().create_timer(0.17, false).timeout.connect(func() -> void:
+		if is_instance_valid(arm):
+			arm.lower())
+
+
 func _process_modification_with_delta(delta: float) -> void:
 	var skeleton := get_skeleton()
 	if skeleton == null or _upper < 0 or _lower < 0 or _hand < 0:

@@ -31,6 +31,7 @@ func collect() -> Dictionary:
 		"bonds": Bonds.export_state(),
 		"director": Director.export_state(),
 		"story": GameFlow.story.export_state(),
+		"crimes": _crimes().export_state() if _crimes() != null else {},
 		"neighbors": _town().export_state() if _town() != null else {},
 	}
 
@@ -81,6 +82,10 @@ func migrate(data: Dictionary) -> Dictionary:
 		version = 4
 	out["save_version"] = CURRENT_VERSION
 	return out
+
+
+func _crimes() -> Crimes:
+	return get_tree().get_first_node_in_group("crimes") as Crimes if is_inside_tree() else null
 
 
 func _town() -> Neighbors:
@@ -139,6 +144,9 @@ func apply_data(data: Dictionary) -> void:
 	var town = data.get("neighbors", {})
 	if _town() != null and typeof(town) == TYPE_DICTIONARY:
 		_town().import_state(town)
+	var crimes = data.get("crimes", {})
+	if _crimes() != null and typeof(crimes) == TYPE_DICTIONARY:
+		_crimes().import_state(crimes)
 	var missions = data.get("missions", {})
 	if typeof(missions) == TYPE_DICTIONARY:
 		MissionManager.import_state(missions)

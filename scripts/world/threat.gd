@@ -134,7 +134,8 @@ func _on_casualty(victim: Node3D, by_player: bool) -> void:
 ## Dos vecinos cualesquiera. Sus cuerpos pasan a este sistema; su ficha queda aparte.
 func start(alone: Resident = null) -> bool:
 	var player := _player()
-	if player == null or str(player.get("mode")) != "foot" or Wanted.level > 0:
+	var crimes := get_tree().get_first_node_in_group("crimes") as Crimes
+	if player == null or str(player.get("mode")) != "foot" or Wanted.level > 0 or crimes != null and crimes.busy():
 		return false
 	var pool := town().residents.filter(func(one: Resident) -> bool: return not one.indoors and not one.away and is_instance_valid(one.body) and bool(one.body.call("is_free")))
 	pool.sort_custom(func(a: Resident, b: Resident) -> bool: return a.body.global_position.distance_squared_to(player.global_position) < b.body.global_position.distance_squared_to(player.global_position))
@@ -180,22 +181,7 @@ func _meeting_point(from: Vector3) -> Vector3:
 
 
 func _embody(one: Resident) -> Combatant:
-	var body := Combatant.new()
-	body.side = "attacker"
-	body.display = one.name
-	body.ward = self
-	body.position = one.body.global_position + Vector3.UP * 0.05
-	var visual := one.body.get_node_or_null("Visual")
-	one.away = true
-	one.plan = {}
-	one.body.call("ride", true)
-	one.body.visible = false
-	if visual != null:
-		one.body.remove_child(visual)
-		body.add_child(visual)
-	get_parent().add_child(body)
-	if body.rig() != null:
-		body.rig().release()
+	var body := Combatant.embody(one, "attacker", rules().attacker, self)
 	body.fell.connect(func(who: Combatant, by_player: bool) -> void: _out(who, "down", by_player))
 	return body
 
@@ -483,8 +469,9 @@ func _closest(one: Node3D, list: Array) -> Node3D:
 func _escape(one: Combatant) -> void:
 	_tell(_say("escaped", one.display))
 	var who := _resident_of(one)
-	one.queue_free()
 	plotters.erase(one)
+	# Conserva cara y nombre: quien vuelva será la misma persona.
+	one.give_back(who)
 	_restore([who])
 	_end()
 	if who == null:

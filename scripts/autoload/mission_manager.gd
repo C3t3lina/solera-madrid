@@ -70,6 +70,10 @@ func tick(delta: float, ctx: Dictionary) -> void:
 			_tick_reach_clean(mission, ctx)
 
 
+func _crimes() -> Crimes:
+	return get_tree().get_first_node_in_group("crimes") as Crimes if is_inside_tree() else null
+
+
 func _threat() -> Threat:
 	return get_tree().get_first_node_in_group("threat") as Threat if is_inside_tree() else null
 
@@ -78,6 +82,8 @@ func active_marker_positions() -> Array:
 	var points: Array = []
 	if _threat() != null and not _threat().markers().is_empty():
 		return _threat().markers()
+	if _crimes() != null and not _crimes().markers().is_empty():
+		return _crimes().markers()
 	for mission in GameData.missions:
 		var mission_id := str(mission.get("id", ""))
 		if status_of(mission_id) != "active":
@@ -95,6 +101,8 @@ func active_marker_positions() -> Array:
 func primary_objective() -> String:
 	if _threat() != null and _threat().hint() != "":
 		return _threat().hint()
+	if _crimes() != null and _crimes().hint() != "":
+		return _crimes().hint()
 	for mission in GameData.missions:
 		var mission_id := str(mission.get("id", ""))
 		if status_of(mission_id) != "active":
