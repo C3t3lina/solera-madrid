@@ -173,7 +173,7 @@ func _people_near() -> Array:
 	for node in get_tree().get_nodes_in_group("npc"):
 		if not node is Node3D or node.is_in_group("police"):
 			continue
-		if global_position.distance_to((node as Node3D).global_position) > 10.0:
+		if global_position.distance_to((node as Node3D).global_position) > 14.0:
 			continue
 		found.append((node as Node3D).global_position)
 		if found.size() >= 6:

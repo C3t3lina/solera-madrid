@@ -1,0 +1,270 @@
+extends RefCounted
+## Vecinos que deciden solos, se cuentan cosas y cambian con lo que haces.
+
+
+func run(tree: SceneTree) -> Array:
+	var out: Array = []
+	Wanted.reset()
+	GameClock.frozen = true
+	GameClock.set_hour(11.0)
+	var city := (load("res://scenes/main/city.tscn") as PackedScene).instantiate()
+	tree.root.add_child(city)
+	var town := city.get_node("Neighbors") as Neighbors
+	for _i in 200:
+		await tree.physics_frame
+		if town.map.ready:
+			break
+	town.set_process(false)
+	(city.get_node("StreetLife") as Node).set_process(false)
+	_map(out, town)
+	_people(out, town)
+	_choices(tree, out, town)
+	_between(out, town)
+	_you(tree, out, town)
+	await _walk(tree, out, town)
+	await _talk(tree, out, town)
+	_save(out, town)
+	city.queue_free()
+	await tree.process_frame
+	GameFlow.story.reset()
+	Economy.reset()
+	Needs.reset()
+	GameClock.frozen = false
+	Wanted.reset()
+	return out
+
+
+func _check(out: Array, name: String, ok: bool, detail: String = "") -> void:
+	out.append(TestUtil.check("vecinos_" + name, ok, detail))
+
+
+func _map(out: Array, town: Neighbors) -> void:
+	_check(out, "mapa_listo", town.map.ready)
+	var way := town.map.path(Vector3(-30, 0, 30), Vector3(-24.2, 0, -13.1))
+	var zebra := false
+	for i in way.size() - 1:
+		var a := way[i]
+		var b := way[i + 1]
+		if a.z > 0.0 and b.z <= 0.0:
+			zebra = absf(a.lerp(b, a.z / maxf(a.z - b.z, 0.01)).x + 30.0) < 3.5
+	_check(out, "cruza_por_el_paso", way.size() > 2 and zebra, str(way))
+	var around := town.map.path(Vector3(-36, 0, 15.2), Vector3(-36, 0, 25))
+	var length := 0.0
+	for i in around.size() - 1:
+		length += around[i].distance_to(around[i + 1])
+	_check(out, "rodea_la_casa", not around.is_empty() and length + around[0].distance_to(Vector3(-36, 0, 15.2)) > 11.0, "%.1f" % length)
+	var unreachable: Array = []
+	for kind: String in GameData.neighbors.places:
+		for pair: Array in GameData.neighbors.places[kind]:
+			var at := Vector3(pair[0], 0, pair[1])
+			var spot := town.map.snap(at)
+			if spot == Vector3.INF or spot.distance_to(at) > 4.0 or town.map.path(Vector3(-60, 0, 14.2) if at.z < 100.0 else Vector3(-114, 0, 153.8), at).is_empty():
+				unreachable.append([kind, pair])
+	_check(out, "todos_los_sitios_se_alcanzan", unreachable.is_empty(), str(unreachable))
+
+
+func _people(out: Array, town: Neighbors) -> void:
+	var names := {}
+	for one in town.residents:
+		names[one.name] = true
+	_check(out, "cada_uno_con_su_nombre", town.residents.size() == 20 and names.size() == 20, str(names.size()))
+
+
+## Deja a uno en blanco para medir una sola causa.
+func _blank(one: Resident) -> void:
+	one.needs = {"hambre": 10.0, "sueno": 10.0, "compania": 10.0}
+	one.traits = {"sociable": 0.5, "curioso": 0.5, "generoso": 0.5, "valiente": 0.5, "nocturno": 0.0}
+	one.shift = [0, 0]
+	one.bonds = {}
+	one.knows = []
+	one.waits = {}
+	one.plan = {}
+	one.mood = 70.0
+	one.opinion = 50.0
+
+
+func _best(town: Neighbors, one: Resident) -> String:
+	return str(town.options(one)[0].act)
+
+
+func _choices(tree: SceneTree, out: Array, town: Neighbors) -> void:
+	for animal in tree.get_nodes_in_group("animal"):
+		animal.free()
+	for one in town.residents:
+		_blank(one)
+	var one := town.residents[0]
+	one.body.global_position = Vector3(-30, 0.2, 14.2)
+	_check(out, "sin_nada_que_hacer_pasea", _best(town, one) == "pasear", str(town.options(one)))
+	one.needs.hambre = 90.0
+	_check(out, "con_hambre_va_a_comer", _best(town, one) == "comer")
+	one.shift = [9, 13]
+	one.needs.hambre = 40.0
+	_check(out, "en_su_turno_trabaja", _best(town, one) == "trabajar")
+	one.shift = [0, 0]
+	GameClock.set_hour(23.0)
+	_check(out, "de_noche_a_casa", _best(town, one) == "casa")
+	one.traits.nocturno = 1.0
+	_check(out, "el_trasnochador_no", _best(town, one) != "casa")
+	GameClock.set_hour(11.0)
+	var friend := town.residents[1]
+	friend.body.global_position = Vector3(-24, 0.2, 14.2)
+	one.bonds[friend.id] = 80.0
+	one.needs.compania = 95.0
+	_check(out, "a_solas_busca_a_su_amigo", _best(town, one) == "buscar" and str(town.options(one)[0].with) == friend.id)
+	one.needs.compania = 10.0
+	one.bonds[friend.id] = 12.0
+	one.traits.generoso = 1.0
+	_check(out, "generoso_se_disculpa", _best(town, one) == "disculparse")
+	one.traits.generoso = 0.4
+	_check(out, "orgulloso_no", _best(town, one) != "disculparse")
+	var fallen := Node3D.new()
+	one.body.get_parent().add_child(fallen)
+	town.events.append({"at": Vector3(-20, 0, 14), "kind": "caido", "left": 30.0, "body": fallen})
+	one.traits.generoso = 0.9
+	one.traits.valiente = 0.9
+	one.bonds = {}
+	_check(out, "valiente_ayuda_al_caido", _best(town, one) == "ayudar")
+	one.traits = {"sociable": 0.5, "curioso": 0.1, "generoso": 0.1, "valiente": 0.1, "nocturno": 0.0}
+	_check(out, "miedoso_no_se_acerca", _best(town, one) != "ayudar")
+	town.events.clear()
+	fallen.free()
+
+
+func _between(out: Array, town: Neighbors) -> void:
+	var a := town.residents[2]
+	var b := town.residents[3]
+	a.bonds[b.id] = 20.0
+	b.bonds[a.id] = 20.0
+	_check(out, "enfadados_discuten", town.subject_for(a, b) == "discusion")
+	var peace := town.residents[4]
+	for one: Resident in [a, b, peace]:
+		one.body.global_position = Vector3(-60 + one.id.to_int() * 3, 0.2, 14.2)
+		one.traits.generoso = 0.2
+	peace.traits.generoso = 0.95
+	town.chat_done(a.body, b.body, "discusion", true)
+	_check(out, "alguien_va_a_poner_paz", str(peace.plan.get("act", "")) == "mediar", str(peace.plan))
+	town._mediate(peace, a)
+	_check(out, "y_la_pone", a.bond(b.id) >= 42.0 and str(town.feed.back()).contains(peace.name))
+	town.chat_done(a.body, b.body, "paces", true)
+	_check(out, "paces_curan", a.bond(b.id) == 58.0)
+	a.traits = {"sociable": 1.0, "curioso": 0.5, "generoso": 1.0, "valiente": 0.5, "nocturno": 0.0}
+	b.traits = {"sociable": 0.1, "curioso": 0.5, "generoso": 0.1, "valiente": 0.5, "nocturno": 0.0}
+	_check(out, "no_todos_congenian", Neighbors.affinity(a, b) < -10.0 and Neighbors.affinity(a, a) > 8.0)
+	a.knows = [{"hecho": "robo", "propio": true}]
+	var before := b.opinion
+	town.chat_done(a.body, b.body, "rumor", true)
+	_check(out, "los_rumores_corren", b.opinion < before and b.knows.size() == 1 and not b.knows[0].propio)
+
+
+func _you(tree: SceneTree, out: Array, town: Neighbors) -> void:
+	for one in town.residents:
+		_blank(one)
+	var player := tree.get_first_node_in_group("player") as Node3D
+	player.global_position = Vector3(-40, 0.2, 14.2)
+	var victim := town.residents[0]
+	var near := town.residents[1]
+	var far := town.residents[2]
+	victim.body.global_position = Vector3(-41, 0.2, 14.2)
+	near.body.global_position = Vector3(-50, 0.2, 14.2)
+	far.body.global_position = Vector3(80, 0.2, 14.2)
+	victim.body.call("hurt", 5.0, player.global_position, true)
+	_check(out, "pegar_se_recuerda", victim.opinion < 5.0 and near.opinion < 40.0 and far.opinion == 50.0, "%d %d %d" % [victim.opinion, near.opinion, far.opinion])
+	_check(out, "quien_te_teme_no_quiere_hablar", str(town.beats_for(victim)[0].options[0].do) == "perdon")
+	(victim.body.get("brain") as PedestrianBrain).state = "wander"
+	GameClock.frozen = false
+	town._greet_after = 0.0
+	near.opinion = 80.0
+	near.body.global_position = Vector3(-46, 0.2, 14.2)
+	(near.body.get("brain") as PedestrianBrain).state = "wander"
+	_check(out, "quien_te_aprecia_se_acerca", _best(town, near) == "saludar", str(town.options(near)[0]))
+	near.bonds[far.id] = 10.0
+	near.traits.generoso = 0.2
+	near.opinion = 52.0
+	_check(out, "te_piden_un_favor", _best(town, near) == "pedir")
+	near.plan = {"act": "pedir", "with": ""}
+	town.answered(near, town.beats_for(near)[0].options[0])
+	_check(out, "llevas_un_recado", town.messages.get(far.id, "") == near.id)
+	far.bonds[near.id] = 10.0
+	var deliver: Array = town.beats_for(far)[0].options.filter(func(option: Dictionary) -> bool: return str(option.do) == "entregar")
+	town.answered(far, deliver[0])
+	town.talk_over(far)
+	_check(out, "el_recado_los_junta", str(far.plan.get("act", "")) == "disculparse" and town.messages.is_empty(), str(far.plan))
+	GameClock.frozen = true
+
+
+func _walk(tree: SceneTree, out: Array, town: Neighbors) -> void:
+	for one in town.residents:
+		_blank(one)
+	for node in tree.get_nodes_in_group("vehicle"):
+		if node.get("role") == "traffic":
+			node.queue_free()
+	await tree.process_frame
+	var one := town.residents[5]
+	one.body.global_position = Vector3(-40, 0.2, 15.0)
+	town.begin(one, {"act": "comer", "score": 90.0, "at": Vector3(-24.2, 0.1, -13.1), "with": ""})
+	var arrived := false
+	for _i in 60 * 45:
+		await tree.physics_frame
+		town._carry_on(one, 1.0 / 60.0)
+		if str(one.plan.get("stage", "")) == "estar":
+			arrived = true
+			break
+	_check(out, "llega_andando_al_bar", arrived and one.body.global_position.distance_to(Vector3(-24.2, 0.1, -13.1)) < 1.5, str(one.body.global_position))
+	one.shift = [9, 13]
+	one.body.global_position = one.job + Vector3(2, 0.1, 0)
+	town.begin(one, {"act": "trabajar", "score": 90.0, "at": one.job, "with": ""})
+	for _i in 60 * 8:
+		await tree.physics_frame
+		town._carry_on(one, 1.0 / 60.0)
+		if one.indoors:
+			break
+	_check(out, "entra_a_trabajar", one.indoors and not one.body.visible and town.describe(one) == "está trabajando")
+	GameClock.set_hour(13.5)
+	town._carry_on(one, 0.1)
+	_check(out, "sale_al_acabar", not one.indoors and one.body.visible)
+
+
+func _talk(tree: SceneTree, out: Array, town: Neighbors) -> void:
+	var player := tree.get_first_node_in_group("player") as CharacterBody3D
+	var box := tree.get_first_node_in_group("dialog_box") as DialogBox
+	var one := town.residents[6]
+	_blank(one)
+	one.opinion = 70.0
+	one.body.global_position = Vector3(-20, 0.2, 14.2)
+	(one.body.get("brain") as PedestrianBrain).state = "wander"
+	player.global_position = Vector3(-20, 0.2, 15.8)
+	await tree.physics_frame
+	_check(out, "ves_como_se_llama", str(player.call("interact_hint")).contains(one.name), str(player.call("interact_hint")))
+	GameFlow.story.begin_free()
+	_check(out, "vida_libre_sin_ordenes", GameFlow.story.objective() == "" and not GameFlow.story.go_to_bed())
+	GameFlow.story.talk_to_stranger(one.body)
+	var options: Array = box._options
+	var invite := options.find_custom(func(option: Dictionary) -> bool: return str(option.get("do", "")) == "quedar")
+	box._guard = 0.0
+	box.choose(invite)
+	for _i in 600:
+		if not box.is_open():
+			break
+		box._guard = 0.0
+		box.advance()
+		await tree.process_frame
+	_check(out, "acepta_y_va_al_bar", str(one.plan.get("act", "")) == "contigo", str(one.plan))
+	one.plan.stage = "estar"
+	one.body.global_position = Vector3(-24.2, 0.2, -13.1)
+	player.global_position = Vector3(-23, 0.2, -13.6)
+	var before := one.opinion
+	town._carry_on(one, 0.02)
+	_check(out, "ir_cuenta", one.opinion > before and GameFlow.story.today.size() == 1)
+	one.opinion = 40.0
+	_check(out, "puede_decir_que_no", not town.accepts(one))
+
+
+func _save(out: Array, town: Neighbors) -> void:
+	var one := town.residents[7]
+	one.opinion = 91.0
+	one.learn("caricia", true)
+	var state: Dictionary = JSON.parse_string(JSON.stringify(town.export_state()))
+	one.opinion = 50.0
+	one.knows = []
+	town.import_state(state)
+	_check(out, "te_recuerdan_al_cargar", one.opinion == 91.0 and one.knows.size() == 1)

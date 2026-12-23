@@ -65,19 +65,24 @@ static func topic(hour: float, wanted: int, animal_near: bool) -> String:
 
 
 func _gather() -> void:
+	var town := get_tree().get_first_node_in_group("neighbors") as Neighbors
 	var free: Array[Node3D] = []
 	for node in get_tree().get_nodes_in_group("npc"):
-		if node.has_method("is_free") and node.call("is_free") and _now >= float(_rest.get(node.get_instance_id(), 0.0)):
+		if node.has_method("is_free") and node.call("is_free") and (town == null or town.idle(node)) and _now >= float(_rest.get(node.get_instance_id(), 0.0)):
 			free.append(node as Node3D)
 	free.shuffle()
 	for i in free.size():
 		for j in range(i + 1, free.size()):
 			if free[i].global_position.distance_to(free[j].global_position) <= rule("radius"):
-				introduce(free[i], free[j])
+				if town != null and town.of(free[i]) != null and town.of(free[j]) != null:
+					town.chat(town.of(free[i]), town.of(free[j]))
+				else:
+					introduce(free[i], free[j])
 				return
 
 
-func introduce(a: Node3D, b: Node3D) -> void:
+## subject elige el tema; vacío, lo decide la calle. extra rellena los huecos de las frases.
+func introduce(a: Node3D, b: Node3D, subject: String = "", extra: Dictionary = {}) -> void:
 	var axis := b.global_position - a.global_position
 	axis.y = 0.0
 	axis = axis.normalized() if axis.length() > 0.1 else Vector3.RIGHT
@@ -86,10 +91,21 @@ func introduce(a: Node3D, b: Node3D) -> void:
 	var right := middle + axis * rule("gap") * 0.5
 	a.call("engage", "chat", left, right)
 	b.call("engage", "chat", right, left)
-	groups.append({"people": [a, b], "lines": _pick_talk(middle), "turn": -1, "left": rule("gather_seconds"), "bubble": null})
+	groups.append({"people": [a, b], "lines": _pick_talk(middle, subject, extra), "subject": subject, "turn": -1, "left": rule("gather_seconds"), "bubble": null})
 
 
-func _pick_talk(at: Vector3) -> Array:
+## Alguien dice algo al aire.
+func shout(speaker: Node3D, words: String, seconds: float) -> void:
+	var label := _bubble(speaker, words)
+	get_tree().create_timer(seconds, false).timeout.connect(func() -> void:
+		if is_instance_valid(label):
+			label.queue_free())
+
+
+func _pick_talk(at: Vector3, wanted: String = "", extra: Dictionary = {}) -> Array:
+	if wanted != "":
+		var own: Array = (GameData.neighbors.talks[wanted] as Array).pick_random()
+		return own.map(func(line: String) -> String: return line.format(extra))
 	var animal_near := false
 	for node in get_tree().get_nodes_in_group("animal"):
 		var animal := node as Animal
@@ -179,6 +195,8 @@ func _hush(group: Dictionary) -> void:
 
 func _break_up(group: Dictionary) -> void:
 	_hush(group)
+	if group.people.all(func(person: Variant) -> bool: return is_instance_valid(person)):
+		get_tree().call_group("neighbors", "chat_done", group.people[0], group.people[1], str(group.get("subject", "")), int(group.turn) >= (group.lines as Array).size())
 	for person: Variant in group.people:
 		if not is_instance_valid(person):
 			continue
@@ -193,6 +211,9 @@ func _break_up(group: Dictionary) -> void:
 func call_taxi() -> bool:
 	var player := get_tree().get_first_node_in_group("player") as Node3D
 	var people: Array = get_tree().get_nodes_in_group("npc").filter(func(node: Node) -> bool: return node.has_method("is_free") and bool(node.call("is_free")))
+	var town := get_tree().get_first_node_in_group("neighbors") as Neighbors
+	if town != null:
+		people = people.filter(func(node: Node) -> bool: return town.idle(node))
 	people.shuffle()
 	for person: Node3D in people:
 		if player != null and player.global_position.distance_to(person.global_position) > TaxiRide.rule("near_player"):

@@ -341,8 +341,11 @@ func interact_hint() -> String:
 	if person != null:
 		Bonds.focus_id = str(person.get("character_id"))
 		return "E  Hablar"
-	if _nearest_stranger(2.2) != null:
-		return "E  Hablar"
+	var passer := _nearest_stranger(2.2)
+	if passer != null:
+		var town := get_tree().get_first_node_in_group("neighbors") as Neighbors
+		var one := town.of(passer) if town != null else null
+		return "E  Hablar" if one == null else "E  Hablar con %s" % one.name
 	return ""
 
 
@@ -416,6 +419,7 @@ func try_pet() -> bool:
 	Needs.mood = minf(100.0, Needs.mood + animal.pet(self))
 	EventBus.toast_requested.emit(GameData.t(animal.pet_toast()))
 	GameFlow.story.note("caricia")
+	get_tree().call_group("neighbors", "witness", "caricia", global_position)
 	return true
 
 

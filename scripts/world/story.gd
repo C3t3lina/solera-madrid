@@ -75,6 +75,20 @@ func begin() -> void:
 	_wake_up()
 
 
+## Sin historia: empieza ya en la vida libre.
+func begin_free() -> void:
+	begin()
+	chapter = (text().days as Array).size()
+	_new_day()
+	changed.emit()
+
+
+## Para que otros sistemas apunten algo que merece recordarse esta noche.
+func remember(line: String) -> void:
+	if active:
+		_write(line)
+
+
 func choose_origin(index: int) -> void:
 	var pick: Dictionary = text().origins[index]
 	origin = str(pick.id)
@@ -103,10 +117,8 @@ func _new_day() -> void:
 	if scripted():
 		steps = (text().days[chapter].steps as Array).duplicate(true)
 	else:
-		var pool: Array = (text().free_steps as Array).filter(func(step: Dictionary) -> bool: return str(step.event) != "comprar" or Needs.owned.size() < 3)
-		pool.shuffle()
-		steps = pool.slice(0, 3)
-		steps.append((text().days[0].steps as Array).back())
+		# Vida libre: nadie te dice qué hacer. El barrio se mueve solo y tú decides si te metes.
+		steps = [{"event": "dormir", "objective": "", "marker": ""}]
 	done = []
 	for _step in steps:
 		done.append(false)
@@ -173,7 +185,7 @@ func go_to_bed() -> bool:
 	var late := GameClock.hour >= float(text().night_hour) or GameClock.hour < 6.0
 	var left := done.count(false)
 	var sleeping := current() >= 0 and str(steps[current()].event) == "dormir"
-	if not late and not (sleeping and left == 1):
+	if not late and not (sleeping and left == 1 and scripted()):
 		return false
 	var lines: Array = [title()]
 	lines.append_array(today.slice(maxi(0, today.size() - 3)))
@@ -291,6 +303,21 @@ func talk_to_stranger(person: Node3D) -> bool:
 	var box := _box()
 	if box == null:
 		return false
+	var town := get_tree().get_first_node_in_group("neighbors") as Neighbors
+	var one := town.of(person) if town != null else null
+	last_company = day
+	if one != null:
+		var player_at := (get_tree().get_first_node_in_group("player") as Node3D).global_position
+		var beats := town.beats_for(one)
+		person.call("engage", "chat", person.global_position, player_at)
+		box.converse(one.name, beats, person, func(option: Dictionary) -> void:
+			_answered(option, "")
+			town.answered(one, option), func() -> void:
+			if is_instance_valid(person) and str(person.get("errand")) == "chat":
+				person.call("disengage")
+			town.talk_over(one)
+			note("charla"))
+		return true
 	var pool: Array = text().strangers
 	if _heard.size() >= pool.size():
 		_heard.clear()

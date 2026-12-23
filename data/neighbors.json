@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "note": "Vecinos con iniciativa. Cada uno puntúa lo que puede hacer y elige. {el} es el otro vecino; {yo}, quien habla. Los nombres están en characters.json.",
+  "think_seconds": 1.2,
+  "needs_per_minute": {"hambre": 0.19, "sueno": 0.085, "compania": 0.24},
+  "opinion": {"start": 50, "avoid": 28, "friend": 62, "gift": 76},
+  "deeds": {
+    "agresion": {"victim": -55, "seen": -22, "radius": 24, "says": "le pegaste a alguien"},
+    "muerte": {"victim": -90, "seen": -45, "radius": 32, "says": "hiciste daño de verdad a alguien"},
+    "robo": {"victim": 0, "seen": -12, "radius": 22, "says": "te llevaste un coche que no era tuyo"},
+    "caricia": {"victim": 0, "seen": 5, "radius": 14, "says": "te paras a acariciar animales"},
+    "disparo": {"victim": 0, "seen": -18, "radius": 28, "says": "llevas pistola"},
+    "mensaje": {"victim": 0, "seen": 0, "radius": 0, "says": "ayudas a la gente a arreglarse"}
+  },
+  "rumor_chance": 0.55,
+  "rumor_share": 0.45,
+  "wanted_seen": 26,
+  "places": {
+    "comer": [[-25.0, -13.1], [-24.2, -13.1], [-23.4, -13.1], [-114, 153.6], [-110, 153.6], [-60, -16.6, 1], [-57, -16.6, 1], [-96, -16.6, 1], [20, -16.6, 1], [70, -16.6, 1], [73, -16.6, 1], [62, 16.6, 1], [-110, 16.6, 1], [-124, 153.6]],
+    "musica": [[-32.0, 46.2], [-33.4, 47.0], [-36.2, 46.8], [-37.0, 45.0], [-31.4, 44.4]],
+    "fuente": [[-30, 34.6], [-25.2, 38.6], [-35.4, 41.2], [-112, 156], [-118, 158]],
+    "trabajar": [[-50.5, -15.6], [-70, -16.6], [-6, -16.6], [16, -16.6], [66, 16.6], [-104, 16.6], [-104, 152.6], [-140, 153.4]],
+    "casa": [[-126, 16.4], [-116, 16.4], [-98, 16.4], [58, 16.4], [84, 16.4], [-124, -16.4], [-100, -16.4], [-40, -16.4], [4, -16.4], [62, -16.4], [-144, 154], [-132, 154], [-98, 154], [-146, 170], [-146, 186]]
+  },
+  "shifts": [[9, 13], [10, 14], [15, 19], [16, 20], [0, 0]],
+  "acts": {
+    "pasear": {"base": 26, "seconds": 4, "doing": "pasea", "why": "le apetece andar", "say": "Nada, estirando las piernas."},
+    "comer": {"base": 0, "seconds": 26, "doing": "va a comer algo", "why": "tiene hambre", "say": "Iba a comer algo. Me rugen las tripas."},
+    "trabajar": {"base": 0, "seconds": 9999, "doing": "va a trabajar", "why": "le toca turno", "say": "Voy a trabajar, no me entretengas mucho."},
+    "casa": {"base": 0, "seconds": 9999, "doing": "vuelve a casa", "why": "le puede el sueño", "say": "Me voy a casa. No puedo con mi alma."},
+    "buscar": {"base": 0, "seconds": 40, "doing": "busca a {el}", "why": "echa de menos hablar", "say": "¿Has visto a {el}? Tengo ganas de hablar un rato."},
+    "disculparse": {"base": 0, "seconds": 40, "doing": "quiere hacer las paces con {el}", "why": "le pesa la discusión", "say": "Voy a buscar a {el}. Le debo una disculpa."},
+    "mediar": {"base": 0, "seconds": 30, "doing": "va a poner paz", "why": "no soporta verlos discutir", "say": "Espera, que esos dos están discutiendo y hay que parar eso."},
+    "musica": {"base": 8, "seconds": 38, "doing": "va a escuchar música", "why": "le gusta esa canción", "say": "Voy a oír tocar un rato. ¿Lo oyes desde aquí?"},
+    "fuente": {"base": 14, "seconds": 30, "doing": "mira el agua un rato", "why": "necesita parar", "say": "Aquí, mirando el agua. A veces hace falta."},
+    "animal": {"base": 6, "seconds": 9, "doing": "ha visto un animal", "why": "no se resiste a acariciarlo", "say": "¿Has visto qué bicho más bonito?"},
+    "ayudar": {"base": 0, "seconds": 18, "doing": "corre a ayudar", "why": "hay alguien en el suelo", "say": "¡Hay alguien en el suelo! ¡Que llamen al 112!"},
+    "curiosear": {"base": 0, "seconds": 16, "doing": "va a ver qué pasa", "why": "le puede la curiosidad", "say": "Ha pasado algo raro por allí. Voy a mirar."},
+    "saludar": {"base": 0, "seconds": 16, "doing": "viene a hablar contigo", "why": "te aprecia", "say": "¡Contigo quería yo hablar!"},
+    "pedir": {"base": 0, "seconds": 18, "doing": "quiere pedirte algo", "why": "necesita que le eches una mano", "say": "Oye, ¿me haces un favor?"},
+    "contigo": {"base": 0, "seconds": 70, "doing": "te espera en el bar", "why": "habéis quedado", "say": "¿Vamos o qué? Te espero en el bar."}
+  },
+  "talks": {
+    "discusion": [
+      ["Me dijiste que ibas a venir.", "Te dije que lo intentaría.", "Siempre lo mismo.", "Pues no me esperes más."],
+      ["¿Tú vas contando lo mío por ahí?", "Yo no he dicho nada.", "Pues lo sabe media plaza.", "Mira, piensa lo que quieras."],
+      ["Me debes cuarenta soles.", "Te los pagué.", "No me los pagaste.", "Esto es increíble."]
+    ],
+    "paces": [
+      ["Oye... siento lo del otro día.", "Yo también dije cosas feas.", "¿Un café?", "Un café."],
+      ["No quiero estar así contigo.", "Ni yo.", "Ven, anda."]
+    ],
+    "mediacion": [
+      ["A ver, los dos. ¿Tanto os cuesta?", "Ha empezado con lo suyo...", "Pues acabadlo y ya está."]
+    ],
+    "rumor": [
+      ["¿Sabes lo que me han contado de quien vive en el piso?", "¿El qué?", "Que {hecho}.", "Anda. No me lo esperaba."]
+    ],
+    "amigos": [
+      ["¡Dichosos los ojos!", "¡Pero si te vi ayer!", "Pues eso, un siglo."],
+      ["Te he guardado un trozo de bizcocho.", "Por eso eres mi persona favorita."],
+      ["¿Cómo sigue tu madre?", "Mejor. Ya protesta.", "Buena señal."]
+    ]
+  },
+  "answers": {
+    "solo": "Bien. Bueno. Llevo días sin hablar de verdad con nadie. Gracias por preguntar.",
+    "hambre": "Con un hambre que no veo. Por lo demás, bien.",
+    "sueno": "Durmiéndome de pie. Pero contigo se me pasa un poco.",
+    "enfado": "Regular. He discutido con {el} y no me lo quito de la cabeza.",
+    "alegre": "¡Muy bien! Hoy es de esos días que salen solos.",
+    "normal": "Tirando. Ni bien ni mal, que ya es bastante.",
+    "recelo": "Pues mira, no te lo tomes a mal, pero me han dicho que {hecho}."
+  },
+  "greetings": [
+    "¡Hombre, por fin! Iba a llamar a tu puerta.",
+    "Te he visto desde la otra acera y he cruzado. Solo quería saludarte.",
+    "Me acordé de ti esta mañana. No sé por qué. Pero para bien."
+  ],
+  "gifts": [
+    "Toma, he hecho croquetas de más. Mentira: las he hecho para ti.",
+    "Te he traído pan del bueno. No me des las gracias, que me da corte."
+  ],
+  "feed": {
+    "amistad": "{yo} y {el} se han hecho amigos.",
+    "discusion": "{yo} y {el} han discutido.",
+    "paces": "{yo} y {el} han hecho las paces.",
+    "mediacion": "{yo} ha puesto paz entre {el} y {otro}.",
+    "ayuda": "{yo} ha ido a ayudar a alguien.",
+    "rumor": "{yo} le ha hablado de ti a {el}.",
+    "musica": "Hay corrillo escuchando música en la plaza.",
+    "quedada": "Has tomado algo con {yo}.",
+    "plantar": "{yo} te esperó en el bar y no fuiste."
+  }
+}

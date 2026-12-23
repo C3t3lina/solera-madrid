@@ -94,7 +94,7 @@
     {"id": "acera_sur", "schedule": "peaton_centro", "points": [[-120, 14.2], [96, 14.2]]},
     {"id": "acera_norte", "schedule": "peaton_centro", "points": [[96, -14.2], [-120, -14.2]]},
     {"id": "plaza", "schedule": "peaton_centro", "points": [[-82, 24], [-8, 24], [-8, 58], [-82, 58]]},
-    {"id": "casco", "schedule": "peaton_centro", "points": [[-146.2, 153.8], [-96, 153.8], [-96, 178], [-146.2, 178]]}
+    {"id": "casco", "schedule": "peaton_centro", "points": [[-146.2, 153.8], [-100, 153.8], [-100, 162], [-128, 162]]}
   ],
   "signals": [
     {"id": "teja", "position": [-30, 0, 0], "open": "ew"},

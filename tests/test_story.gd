@@ -29,7 +29,7 @@ func _texts(out: Array) -> void:
 		known.append("hablar:" + id)
 		if CityLayout.marker_position(GameData.city, {"vecina_teja": "vecina", "camarera_bar": "camarera", "companera_archivo": "companera", "musico_plaza": "musico"}[id]) == Vector3.ZERO or GameData.character(id).is_empty():
 			bad.append("sin sitio " + id)
-	var all_steps: Array = (data.free_steps as Array).duplicate()
+	var all_steps: Array = []
 	for one: Dictionary in data.days:
 		all_steps.append_array(one.steps)
 		if str(one.steps.back().event) != "dormir":
@@ -165,7 +165,7 @@ func _play(tree: SceneTree, out: Array) -> void:
 	await _answer(tree, box, 0)
 	DirAccess.remove_absolute(SaveGame.auto_path)
 	SaveGame.auto_path = path
-	_check(out, "despues_vida_libre", not story.scripted() and story.steps.size() == 4 and story.objective() != "")
+	_check(out, "despues_vida_libre", not story.scripted() and story.objective() == "" and story.marker_point() == Vector3.INF)
 	story.feeling = ""
 	Needs.energy = 80.0
 	Needs.hunger = 80.0

@@ -75,7 +75,7 @@
       "night": "Hace tres días no conocías a nadie. Hoy había una silla guardada para ti.",
       "ending": [
         "Fin del primer capítulo.",
-        "Desde mañana, los días son tuyos. Trabaja, pasea, haz amigos o no hagas nada. Solera sigue ahí."
+        "Desde mañana nadie te dice qué hacer. El barrio seguirá con su vida, contigo o sin ti. Tú decides dónde te metes."
       ]
     }
   ],
@@ -85,15 +85,6 @@
     "Mañana compras pan. Es un plan pequeño, pero es tuyo.",
     "Te duermes antes de acabar la frase que estabas pensando.",
     "La ventana está abierta. Alguien ríe en la calle y no te molesta."
-  ],
-  "free_steps": [
-    {"event": "trabajar", "objective": "Haz un turno en el archivo.", "marker": "turno", "feel": "orgullo", "after": "Otro día cumplido."},
-    {"event": "comer", "objective": "Come algo en el bar.", "marker": "bar", "feel": "calma", "after": "Hoy había lentejas."},
-    {"event": "caricia", "objective": "Busca un perro o un gato y acarícialo.", "marker": "animal", "feel": "ternura", "after": "Ya te reconoce."},
-    {"event": "charla", "objective": "Habla con alguien por la calle.", "marker": "", "after": ""},
-    {"event": "viaje", "objective": "Coge un taxi con la G, o sube a un ómnibus.", "marker": "", "feel": "ilusion", "after": "Sienta bien cambiar de aires."},
-    {"event": "comprar", "objective": "Compra algo para el piso en los enseres.", "marker": "enseres", "feel": "alegria", "after": "El piso ya casi parece una casa."},
-    {"event": "lavarse", "objective": "Date una ducha en el piso.", "marker": "piso", "feel": "calma", "after": "Ya eres otra persona."}
   ],
   "people": {
     "camarera_bar": {

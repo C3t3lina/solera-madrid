@@ -16,6 +16,11 @@ var errand := ""
 var facing := Vector3.INF
 var riding := false
 var _spot := Vector3.INF
+var _way := PackedVector3Array()
+var _pace := 1.35
+var _look_wait := 0.0
+var _car_coming := false
+var _waited := 0.0
 
 func _ready() -> void:
 	set_process(false)
@@ -57,6 +62,8 @@ func hurt(amount: float, from: Vector3, by_player: bool = true) -> void:
 		return
 	health -= amount
 	brain.flee_from(from, GameData.num("npc.flee_seconds", 5.5))
+	if by_player:
+		get_tree().call_group("neighbors", "witness", "agresion", global_position, self)
 	if health <= 0.0:
 		_collapse()
 		EventBus.casualty.emit(self, by_player)
@@ -72,26 +79,38 @@ func _person() -> Node3D:
 
 ## Libre para charlar o coger un taxi: ni huye, ni está herido, ni tiene ya otro plan.
 func is_free() -> bool:
-	return errand == "" and health > 0.0 and _shock_left <= 0.0 and brain.state != "flee" and is_physics_processing()
+	return errand in ["", "plan"] and health > 0.0 and _shock_left <= 0.0 and brain.state != "flee" and is_physics_processing()
 
 
 ## Va a ese sitio y se queda mirando hacia ese punto.
 func engage(plan: String, at: Vector3, look: Vector3) -> void:
+	if errand != plan and rig() != null and rig().state == "Attend":
+		rig().release()
 	errand = plan
+	_way = PackedVector3Array()
+	_pace = brain.walk_speed
 	_spot = at
 	facing = look
 
 
+## Recorre un camino que ya rodea los obstáculos.
+func follow(way: PackedVector3Array, pace: float) -> void:
+	engage("plan", way[way.size() - 1], Vector3.INF)
+	_way = way
+	_pace = pace
+
+
 func at_spot() -> bool:
-	return errand != "" and Vector2(global_position.x - _spot.x, global_position.z - _spot.z).length() < 0.35
+	return errand != "" and _way.size() <= 1 and Vector2(global_position.x - _spot.x, global_position.z - _spot.z).length() < 0.35
 
 
 func disengage() -> void:
 	errand = ""
 	_spot = Vector3.INF
+	_way = PackedVector3Array()
 	facing = Vector3.INF
 	_last_step = {}
-	if rig() != null and rig().state in ["Talk", "Sit"]:
+	if rig() != null and rig().state in ["Talk", "Sit", "Attend"]:
 		rig().release()
 
 
@@ -123,14 +142,39 @@ func _become_solid() -> void:
 
 
 func _on_errand(delta: float) -> Vector3:
+	if _way.size() > 1:
+		var next := _way[0] - global_position
+		next.y = 0.0
+		if next.length() < 0.6:
+			_way.remove_at(0)
+		return Vector3.ZERO if _waits_to_cross(next.normalized(), delta) else next.normalized() * _pace
 	var to := _spot - global_position
 	to.y = 0.0
 	if to.length() > (0.35 if velocity.length() < 0.2 else 0.12):
-		return to.normalized() * minf(brain.walk_speed, to.length() * 3.0 + 0.2)
+		return to.normalized() * minf(_pace, to.length() * 3.0 + 0.2)
 	if facing != Vector3.INF and rig() != null:
 		var toward := facing - global_position
 		rig().rotation.y = lerp_angle(rig().rotation.y, atan2(toward.x, toward.z), minf(1.0, delta * 6.0))
 	return Vector3.ZERO
+
+
+## Mira antes de bajar a la calzada. Si nadie le deja pasar, al rato cruza igual.
+func _waits_to_cross(heading: Vector3, delta: float) -> bool:
+	_look_wait -= delta
+	if _look_wait <= 0.0:
+		_look_wait = 0.25
+		_car_coming = false
+		if CityLayout.on_carriageway(GameData.city, global_position + heading * 0.9) and not CityLayout.on_carriageway(GameData.city, global_position - heading * 0.4):
+			for node in get_tree().get_nodes_in_group("vehicle"):
+				var car := node as VehicleBody3D
+				if car == null or car.linear_velocity.length() < 2.0:
+					continue
+				var to := global_position + heading * 4.0 - car.global_position
+				if to.length() < 24.0 and to.dot(car.linear_velocity) > 0.0:
+					_car_coming = true
+					break
+	_waited = _waited + delta if _car_coming else maxf(0.0, _waited - delta * 0.5)
+	return _car_coming and _waited < 9.0
 
 
 func rig() -> NpcRealistic:
@@ -147,11 +191,13 @@ func witness_scream(at: Vector3, seconds: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	var activity := GameClock.activity(schedule_id)
+	# Un vecino con iniciativa no sigue horarios: si no tiene plan, espera donde está.
+	var own := has_meta("resident")
+	var activity := "idle_home" if own else GameClock.activity(schedule_id)
 	# Lejos de la cámara decide menos veces por segundo, pero sigue avanzando igual.
 	_think_debt += delta
 	if _last_step.is_empty() or rig() == null or _think_debt >= rig().ai_interval:
-		_last_step = brain.update(global_position, _think_debt, activity, places)
+		_last_step = brain.update(global_position, _think_debt, activity, {} if own else places)
 		_think_debt = 0.0
 	var step := _last_step
 	var wish: Vector3 = step.get("velocity", Vector3.ZERO)

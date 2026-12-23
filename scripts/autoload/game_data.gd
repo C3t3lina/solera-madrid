@@ -5,6 +5,8 @@ var difficulty: Dictionary = {}
 var economy_def: Dictionary = {}
 var missions: Array = []
 var characters: Dictionary = {}
+## Nombres de pila para los vecinos.
+var residents: Dictionary = {}
 var schedules: Dictionary = {}
 var city: Dictionary = {}
 var graphics: Dictionary = {}
@@ -21,6 +23,7 @@ var character_models: Dictionary = {}
 var animals: Dictionary = {}
 var street_life: Dictionary = {}
 var story: Dictionary = {}
+var neighbors: Dictionary = {}
 var director: Dictionary = {}
 var buildings: Dictionary = {}
 var music: Dictionary = {}
@@ -37,6 +40,7 @@ func reload() -> void:
 	missions = mission_file.get("missions", [])
 	var character_file: Dictionary = _load("res://data/characters.json")
 	characters = character_file.get("characters", {})
+	residents = character_file.get("residents", {})
 	var schedule_file: Dictionary = _load("res://data/schedules.json")
 	schedules = schedule_file.get("schedules", {})
 	city = _load("res://data/city_layout.json")
@@ -54,6 +58,7 @@ func reload() -> void:
 	animals = _load("res://data/animals.json")
 	street_life = _load("res://data/street_life.json")
 	story = _load("res://data/story.json")
+	neighbors = _load("res://data/neighbors.json")
 	buildings = _load("res://data/buildings.json")
 	music = _load("res://data/music.json")
 	director = _load("res://data/director.json")

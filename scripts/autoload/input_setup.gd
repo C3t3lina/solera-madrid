@@ -19,6 +19,7 @@ func _ready() -> void:
 	_action("hilo", [_key(KEY_H), _button(JOY_BUTTON_BACK)])
 	_action("director", [_key(KEY_T), _button(JOY_BUTTON_DPAD_UP)])
 	_action("call_taxi", [_key(KEY_G), _button(JOY_BUTTON_DPAD_DOWN)])
+	_action("neighbors", [_key(KEY_V), _button(JOY_BUTTON_DPAD_LEFT)])
 	_action("debug_fps", [_key(KEY_F3)])
 	_action("zoom_in", [_mouse(MOUSE_BUTTON_WHEEL_UP)])
 	_action("zoom_out", [_mouse(MOUSE_BUTTON_WHEEL_DOWN)])

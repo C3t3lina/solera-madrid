@@ -28,6 +28,11 @@ func _ready() -> void:
 	var life := StreetLife.new()
 	life.name = "StreetLife"
 	add_child(life)
+	var town := Neighbors.new()
+	town.name = "Neighbors"
+	add_child(town)
+	town.settle(get_tree().get_nodes_in_group("npc").filter(func(node: Node) -> bool: return node.has_method("follow")))
+	add_child(NeighborsPanel.new())
 	var crowd := CrowdLodManager.new()
 	crowd.name = "CrowdLodManager"
 	add_child(crowd)
@@ -66,6 +71,10 @@ func _ready() -> void:
 			bed.max_distance = 400.0
 			bed.unit_size = 40.0
 	set_meta("solera_ready", true)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	if is_inside_tree():
+		town.map.build(self)
 
 
 func _environment() -> void:

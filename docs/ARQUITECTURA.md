@@ -179,13 +179,25 @@ Las mallas son diseño propio y salen de `tools/make_vehicles.py` (numpy y Pillo
 `Story` (`GameFlow.story`) lleva el comienzo, los días, las conversaciones y los sentimientos. Todo el texto está en `data/story.json`; los nombres propios, en `characters.json` y se escriben como `{id}`.
 
 - Los sistemas solo avisan: `GameFlow.story.note("comer")`. Si el suceso está en los planes de hoy, queda hecho aunque se adelante. Los pasos con `strict` esperan su turno.
-- Tres días escritos y después vida libre: tres planes al azar cada mañana y dormir.
+- Tres días escritos y después vida libre, sin objetivos. `begin_free()` empieza directamente ahí.
 - `DialogBox` enseña conversaciones y pantallas en negro. `TitleScreen` es la portada. Los dos están en el grupo `modal`, que bloquea la pausa, HILO y la captura del ratón.
 - `mood_line()` dice qué se siente: primero manda el cuerpo, luego lo último que ha pasado y, si nadie habla con él en días, la soledad.
 - Al dormir se guarda en `solera_auto.json`, sin pisar la partida guardada a mano.
 - `PlayerTaxi` es el taxi que se pide con la G. `HomeKit` hace los muebles del piso, los puestos y las bocas del subterráneo.
 
 **Añadir un día**: una entrada en `days`, acabada en `dormir`. **Añadir una charla**: una lista más en `people` o en `strangers`.
+
+## Vecinos con iniciativa
+
+`Neighbors` (`scripts/world/neighbors.gd`) da a cada peatón una identidad (`Resident`): nombre, casa, trabajo, carácter, necesidades, amistades y lo que sabe de ti. No hay guion: `options(vecino)` puntúa cada cosa que puede hacer ahora y elige la que más le tira. Solo cambia de idea si algo le importa bastante más.
+
+- Las cifras y las frases están en `data/neighbors.json`: necesidades, sitios, turnos, actos, rumores.
+- `WalkMap` mide la ciudad metro a metro al arrancar y da caminos que rodean lo que estorba y cruzan por el paso.
+- `witness(hecho, sitio)` es lo que recuerdan de ti. Quien lo ve lo sabe de primera mano; los demás se enteran por rumores, con menos fuerza.
+- En las conversaciones tú propones y ellos deciden (`accepts`). Los recados (`messages`) pasan por ti.
+- `NeighborsPanel` (tecla V) enseña qué hace cada uno y por qué. `feed` guarda lo que ha pasado solo.
+
+**Añadir un acto**: una entrada en `acts`, su puntuación en `options` y, si hace algo especial al llegar o al acabar, un caso en `_settle_in` o `_finish`.
 
 ## Vida de la calle
 

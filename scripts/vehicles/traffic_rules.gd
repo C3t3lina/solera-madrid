@@ -47,7 +47,7 @@ static func holds_for_light(position: Vector3, forward: Vector3, phase_id: Strin
 	return false
 
 
-static func person_ahead(position: Vector3, forward: Vector3, people: Array, reach: float = 8.5) -> bool:
+static func person_ahead(position: Vector3, forward: Vector3, people: Array, reach: float = 13.0) -> bool:
 	var flat_f := Vector3(forward.x, 0.0, forward.z)
 	if flat_f.length() < 0.05:
 		return false

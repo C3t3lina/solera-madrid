@@ -31,6 +31,7 @@ func collect() -> Dictionary:
 		"bonds": Bonds.export_state(),
 		"director": Director.export_state(),
 		"story": GameFlow.story.export_state(),
+		"neighbors": _town().export_state() if _town() != null else {},
 	}
 
 
@@ -82,6 +83,10 @@ func migrate(data: Dictionary) -> Dictionary:
 	return out
 
 
+func _town() -> Neighbors:
+	return get_tree().get_first_node_in_group("neighbors") as Neighbors if is_inside_tree() else null
+
+
 ## La más reciente de las dos, o vacío si no hay ninguna.
 func latest() -> String:
 	var best := ""
@@ -131,6 +136,9 @@ func apply_data(data: Dictionary) -> void:
 		Director.import_state(director)
 	var story = data.get("story", {})
 	GameFlow.story.import_state(story if typeof(story) == TYPE_DICTIONARY else {})
+	var town = data.get("neighbors", {})
+	if _town() != null and typeof(town) == TYPE_DICTIONARY:
+		_town().import_state(town)
 	var missions = data.get("missions", {})
 	if typeof(missions) == TYPE_DICTIONARY:
 		MissionManager.import_state(missions)

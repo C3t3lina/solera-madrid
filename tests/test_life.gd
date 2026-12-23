@@ -46,7 +46,7 @@ func _street(tree: SceneTree, out: Array) -> void:
 	var life := city.get_node("StreetLife") as StreetLife
 	life.set_process(false)
 	var people: Array = tree.get_nodes_in_group("npc").filter(func(node: Node) -> bool: return node.has_method("is_free"))
-	_check(out, "mas_gente_en_la_calle", people.size() == 4 * (GameData.city.ped_routes as Array).size(), str(people.size()))
+	_check(out, "mas_gente_en_la_calle", people.size() == int(GameData.street_life.pedestrians_per_route) * (GameData.city.ped_routes as Array).size(), str(people.size()))
 	await _chat(tree, out, life, people)
 	await _pets(tree, out)
 	await _traffic(tree, out)

@@ -55,6 +55,14 @@ func new_game() -> void:
 				EventBus.toast_requested.emit("W A S D para andar · E para usar y hablar · el rombo del mapa te guía"))))
 
 
+## Directo al barrio: los vecinos hacen su vida y tú haces la tuya.
+func free_life() -> void:
+	_leave()
+	GameFlow.story.begin_free()
+	GameClock.frozen = false
+	EventBus.toast_requested.emit("Nadie te manda nada. V enseña qué hace cada vecino · E para hablar")
+
+
 func resume() -> void:
 	_leave()
 	GameClock.frozen = false
@@ -118,6 +126,7 @@ func _build() -> void:
 	if SaveGame.latest() != "":
 		_button(column, "Continuar", resume)
 	_button(column, "Partida nueva", new_game)
+	_button(column, "Vida libre, sin historia", free_life)
 	_button(column, "Salir", func() -> void: get_tree().quit())
 
 

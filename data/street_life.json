@@ -1,7 +1,7 @@
 {
   "version": 1,
   "note": "Vida de la calle: corrillos, taxi y caricias. Las frases son inventadas y hablan solo de Solera.",
-  "pedestrians_per_route": 4,
+  "pedestrians_per_route": 5,
   "chat": {
     "every_seconds": 4.0,
     "max_groups": 4,
