@@ -86,6 +86,17 @@ func _theft(tree: SceneTree, out: Array, crimes: Crimes, town: Neighbors, player
 	crimes.detain()
 	_check(out, "lo_detienes_y_recuperas", crimes.job.is_empty() and Economy.balance == money + 40 and thief.name != name and not thief.away, "%d" % (Economy.balance - money))
 	_check(out, "siempre_hay_ladrones", crimes.thieves.size() == 3)
+	# Un vecino también puede pararlo.
+	crimes.stand_down()
+	_spread(town)
+	crimes.start_theft(false)
+	crimes._snatch(crimes.job.body, crimes.job.victim)
+	for _i in 40:
+		if crimes.job.is_empty():
+			break
+		crimes.tackled(town.residents[10])
+	_check(out, "un_vecino_puede_atraparlo", crimes.job.is_empty() and town.feed.any(func(line: String) -> bool: return line.contains("atrapado")))
+	crimes.cases.clear()
 	# A un ladrón no se le puede matar impunemente.
 	Wanted.reset()
 	var other := town.by_id(crimes.thieves[0])

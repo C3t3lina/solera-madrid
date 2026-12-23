@@ -1,8 +1,8 @@
 {
   "version": 1,
   "note": "Dos atacantes de ficción, sin causa ni bandera. El jugador solo puede avisar, esquivar o pararlos. {uno} y {otro} son sus nombres.",
-  "first_seconds": [150, 260],
-  "every_seconds": [300, 540],
+  "first_seconds": [110, 180],
+  "every_seconds": [200, 340],
   "guards": 5,
   "guard_posts": [[-62, 14.2], [-6, -14.4], [44, 14.6], [-44, 52], [-100, -14.4], [-20, 30], [70, -14.4]],
   "guard_return_seconds": 25,

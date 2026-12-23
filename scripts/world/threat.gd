@@ -67,9 +67,13 @@ func _allowed() -> bool:
 
 
 func tick(delta: float) -> void:
-	if _over or not _allowed():
+	if _over:
 		return
-	_keep_guards(delta)
+	# La Guardia pasea siempre; el peligro, solo en la vida libre.
+	if GameFlow.story.active and town() != null and town().map.ready and not GameClock.frozen:
+		_keep_guards(delta)
+	if not _allowed():
+		return
 	_left -= delta
 	match phase:
 		"espera":

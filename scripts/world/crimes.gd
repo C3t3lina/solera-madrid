@@ -77,7 +77,7 @@ func _process(delta: float) -> void:
 
 func tick(delta: float) -> void:
 	var story := GameFlow.story
-	if town() == null or not town().map.ready or GameClock.frozen or not story.active or story.scripted():
+	if town() == null or not town().map.ready or GameClock.frozen or not story.active:
 		return
 	if not _settled:
 		settle()
@@ -95,7 +95,8 @@ func tick(delta: float) -> void:
 		return
 	if killer == "" and story.day >= _next_killer:
 		_choose_killer()
-	if _night() and _night_wait <= 0.0 and killer != "":
+	# El asesino espera a la vida libre: los días de historia solo tienen ladrones.
+	if not story.scripted() and _night() and _night_wait <= 0.0 and killer != "":
 		_night_wait = _span("killer_wait")
 		if start_killing():
 			return
@@ -243,10 +244,39 @@ func _snatch(body: Combatant, target: Node3D) -> void:
 			_tell(_text("seen", who.name, str(job.name)))
 	town().events.append({"at": target.global_position, "kind": "robo", "left": 20.0})
 	_run_away(body)
+	_neighbors_react(body)
 	for guard in _guards():
 		if guard.global_position.distance_to(body.global_position) < float(rules().guard_sees) and guard.sees(body):
 			_send(who, body, "robo", guard)
 			break
+
+
+## Los vecinos que lo ven no se quedan mirando: uno sale corriendo detrás y otro llama.
+func _neighbors_react(body: Combatant) -> void:
+	var close := town().residents.filter(func(one: Resident) -> bool: return town()._around(one) and one != job.who and one.body != job.victim and one.body.global_position.distance_to(body.global_position) < 22.0)
+	close.sort_custom(func(a: Resident, b: Resident) -> bool: return float(a.traits.valiente) > float(b.traits.valiente))
+	if close.is_empty():
+		return
+	var brave: Resident = close[0]
+	if float(brave.traits.valiente) > 0.55:
+		town().begin(brave, {"act": "perseguir", "score": 120.0, "at": body.global_position, "with": ""})
+		_life().shout(brave.body, str(GameData.neighbors.acts.perseguir.say), 4.0)
+	if close.size() > 1 and randf() < float(rules().neighbor_calls) and not _guards().is_empty() and cases.is_empty():
+		town().tell("llama", close[-1])
+		var guard: Combatant = threat()._nearest_guard(body.global_position)
+		if guard != null:
+			_send(job.who, body, "robo", guard)
+
+
+## Un vecino alcanza al ladrón. A veces lo sujeta; a veces se le escurre.
+func tackled(one: Resident) -> void:
+	if job.is_empty() or str(job.kind) != "robo" or not str(job.stage) in ["huida", "aturdido"]:
+		return
+	if randf() < 0.45:
+		_life().shout(one.body, "¡Se me ha escapado!", 3.5)
+		return
+	town().tell("atrapa", one, job.who)
+	_caught(job.who, job.body, false)
 
 
 func _sees_player(body: Combatant) -> bool:
@@ -690,7 +720,7 @@ func _run_jail(delta: float) -> void:
 
 func _on_player_crime(_crime: String, _seen: bool) -> void:
 	var player := _player()
-	if player == null or not GameFlow.story.active or GameFlow.story.scripted():
+	if player == null or not GameFlow.story.active:
 		return
 	for guard: Combatant in _guards():
 		if guard.global_position.distance_to(player.global_position) < float(rules().guard_sees) and guard.sees(player):

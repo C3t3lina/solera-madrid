@@ -24,7 +24,7 @@ func run(tree: SceneTree) -> Array:
 	var box := tree.get_first_node_in_group("dialog_box") as DialogBox
 	GameFlow.story.begin()
 	threat.tick(1.0)
-	_check(out, "la_historia_se_respeta", threat.guards.is_empty() and threat.phase == "espera")
+	_check(out, "la_historia_se_respeta", threat.plotters.is_empty() and threat.phase == "espera")
 	GameFlow.story.begin_free()
 	GameClock.frozen = false
 	GameClock.set_hour(11.0)

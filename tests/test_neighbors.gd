@@ -23,6 +23,8 @@ func run(tree: SceneTree) -> Array:
 	_you(tree, out, town)
 	await _walk(tree, out, town)
 	await _talk(tree, out, town)
+	_initiative(tree, out, town)
+	_help(out)
 	_save(out, town)
 	city.queue_free()
 	await tree.process_frame
@@ -141,6 +143,8 @@ func _between(out: Array, town: Neighbors) -> void:
 		one.body.global_position = Vector3(-60 + one.id.to_int() * 3, 0.2, 14.2)
 		one.traits.generoso = 0.2
 	peace.traits.generoso = 0.95
+	a.bonds[b.id] = 34.0
+	b.bonds[a.id] = 34.0
 	town.chat_done(a.body, b.body, "discusion", true)
 	_check(out, "alguien_va_a_poner_paz", str(peace.plan.get("act", "")) == "mediar", str(peace.plan))
 	town._mediate(peace, a)
@@ -268,3 +272,57 @@ func _save(out: Array, town: Neighbors) -> void:
 	one.knows = []
 	town.import_state(state)
 	_check(out, "te_recuerdan_al_cargar", one.opinion == 91.0 and one.knows.size() == 1)
+
+
+## Lo que empiezan ellos, sin que nadie lo pida.
+func _initiative(tree: SceneTree, out: Array, town: Neighbors) -> void:
+	for one in town.residents:
+		_blank(one)
+		one.indoors = false
+		one.body.call("disengage")
+		(one.body.get("brain") as PedestrianBrain).state = "wander"
+	var player := tree.get_first_node_in_group("player") as CharacterBody3D
+	player.global_position = Vector3(-40, 0.2, 30)
+	var a := town.residents[0]
+	var b := town.residents[1]
+	a.body.global_position = Vector3(-38, 0.2, 31)
+	b.body.global_position = Vector3(-37, 0.2, 31)
+	a.bonds[b.id] = 5.0
+	b.bonds[a.id] = 5.0
+	_check(out, "llegan_a_las_manos", town.start_brawl(a, b) and town.lively() and str(town.feed.back()).contains("manos"))
+	_check(out, "puedes_separarlos", str(player.call("interact_hint")).contains("Separarlos"), str(player.call("interact_hint")))
+	town.separate()
+	_check(out, "y_se_calman", town.brawl.is_empty() and a.bond(b.id) == 40.0 and a.opinion > 55.0)
+	GameClock.set_hour(18.0)
+	town.start_party(a)
+	b.traits.sociable = 1.0
+	_check(out, "una_fiesta_atrae", _best(town, b) == "fiesta", _best(town, b))
+	town.party_left = 0.0
+	town.events.clear()
+	GameFlow.story._cool = 0.0
+	GameClock.frozen = false
+	Wanted.reset()
+	b.opinion = 5.0
+	b.learn("agresion", true)
+	_check(out, "quien_te_vio_te_denuncia", _best(town, b) == "denunciarte", _best(town, b))
+	town._report_player(b)
+	_check(out, "y_vienen_a_por_ti", Wanted.level == 2)
+	Wanted.reset()
+	b.opinion = 60.0
+	b.knows = []
+	town._last_pulse = ""
+	var started := town.pulse()
+	_check(out, "si_no_pasa_nada_empieza_algo", started != "", started)
+	_check(out, "piensan_en_voz_alta", town.murmur(a).length() > 3)
+	GameClock.frozen = true
+	Wanted.reset()
+
+
+func _help(out: Array) -> void:
+	_check(out, "los_botones_a_la_vista", KeyHints.KEYS.any(func(row: Array) -> bool: return row[0] == "F") and KeyHints.alert_text(["pelea"]).contains("golpear") and KeyHints.alert_text(["usar"]) == "")
+	_check(out, "baja_graficos_paso_a_paso", Smoothness.lower_than("alto") == "medio" and Smoothness.lower_than("medio") == "bajo" and Smoothness.lower_than("bajo") == "")
+	var watch := Smoothness.new()
+	for _i in 9:
+		watch.note_second(60.0)
+	_check(out, "si_va_fluido_no_toca_nada", watch.note_second(60.0) == "" and watch.average() == 60.0)
+	watch.free()

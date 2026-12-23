@@ -95,7 +95,9 @@ func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("debug_fps"):
 		fps_label.visible = not fps_label.visible
 	mood_label.text = GameFlow.story.mood_line()
-	fps_label.text = "%d %s" % [Engine.get_frames_per_second(), GameData.t("fps")]
+	var fps := Engine.get_frames_per_second()
+	fps_label.text = "%d %s" % [fps, GameData.t("fps")]
+	fps_label.add_theme_color_override("font_color", Color(0.5, 0.85, 0.5) if fps >= 45 else (VisualStyle.color("lamp") if fps >= 28 else VisualStyle.color("danger")))
 	$Flash.color.a = _flash
 
 
@@ -212,7 +214,7 @@ func _build() -> void:
 	start_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	start_label.add_theme_stylebox_override("normal", _toast_box())
 	# A la vista desde el principio: en muchos teclados de Mac F3 no llega al juego.
-	fps_label = _corner_label(root, 126, 13, VisualStyle.color("text_dim"))
+	fps_label = _corner_label(root, 124, 26, VisualStyle.color("text"))
 	mood_label = _label(root, Vector2.ZERO, 15)
 	mood_label.add_theme_color_override("font_color", VisualStyle.color("mood").lightened(0.35))
 	_pin_bottom_left(mood_label, Rect2(MAP_MARGIN, -MAP_MARGIN - MAP_SIZE.y - 106.0, 340, 22))

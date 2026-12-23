@@ -199,6 +199,10 @@ Las mallas son diseño propio y salen de `tools/make_vehicles.py` (numpy y Pillo
 
 **Añadir un acto**: una entrada en `acts`, su puntuación en `options` y, si hace algo especial al llegar o al acabar, un caso en `_settle_in` o `_finish`.
 
+**Que siempre pase algo**: si no hay nada en marcha a tu alrededor, `pulse()` busca a alguien cerca a quien se le ocurra algo: una riña, un saludo, un robo, una fiesta. `murmur()` les hace pensar en voz alta.
+
+`KeyHints` enseña los botones y enciende los que sirven ahora. `Smoothness` baja los gráficos si va a tirones y, dentro del editor, apunta los FPS en `build/rendimiento.csv`.
+
 ## Peligro en la vida libre
 
 `Threat` (`scripts/world/threat.gd`) convierte cada cierto tiempo a dos vecinos en atacantes. Son ficción: sin causa, sin bandera y sin enseñar cómo se prepara nada. El jugador solo puede escuchar, avisar, esconderse o pararlos.

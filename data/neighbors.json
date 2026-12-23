@@ -1,9 +1,13 @@
 {
   "version": 1,
   "note": "Vecinos con iniciativa. Cada uno puntúa lo que puede hacer y elige. {el} es el otro vecino; {yo}, quien habla. Los nombres están en characters.json.",
-  "think_seconds": 1.2,
-  "needs_per_minute": {"hambre": 0.19, "sueno": 0.085, "compania": 0.24},
-  "opinion": {"start": 50, "avoid": 28, "friend": 62, "gift": 76},
+  "think_seconds": 0.8,
+  "pulse_seconds": [9, 16],
+  "pulse_radius": 42,
+  "murmur_seconds": [4, 8],
+  "party": {"hours": [16, 23], "seconds": 100, "guests": 9},
+  "needs_per_minute": {"hambre": 0.19, "sueno": 0.085, "compania": 0.55},
+  "opinion": {"start": 50, "avoid": 28, "friend": 54, "gift": 74, "report": 22},
   "deeds": {
     "agresion": {"victim": -55, "seen": -22, "radius": 24, "says": "le pegaste a alguien"},
     "muerte": {"victim": -90, "seen": -45, "radius": 32, "says": "hiciste daño de verdad a alguien"},
@@ -19,11 +23,12 @@
   "places": {
     "comer": [[-25.0, -13.1], [-24.2, -13.1], [-23.4, -13.1], [-114, 153.6], [-110, 153.6], [-60, -16.6, 1], [-57, -16.6, 1], [-96, -16.6, 1], [20, -16.6, 1], [70, -16.6, 1], [73, -16.6, 1], [62, 16.6, 1], [-110, 16.6, 1], [-124, 153.6]],
     "musica": [[-32.0, 46.2], [-33.4, 47.0], [-36.2, 46.8], [-37.0, 45.0], [-31.4, 44.4]],
+    "fiesta": [[-27, 46.5], [-26, 48.5], [-28.5, 49.5], [-30.5, 50.5], [-32.6, 50.2], [-24.6, 46.8], [-29.5, 47.4], [-31.4, 48.6], [-26.8, 50.8], [-34.2, 49.4]],
     "fuente": [[-30, 34.6], [-25.2, 38.6], [-35.4, 41.2], [-112, 156], [-118, 158]],
     "trabajar": [[-50.5, -15.6], [-70, -16.6], [-6, -16.6], [16, -16.6], [66, 16.6], [-104, 16.6], [-104, 152.6], [-140, 153.4]],
     "casa": [[-126, 16.4], [-116, 16.4], [-98, 16.4], [58, 16.4], [84, 16.4], [-124, -16.4], [-100, -16.4], [-40, -16.4], [4, -16.4], [62, -16.4], [-144, 154], [-132, 154], [-98, 154], [-146, 170], [-146, 186]]
   },
-  "shifts": [[9, 13], [10, 14], [15, 19], [16, 20], [0, 0]],
+  "shifts": [[9, 12], [0, 0], [16, 19], [0, 0], [0, 0]],
   "acts": {
     "pasear": {"base": 26, "seconds": 4, "doing": "pasea", "why": "le apetece andar", "say": "Nada, estirando las piernas."},
     "comer": {"base": 0, "seconds": 26, "doing": "va a comer algo", "why": "tiene hambre", "say": "Iba a comer algo. Me rugen las tripas."},
@@ -39,6 +44,9 @@
     "curiosear": {"base": 0, "seconds": 16, "doing": "va a ver qué pasa", "why": "le puede la curiosidad", "say": "Ha pasado algo raro por allí. Voy a mirar."},
     "saludar": {"base": 0, "seconds": 16, "doing": "viene a hablar contigo", "why": "te aprecia", "say": "¡Contigo quería yo hablar!"},
     "pedir": {"base": 0, "seconds": 18, "doing": "quiere pedirte algo", "why": "necesita que le eches una mano", "say": "Oye, ¿me haces un favor?"},
+    "fiesta": {"base": 0, "seconds": 60, "doing": "va a la fiesta de la plaza", "why": "no se la quiere perder", "say": "¡Hay fiesta en la plaza! ¿Te vienes?"},
+    "perseguir": {"base": 0, "seconds": 25, "doing": "corre detrás del ladrón", "why": "no lo va a dejar escapar", "say": "¡Que se escapa! ¡Ayúdame!"},
+    "denunciarte": {"base": 0, "seconds": 10, "doing": "ha llamado a la Guardia por ti", "why": "no olvida lo que hiciste", "say": "No quiero hablar contigo. Ya he llamado a la Guardia."},
     "contigo": {"base": 0, "seconds": 70, "doing": "te espera en el bar", "why": "habéis quedado", "say": "¿Vamos o qué? Te espero en el bar."}
   },
   "talks": {
@@ -72,6 +80,25 @@
     "normal": "Tirando. Ni bien ni mal, que ya es bastante.",
     "recelo": "Pues mira, no te lo tomes a mal, pero me han dicho que {hecho}."
   },
+  "murmurs": {
+    "hambre": ["Me comería una vaca.", "¿Qué hora es? Tengo un hambre..."],
+    "sueno": ["Qué sueño tengo.", "Hoy me acuesto a las nueve."],
+    "solo": ["Qué callado está esto hoy.", "A ver si me cruzo con alguien."],
+    "enfado": ["Es que no me lo puedo creer.", "Ya me lo dirá a la cara."],
+    "recelo": ["No me quita ojo...", "Con esa persona, ni media palabra."],
+    "alegre": ["Qué bien se está en la calle.", "Hoy todo me sale bien.", "La, la, la..."],
+    "normal": ["A ver qué hago hoy.", "Se me ha olvidado comprar pan.", "Parece que refresca."],
+    "comer": ["Huele a tortilla desde aquí."],
+    "trabajar": ["Llego tarde, llego tarde."],
+    "buscar": ["¿Dónde se habrá metido {el}?"],
+    "disculparse": ["Le digo que lo siento y ya está."],
+    "musica": ["¡Eso es, otra vez!", "Esta me la sé."],
+    "fuente": ["Me quedaría aquí toda la tarde."],
+    "fiesta": ["¡Que no pare!", "¡Esto sí que es un barrio!"],
+    "curiosear": ["¿Qué ha pasado ahí?"],
+    "ayudar": ["¡Un médico, por favor!"]
+  },
+  "quarrel_blows": ["¡Suéltame!", "¡Repítelo si te atreves!", "¡Ya está bien!"],
   "greetings": [
     "¡Hombre, por fin! Iba a llamar a tu puerta.",
     "Te he visto desde la otra acera y he cruzado. Solo quería saludarte.",
@@ -88,6 +115,13 @@
     "mediacion": "{yo} ha puesto paz entre {el} y {otro}.",
     "ayuda": "{yo} ha ido a ayudar a alguien.",
     "rumor": "{yo} le ha hablado de ti a {el}.",
+    "pelea": "{yo} y {el} han llegado a las manos.",
+    "separar": "Has separado a {yo} y a {el}.",
+    "pareja": "{yo} y {el} están saliendo.",
+    "fiesta": "{yo} ha montado una fiesta en la plaza.",
+    "atrapa": "{yo} ha atrapado a {el} cuando huía.",
+    "llama": "{yo} ha llamado a la Guardia al ver el robo.",
+    "denuncia": "{yo} te ha denunciado.",
     "musica": "Hay corrillo escuchando música en la plaza.",
     "quedada": "Has tomado algo con {yo}.",
     "plantar": "{yo} te esperó en el bar y no fuiste."

@@ -105,6 +105,10 @@ func _physics_process(delta: float) -> void:
 		if crimes != null and crimes.can_detain(self):
 			crimes.detain()
 			return
+		var barrio := get_tree().get_first_node_in_group("neighbors") as Neighbors
+		if barrio != null and barrio.can_separate(self):
+			barrio.separate()
+			return
 		if crimes != null and crimes.near_clue(global_position) >= 0:
 			crimes.take_clue(crimes.near_clue(global_position))
 			return
@@ -168,7 +172,9 @@ func _weapons(_delta: float) -> void:
 		return
 	if Input.is_action_pressed("shoot") and weapon == "pistol":
 		_shoot()
-	if Input.is_action_just_pressed("melee") and mode == "foot":
+	# Con los puños, el clic izquierdo también golpea.
+	var click := weapon == "fists" and Input.is_action_just_pressed("shoot")
+	if (Input.is_action_just_pressed("melee") or click) and mode == "foot":
 		_melee()
 
 
@@ -330,6 +336,9 @@ func interact_hint() -> String:
 	var crimes := _crimes()
 	if crimes != null and crimes.can_detain(self):
 		return "E  Detener"
+	var barrio := get_tree().get_first_node_in_group("neighbors") as Neighbors
+	if barrio != null and barrio.can_separate(self):
+		return "E  Separarlos"
 	if crimes != null and crimes.near_clue(global_position) >= 0:
 		return "E  Buscar pistas"
 	if _nearest_pet() != null:

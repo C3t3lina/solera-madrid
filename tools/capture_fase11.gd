@@ -34,7 +34,8 @@ func _ready() -> void:
 	crimes.start_theft(true)
 	crimes._snatch(crimes.job.body, player)
 	crimes._fight(crimes.job.body)
-	await _shot("pelea", 16)
+	crimes.set_process(false)
+	await _shot("pelea", 20)
 	var body: Combatant = crimes.job.body
 	while str(crimes.job.stage) != "aturdido":
 		body.hurt(8.0, player.global_position, true)

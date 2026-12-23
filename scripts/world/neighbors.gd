@@ -7,7 +7,7 @@ signal happened(line: String)
 ## Para medir: de qué se ha hablado.
 signal talked(subject: String)
 
-const FOLLOW := ["buscar", "disculparse", "mediar", "saludar", "pedir"]
+const FOLLOW := ["buscar", "disculparse", "mediar", "saludar", "pedir", "perseguir"]
 
 var residents: Array[Resident] = []
 var map := WalkMap.new()
@@ -18,6 +18,13 @@ var events: Array[Dictionary] = []
 var messages: Dictionary = {}
 ## Cuántas veces se ha dejado un plan a medias, para ajustar el barrio.
 var given_up: Dictionary = {}
+## Riña a golpes en marcha: {a, b, left, beat}
+var brawl: Dictionary = {}
+var party_left := 0.0
+var _party_day := 0
+var _pulse := 12.0
+var _last_pulse := ""
+var _murmur := 5.0
 var _queue := 0
 var _wait := 0.0
 var _now := 0.0
@@ -125,6 +132,9 @@ func tick(delta: float) -> void:
 			continue
 		_live(one, minutes)
 		_carry_on(one, delta)
+	_run_brawl(delta)
+	_run_pulse(delta)
+	_run_murmurs(delta)
 	# De uno en uno: con veinte vecinos, cada cual se lo piensa cada segundo y pico.
 	_wait -= delta
 	if _wait <= 0.0:
@@ -171,6 +181,8 @@ func options(one: Resident) -> Array[Dictionary]:
 	add.call("fuente", (70.0 - one.mood) * 0.35, _place("fuente", me))
 	if hour >= 17.0 and hour < 23.0:
 		add.call("musica", 18.0 + one.mood * 0.14, _place("musica", me))
+	if party_left > 0.0:
+		add.call("fiesta", 40.0 + float(one.traits.sociable) * 45.0, _place("fiesta", me))
 	_people_options(one, add)
 	for event in events:
 		var gap := me.distance_to(event.at)
@@ -208,10 +220,15 @@ func _people_options(one: Resident, add: Callable) -> void:
 
 func _player_options(one: Resident, add: Callable) -> void:
 	var player := _player()
-	if player == null or str(player.get("mode")) != "foot" or _greet_after > 0.0 or GameFlow.story.busy() or Wanted.level > 0 or GameClock.frozen:
+	if player == null or str(player.get("mode")) != "foot" or GameFlow.story.busy() or Wanted.level > 0 or GameClock.frozen:
 		return
 	var gap := one.body.global_position.distance_to(player.global_position)
 	if gap > 30.0:
+		return
+	if one.opinion < float(rules().opinion.report) and gap < 16.0 and one.knows.any(func(memory: Dictionary) -> bool: return memory.propio and str(memory.hecho) in ["agresion", "robo", "muerte", "mentira"]):
+		add.call("denunciarte", 90.0, one.body.global_position)
+	# Los saludos se reparten; una denuncia no espera turno.
+	if _greet_after > 0.0:
 		return
 	var foe := one.rival()
 	if foe != "" and one.opinion >= 45.0 and not messages.has(foe) and float(one.traits.generoso) < 0.6:
@@ -225,8 +242,16 @@ func _around(one: Resident) -> bool:
 	return not one.indoors and not one.away and is_instance_valid(one.body) and bool(one.body.call("is_free")) and not str(one.plan.get("act", "")) in ["trabajar", "ayudar", "casa"]
 
 
-## Un sitio cualquiera de su barrio, para pasear sin rumbo fijo.
+## Un sitio cualquiera para pasear. La mitad de las veces tira hacia donde hay ambiente: donde estás tú.
 func _stroll(one: Resident) -> Vector3:
+	var player := _player()
+	if player != null and randf() < 0.65 and one.opinion >= float(rules().opinion.avoid):
+		var gap := one.body.global_position.distance_to(player.global_position)
+		if gap > 16.0 and gap < 175.0:
+			var turn := randf() * TAU
+			var near := map.snap(player.global_position + Vector3(cos(turn), 0, sin(turn)) * randf_range(6.0, 18.0))
+			if near != Vector3.INF and not CityLayout.on_carriageway(GameData.city, near):
+				return near
 	var route: PackedVector3Array = (one.body.get("brain") as PedestrianBrain).route
 	if route.size() < 2:
 		return Vector3.INF
@@ -293,7 +318,7 @@ func _go(one: Resident, at: Vector3) -> bool:
 		_drop(one, 60.0)
 		return false
 	one.plan.at = at
-	one.body.call("follow", way, 2.7 if str(one.plan.act) in ["ayudar", "curiosear", "mediar"] else 1.35)
+	one.body.call("follow", way, 5.3 if str(one.plan.act) == "perseguir" else 2.7 if str(one.plan.act) in ["ayudar", "curiosear", "mediar"] else 1.35)
 	return true
 
 
@@ -366,6 +391,9 @@ func _walk(one: Resident, act: String, delta: float) -> void:
 
 
 func _target(one: Resident) -> Node3D:
+	if str(one.plan.act) == "perseguir":
+		var crimes := get_tree().get_first_node_in_group("crimes") as Crimes
+		return crimes.job.body if crimes != null and not crimes.job.is_empty() and is_instance_valid(crimes.job.body) else null
 	if str(one.plan.act) in ["saludar", "pedir"]:
 		var player := _player()
 		return player if player != null and str(player.get("mode")) == "foot" else null
@@ -384,6 +412,10 @@ func _reach(one: Resident, act: String, target: Node3D) -> void:
 		if life != null:
 			life.shout(one.body, str(rules().acts[act].say), 5.0)
 		return
+	if act == "perseguir":
+		_drop(one, 30.0)
+		(get_tree().get_first_node_in_group("crimes") as Crimes).tackled(one)
+		return
 	var other := by_id(str(one.plan.get("with", "")))
 	if act == "mediar":
 		_mediate(one, other)
@@ -401,6 +433,8 @@ func _settle_in(one: Resident, act: String) -> void:
 	one.plan.stage = "estar"
 	var rig := one.body.call("rig") as NpcRealistic
 	match act:
+		"denunciarte":
+			_report_player(one)
 		"trabajar", "casa":
 			one.indoors = true
 			one.body.call("ride", true)
@@ -439,14 +473,16 @@ func _finish(one: Resident, act: String) -> void:
 		"comer":
 			one.needs.hambre = 6.0
 			one.mood = minf(100.0, one.mood + 7.0)
-		"musica", "fuente", "animal":
+		"musica", "fuente", "animal", "fiesta":
 			one.mood = minf(100.0, one.mood + 10.0)
+			if act == "fiesta":
+				one.needs.compania = 0.0
 		"ayudar":
 			one.mood = minf(100.0, one.mood + 5.0)
 		"contigo":
 			one.opinion = maxf(0.0, one.opinion - 10.0)
 			tell("plantar", one)
-	_drop(one, {"ayudar": 90.0, "curiosear": 60.0, "musica": 80.0, "fuente": 70.0, "animal": 90.0}.get(act, 20.0))
+	_drop(one, {"ayudar": 90.0, "curiosear": 60.0, "musica": 80.0, "fuente": 70.0, "animal": 90.0, "denunciarte": 240.0, "fiesta": 15.0}.get(act, 20.0))
 
 
 func _time_to_leave(one: Resident, act: String) -> bool:
@@ -510,8 +546,11 @@ func chat_done(first: Node3D, second: Node3D, subject: String, completed: bool) 
 	match subject:
 		"discusion":
 			_both(a, b, -14.0, -12.0)
-			tell("discusion", a, b)
-			_call_peacemaker(a, b)
+			if minf(a.bond(b.id), b.bond(a.id)) < 14.0 and brawl.is_empty() and randf() < 0.7:
+				start_brawl(a, b)
+			else:
+				tell("discusion", a, b)
+				_call_peacemaker(a, b)
 		"paces":
 			a.bonds[b.id] = 58.0
 			b.bonds[a.id] = 58.0
@@ -526,6 +565,8 @@ func chat_done(first: Node3D, second: Node3D, subject: String, completed: bool) 
 			_both(a, b, fit, clampf(fit, -2.0, 5.0))
 			if before < 68.0 and minf(a.bond(b.id), b.bond(a.id)) >= 68.0:
 				tell("amistad", a, b)
+			if before < 92.0 and minf(a.bond(b.id), b.bond(a.id)) >= 92.0:
+				tell("pareja", a, b)
 	for one: Resident in [a, b]:
 		one.needs.compania = maxf(0.0, one.needs.compania - 65.0)
 
@@ -785,3 +826,201 @@ func _import(state: Dictionary) -> void:
 	messages = (state.get("messages", {}) as Dictionary).duplicate()
 	feed.assign(state.get("feed", []))
 	_pending = {}
+
+
+# --- Que siempre pase algo ---------------------------------------------------
+
+## Dos que ya no se aguantan llegan a las manos. Dura poco, nadie muere y se les puede separar.
+func start_brawl(a: Resident, b: Resident) -> bool:
+	if not brawl.is_empty() or not _around(a) or not _around(b):
+		return false
+	a.plan = {}
+	b.plan = {}
+	var axis := b.body.global_position - a.body.global_position
+	axis.y = 0.0
+	axis = axis.normalized() if axis.length() > 0.1 else Vector3.RIGHT
+	var middle := (a.body.global_position + b.body.global_position) * 0.5
+	a.body.call("engage", "pelea", middle - axis * 0.5, middle + axis)
+	b.body.call("engage", "pelea", middle + axis * 0.5, middle - axis)
+	brawl = {"a": a, "b": b, "left": 13.0, "beat": 1.0}
+	tell("pelea", a, b)
+	events.append({"at": middle, "kind": "pelea", "left": 14.0})
+	_life().shout(a.body, str((rules().quarrel_blows as Array).pick_random()), 4.0)
+	return true
+
+
+func _run_brawl(delta: float) -> void:
+	if brawl.is_empty():
+		return
+	var a: Resident = brawl.a
+	var b: Resident = brawl.b
+	var broken := [a, b].any(func(one: Resident) -> bool: return not is_instance_valid(one.body) or str(one.body.get("errand")) != "pelea")
+	brawl.left -= delta
+	brawl.beat -= delta
+	if broken or float(brawl.left) <= 0.0:
+		_end_brawl()
+		var third := a if randf() < 0.5 else b
+		if is_instance_valid(third.body) and not broken:
+			(third.body.get("brain") as PedestrianBrain).flee_from((b if third == a else a).body.global_position, 4.0)
+		_call_peacemaker(a, b)
+		return
+	if float(brawl.beat) <= 0.0:
+		brawl.beat = randf_range(0.7, 1.3)
+		var pair := [a, b]
+		pair.shuffle()
+		ArmAim.jab(pair[0].body.call("rig"))
+		Sound.play_punch(pair[1].body.global_position)
+		var hit := pair[1].body.call("rig") as NpcRealistic
+		if hit != null:
+			hit.play_once("Hit", 0.4)
+
+
+func _end_brawl() -> void:
+	for one: Resident in [brawl.a, brawl.b]:
+		if is_instance_valid(one.body) and str(one.body.get("errand")) == "pelea":
+			one.body.call("disengage")
+	brawl = {}
+
+
+func can_separate(player: Node3D) -> bool:
+	return not brawl.is_empty() and is_instance_valid(brawl.a.body) and (brawl.a.body as Node3D).global_position.distance_to(player.global_position) < 3.2
+
+
+func separate() -> void:
+	var a: Resident = brawl.a
+	var b: Resident = brawl.b
+	_end_brawl()
+	a.bonds[b.id] = 40.0
+	b.bonds[a.id] = 40.0
+	for one: Resident in [a, b]:
+		one.opinion = minf(100.0, one.opinion + 12.0)
+	tell("separar", a, b)
+	GameFlow.story.feel("orgullo")
+	GameFlow.story.remember("Separé a %s y a %s cuando se pegaban." % [a.name, b.name])
+
+
+func start_party(host: Resident) -> void:
+	party_left = float(rules().party.seconds)
+	_party_day = GameFlow.story.day
+	host.waits.erase("fiesta")
+	tell("fiesta", host)
+	_life().shout(host.body, str(rules().acts.fiesta.say), 6.0)
+
+
+## Quien te vio hacer algo grave llama a la Guardia en cuanto te tiene cerca.
+func _report_player(one: Resident) -> void:
+	_life().shout(one.body, str(rules().acts.denunciarte.say), 6.0)
+	tell("denuncia", one)
+	Wanted.set_level(maxi(Wanted.level, 2))
+
+
+func _near(radius: float) -> Array:
+	var player := _player()
+	return residents.filter(func(one: Resident) -> bool: return _around(one) and one.body.global_position.distance_to(player.global_position) < radius)
+
+
+## Verdadero si ya hay algo que mirar cerca.
+func lively() -> bool:
+	var crimes := get_tree().get_first_node_in_group("crimes") as Crimes
+	var threat := get_tree().get_first_node_in_group("threat") as Threat
+	return not brawl.is_empty() or party_left > 0.0 or crimes != null and crimes.busy() or threat != null and not threat.phase in ["espera", "resuelto"]
+
+
+## Si lleva un rato sin pasar nada a tu alrededor, a alguien de cerca se le ocurre algo.
+func _run_pulse(delta: float) -> void:
+	party_left = maxf(0.0, party_left - delta)
+	_pulse -= delta
+	if _pulse > 0.0 or GameClock.frozen or not GameFlow.story.active or GameFlow.story.busy():
+		return
+	_pulse = randf_range(float(rules().pulse_seconds[0]), float(rules().pulse_seconds[1]))
+	if not lively() and pulse() == "":
+		_pulse = 4.0
+
+
+## Devuelve qué ha empezado, o vacío si no había con quién.
+func pulse() -> String:
+	var player := _player()
+	if player == null or str(player.get("mode")) != "foot":
+		return ""
+	var close := _near(float(rules().pulse_radius))
+	if close.is_empty():
+		return ""
+	close.shuffle()
+	var ideas := ["riña", "amigos", "saludo", "robo", "fiesta", "animal"]
+	ideas.erase(_last_pulse)
+	ideas.shuffle()
+	for idea: String in ideas:
+		if _try_idea(idea, close, player):
+			_last_pulse = idea
+			return idea
+	return ""
+
+
+func _try_idea(idea: String, close: Array, player: Node3D) -> bool:
+	match idea:
+		"riña", "amigos":
+			var best: Array = []
+			for i in close.size():
+				for j in range(i + 1, close.size()):
+					var a: Resident = close[i]
+					var b: Resident = close[j]
+					if a.body.global_position.distance_to(b.body.global_position) > 20.0:
+						continue
+					var bond := minf(a.bond(b.id), b.bond(a.id))
+					if best.is_empty() or (bond < float(best[2]) if idea == "riña" else bond > float(best[2])):
+						best = [a, b, bond]
+			if best.is_empty():
+				return false
+			if idea == "riña":
+				if float(best[2]) > 48.0:
+					return false
+				if float(best[2]) < 20.0:
+					return start_brawl(best[0], best[1])
+				chat(best[0], best[1], "discusion")
+			else:
+				chat(best[0], best[1])
+			return true
+		"saludo":
+			for one: Resident in close:
+				if one.opinion >= 45.0:
+					_greet_after = 0.0
+					one.waits.erase("saludar")
+					return begin(one, {"act": "pedir" if one.rival() != "" and not messages.has(one.rival()) else "saludar", "score": 70.0, "at": player.global_position, "with": ""})
+			return false
+		"robo":
+			var crimes := get_tree().get_first_node_in_group("crimes") as Crimes
+			return crimes != null and crimes.enabled and crimes._quiet() and not crimes.busy() and crimes._settled and crimes.start_theft()
+		"fiesta":
+			var hours: Array = rules().party.hours
+			if _party_day == GameFlow.story.day or GameClock.hour < float(hours[0]) or GameClock.hour > float(hours[1]):
+				return false
+			start_party(close[0])
+			return true
+		"animal":
+			for one: Resident in close:
+				for node in get_tree().get_nodes_in_group("animal"):
+					var animal := node as Animal
+					if animal.can_pet() and animal.global_position.distance_to(one.body.global_position) < 24.0:
+						return begin(one, {"act": "animal", "score": 60.0, "at": animal.global_position, "with": "", "animal": animal})
+	return false
+
+
+## La gente piensa en voz alta cuando pasas cerca: así se nota qué lleva cada cual en la cabeza.
+func _run_murmurs(delta: float) -> void:
+	_murmur -= delta
+	if _murmur > 0.0 or GameFlow.story.busy():
+		return
+	_murmur = randf_range(float(rules().murmur_seconds[0]), float(rules().murmur_seconds[1]))
+	var close := _near(15.0)
+	if close.is_empty() or _life() == null:
+		return
+	var one: Resident = close.pick_random()
+	_life().shout(one.body, murmur(one), 3.6)
+
+
+func murmur(one: Resident) -> String:
+	var lines: Dictionary = rules().murmurs
+	var act := str(one.plan.get("act", ""))
+	var pool: Array = lines[act] if lines.has(act) and randf() < 0.6 else lines[one.state()]
+	var other := by_id(str(one.plan.get("with", "")))
+	return str(pool.pick_random()).replace("{el}", other.name if other != null else "esa gente")
