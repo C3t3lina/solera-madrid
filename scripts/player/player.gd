@@ -132,6 +132,10 @@ func _physics_process(delta: float) -> void:
 		if close != null and not GameFlow.story.pending_talk(str(close.get("character_id"))).is_empty():
 			close.call("talk")
 			return
+		# Quien ha venido a hablarte va antes que el lavabo o la cama.
+		if _someone_waits() and _nearest_stranger(2.6) != null:
+			GameFlow.story.talk_to_stranger(_nearest_stranger(2.6))
+			return
 		if _try_needs():
 			return
 		if _try_transit():
@@ -399,6 +403,8 @@ func interact_hint() -> String:
 	var waiting := _nearest_talk(2.4)
 	if waiting != null and not GameFlow.story.pending_talk(str(waiting.get("character_id"))).is_empty():
 		return "E  Hablar"
+	if _someone_waits() and _nearest_stranger(2.6) != null:
+		return _talk_hint(_nearest_stranger(2.6))
 	var piece := _nearest_home_use(2.15)
 	if piece != null:
 		match str(piece.get_meta("accion", "")):
@@ -430,10 +436,14 @@ func interact_hint() -> String:
 		return "E  Hablar"
 	var passer := _nearest_stranger(2.2)
 	if passer != null:
-		var town := get_tree().get_first_node_in_group("neighbors") as Neighbors
-		var one := town.of(passer) if town != null else null
-		return "E  Hablar" if one == null else "E  Hablar con %s" % one.name
+		return _talk_hint(passer)
 	return ""
+
+
+func _talk_hint(passer: Node3D) -> String:
+	var town := get_tree().get_first_node_in_group("neighbors") as Neighbors
+	var one := town.of(passer) if town != null else null
+	return "E  Hablar" if one == null else "E  Hablar con %s" % one.name
 
 
 func _nearest_stranger(reach: float) -> Node3D:

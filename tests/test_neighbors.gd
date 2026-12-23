@@ -428,6 +428,8 @@ func _visit(tree: SceneTree, out: Array, town: Neighbors) -> void:
 			if str(who.plan.get("stage", "")) == want:
 				break
 		_check(out, "te_espera_en_la_puerta" if shut else "entra_en_tu_piso", str(who.plan.get("stage", "")) == want and town.in_flat(who.body.global_position) != shut, "%s %s" % [who.plan.get("stage", ""), who.body.global_position])
+		if not shut:
+			_check(out, "en_casa_hablas_con_la_visita", str(player.call("interact_hint")).contains(who.name), str(player.call("interact_hint")))
 		if shut:
 			player.global_position = who.body.global_position + Vector3(1.5, 0, 0)
 			town._carry_on(who, 0.1)
