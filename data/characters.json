@@ -71,6 +71,30 @@
         "skin": "#c99578",
         "hair": "#2a241c"
       }
+    },
+    "camarera_bar": {
+      "display_name": "Nuria Salcedo",
+      "title": "Bar del Mediodía",
+      "archetype": "neighbor",
+      "height": 1.67,
+      "body": "casual_f",
+      "palette": {"suit": "#7a4a3a", "shirt": "#efe6d2", "pants": "#2c2a30", "skin": "#c99578", "hair": "#2a241c"}
+    },
+    "companera_archivo": {
+      "display_name": "Irene Baltar",
+      "title": "Archivo",
+      "archetype": "neighbor",
+      "height": 1.64,
+      "body": "casual_f",
+      "palette": {"suit": "#7a4a3a", "shirt": "#efe6d2", "pants": "#2c2a30", "skin": "#c99578", "hair": "#2a241c"}
+    },
+    "musico_plaza": {
+      "display_name": "Tomás Arriaga",
+      "title": "Música en la plaza",
+      "archetype": "neighbor",
+      "height": 1.79,
+      "body": "casual_m",
+      "palette": {"suit": "#7a4a3a", "shirt": "#efe6d2", "pants": "#2c2a30", "skin": "#c99578", "hair": "#2a241c"}
     }
   }
 }

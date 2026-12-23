@@ -62,7 +62,7 @@ func _input(event: InputEvent) -> void:
 		if event.is_action_pressed("pause"):
 			close()
 			get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("director") and not GameFlow.paused:
+	elif event.is_action_pressed("director") and not GameFlow.paused and not GameFlow.modal_open():
 		open()
 		get_viewport().set_input_as_handled()
 

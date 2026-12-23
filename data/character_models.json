@@ -16,7 +16,7 @@
     "national_president": ["rb_business_male_02"],
     "vecina_teja": ["rb_female_adult_13"],
     "archivero_pozo": ["rb_male_adult_03"],
-    "guarda_olivar": ["rb_female_adult_07"]
+    "camarera_bar": ["rb_female_adult_15"], "companera_archivo": ["valid_hispanic_f_1"], "musico_plaza": ["rb_male_adult_14"], "guarda_olivar": ["rb_female_adult_07"]
   },
   "models": [
     {"id": "rb_female_adult_01", "path": "res://assets/models/characters/people/rb_female_adult_01.glb", "adult": true, "presents": "woman", "height": 1.74, "skin": "auto", "license": "MIT", "author": "Microsoft Rocketbox", "source": "https://github.com/microsoft/Microsoft-Rocketbox"},

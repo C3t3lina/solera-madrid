@@ -39,6 +39,8 @@ func hurt(_amount: float, from: Vector3, _by_player: bool = true) -> void:
 
 
 func talk() -> void:
+	if GameFlow.story.talk_to(character_id, self):
+		return
 	var reaction := Bonds.react(character_id, Wanted.level)
 	if reaction == "refuse":
 		EventBus.toast_requested.emit("No quiere tratar contigo.")

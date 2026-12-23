@@ -174,6 +174,19 @@ Las mallas son diseño propio y salen de `tools/make_vehicles.py` (numpy y Pillo
 
 `MusicPlayer` (`Sound.music`) pone las canciones que haya en `assets/audio/music`. Con música se callan los bucles de ambiente. Ajustes en `data/music.json`.
 
+## La vida del protagonista
+
+`Story` (`GameFlow.story`) lleva el comienzo, los días, las conversaciones y los sentimientos. Todo el texto está en `data/story.json`; los nombres propios, en `characters.json` y se escriben como `{id}`.
+
+- Los sistemas solo avisan: `GameFlow.story.note("comer")`. Si el suceso está en los planes de hoy, queda hecho aunque se adelante. Los pasos con `strict` esperan su turno.
+- Tres días escritos y después vida libre: tres planes al azar cada mañana y dormir.
+- `DialogBox` enseña conversaciones y pantallas en negro. `TitleScreen` es la portada. Los dos están en el grupo `modal`, que bloquea la pausa, HILO y la captura del ratón.
+- `mood_line()` dice qué se siente: primero manda el cuerpo, luego lo último que ha pasado y, si nadie habla con él en días, la soledad.
+- Al dormir se guarda en `solera_auto.json`, sin pisar la partida guardada a mano.
+- `PlayerTaxi` es el taxi que se pide con la G. `HomeKit` hace los muebles del piso, los puestos y las bocas del subterráneo.
+
+**Añadir un día**: una entrada en `days`, acabada en `dormir`. **Añadir una charla**: una lista más en `people` o en `strangers`.
+
 ## Vida de la calle
 
 Todo se ajusta en `data/street_life.json`: frases, tiempos, distancias y tráfico.

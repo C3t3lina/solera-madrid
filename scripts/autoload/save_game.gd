@@ -3,6 +3,8 @@ extends Node
 
 const CURRENT_VERSION := 4
 var path: String = "user://solera_save.json"
+## Al dormir se guarda aparte: una partida nueva no pisa la que guardaste tú.
+var auto_path: String = "user://solera_auto.json"
 
 func collect() -> Dictionary:
 	var player_state := {
@@ -28,6 +30,7 @@ func collect() -> Dictionary:
 		"jornada": Needs.export_state(),
 		"bonds": Bonds.export_state(),
 		"director": Director.export_state(),
+		"story": GameFlow.story.export_state(),
 	}
 
 
@@ -79,6 +82,15 @@ func migrate(data: Dictionary) -> Dictionary:
 	return out
 
 
+## La más reciente de las dos, o vacío si no hay ninguna.
+func latest() -> String:
+	var best := ""
+	for file_path: String in [path, auto_path]:
+		if FileAccess.file_exists(file_path) and (best == "" or FileAccess.get_modified_time(file_path) > FileAccess.get_modified_time(best)):
+			best = file_path
+	return best
+
+
 func save_to(target: String = "") -> bool:
 	var file_path := target if target != "" else path
 	var file := FileAccess.open(file_path, FileAccess.WRITE)
@@ -117,6 +129,8 @@ func apply_data(data: Dictionary) -> void:
 	var director = data.get("director", {})
 	if typeof(director) == TYPE_DICTIONARY:
 		Director.import_state(director)
+	var story = data.get("story", {})
+	GameFlow.story.import_state(story if typeof(story) == TYPE_DICTIONARY else {})
 	var missions = data.get("missions", {})
 	if typeof(missions) == TYPE_DICTIONARY:
 		MissionManager.import_state(missions)

@@ -17,9 +17,12 @@ func build(parent: Node3D) -> void:
 func _dress(parent: Node3D, line: Dictionary) -> void:
 	var kind := str(line.get("kind", "bus"))
 	var stops: Array = line.get("stops", [])
-	if stops.size() >= 2:
+	# El autobús va por la calle: no lleva vía. Antes se dibujaba una franja oscura que cruzaba manzanas.
+	if stops.size() >= 2 and kind != "bus":
 		_link(parent, stops, kind)
 	for stop in stops:
+		if bool(stop.get("pass", false)):
+			continue
 		_platform(parent, stop, kind)
 	for mouth in line.get("mouths", []):
 		_mouth(parent, mouth)
@@ -139,6 +142,9 @@ func _platform(parent: Node3D, stop: Dictionary, kind: String) -> void:
 	sign.pixel_size = 0.012
 	sign.position = at + Vector3(0, 2.4, 2.4) if kind != "bus" else pad.position + Vector3.UP * 2.6
 	sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	# De cerca ocuparía media pantalla.
+	sign.visibility_range_begin = 6.0
+	sign.visibility_range_end = 90.0
 	sign.modulate = Color(0.96, 0.9, 0.72)
 	parent.add_child(sign)
 	if kind == "metro":
@@ -152,22 +158,16 @@ func _platform(parent: Node3D, stop: Dictionary, kind: String) -> void:
 
 func _mouth(parent: Node3D, mouth: Dictionary) -> void:
 	var at := _vec(mouth)
-	var head := MeshInstance3D.new()
-	var box := BoxMesh.new()
-	box.size = Vector3(3.4, 2.8, 2.2)
-	head.mesh = box
-	head.position = at + Vector3(0, 1.4, 0)
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.78, 0.5, 0.18)
-	mat.roughness = 0.55
-	head.material_override = mat
-	parent.add_child(head)
+	HomeKit.mouth(parent, at)
 	var sign := Label3D.new()
 	sign.text = str(mouth.get("name", "Boca"))
 	sign.font_size = 40
 	sign.pixel_size = 0.012
 	sign.position = at + Vector3(0, 3.3, 0)
 	sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	# De cerca ocuparía media pantalla.
+	sign.visibility_range_begin = 6.0
+	sign.visibility_range_end = 90.0
 	parent.add_child(sign)
 	var depth := 8
 	for step in depth:

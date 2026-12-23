@@ -1,0 +1,230 @@
+{
+  "version": 1,
+  "note": "La vida del protagonista: comienzo, días, personas y sentimientos. {id} se cambia por el nombre de pila de characters.json.",
+  "wake_hour": 8.0,
+  "night_hour": 20.0,
+  "feeling_minutes": 100,
+  "lonely_days": 1,
+  "taxi": {"fare": 12, "reach": 45.0, "wait_seconds": 70.0, "minutes": 15, "places": [
+    ["El piso", "piso"], ["El bar", "bar"], ["El archivo", "turno"], ["El parque del olivar", "banco_olivo"], ["El casco viejo", "plaza_pozo"], ["La Dehesa", "dehesa_banco"]
+  ]},
+  "intro": [
+    "El autobús te dejó anoche en Solera. Una mochila, unas llaves prestadas y una dirección apuntada en la mano.",
+    "El piso está vacío. Hay eco. Has dormido en el suelo, con el abrigo por manta.",
+    "Entra luz por la ventana. Alguien, abajo, sube una persiana. Es tu primer día."
+  ],
+  "question": "Antes de levantarte lo piensas un momento. ¿Por qué has venido?",
+  "origins": [
+    {"id": "empezar", "say": "Para empezar de cero", "reply": "Nadie te conoce aquí. Hoy eso pesa y alivia a la vez.", "feel": "nervios", "money": 0, "mood": 0, "diario": "Vine a empezar de cero."},
+    {"id": "trabajo", "say": "Por un trabajo", "reply": "En el archivo buscan a alguien. No es un sueño, pero es un sueldo. Traes algo ahorrado.", "feel": "orgullo", "money": 60, "mood": -6, "diario": "Vine por un trabajo en el archivo."},
+    {"id": "ganas", "say": "Porque tenía ganas de vivir otra cosa", "reply": "No hay más plan que ese. Te sorprende lo a gusto que te quedas.", "feel": "ilusion", "money": -30, "mood": 12, "diario": "Vine porque tenía ganas de vivir otra cosa."}
+  ],
+  "feelings": {
+    "ilusion": "Sientes ilusión",
+    "calma": "Sientes calma",
+    "orgullo": "Sientes orgullo",
+    "nostalgia": "Sientes nostalgia",
+    "ternura": "Sientes ternura",
+    "nervios": "Sientes nervios",
+    "alegria": "Sientes alegría",
+    "culpa": "Te sientes culpable",
+    "pena": "Sientes pena",
+    "soledad": "Te sientes a solas",
+    "cansancio": "No puedes con tu alma",
+    "hambre": "Te suena la tripa",
+    "bajon": "Tienes el día torcido",
+    "normal": "Vas tirando"
+  },
+  "days": [
+    {
+      "title": "Día 1 · Llegar",
+      "steps": [
+        {"event": "lavarse", "objective": "Lávate la cara en el lavabo.", "marker": "lavabo", "feel": "nervios", "after": "Te miras en el espejo. Bueno. Vamos."},
+        {"event": "hablar:camarera_bar", "objective": "Baja al bar y habla con quien atiende.", "marker": "camarera", "after": ""},
+        {"event": "comer", "objective": "Desayuna en el bar.", "marker": "bar", "feel": "calma", "after": "Café con leche y tostada. Hacía mucho que no desayunabas sin prisa."},
+        {"event": "trabajar", "objective": "Haz tu primer turno en el archivo.", "marker": "turno", "feel": "orgullo", "after": "Tu primer sueldo en Solera. Son cuarenta soles y te parecen cuatrocientos."},
+        {"event": "comprar", "objective": "Compra una cama en los enseres.", "marker": "enseres", "feel": "alegria", "after": "Una cama. Tuya. Esta noche no duermes en el suelo."},
+        {"event": "hablar:vecina_teja", "objective": "Una mujer te saluda desde la plaza. Acércate.", "marker": "vecina", "after": ""},
+        {"event": "dormir", "objective": "Vuelve al piso y acuéstate.", "marker": "piso", "after": ""}
+      ],
+      "night": "Se oyen los coches a lo lejos. Ayer eran ruido. Hoy son la calle de tu casa."
+    },
+    {
+      "title": "Día 2 · Hacer barrio",
+      "steps": [
+        {"event": "comer", "objective": "Desayuna en el bar.", "marker": "bar", "feel": "calma", "after": "Te han puesto lo de ayer sin preguntar."},
+        {"event": "hablar:companera_archivo", "objective": "Hay alguien nuevo en la puerta del archivo. Saluda.", "marker": "companera", "after": ""},
+        {"event": "trabajar", "objective": "Haz tu turno en el archivo.", "marker": "turno", "after": "Entre los dos, el montón ha bajado a la mitad."},
+        {"event": "caricia", "objective": "Busca un perro o un gato por la plaza y acarícialo.", "marker": "animal", "feel": "ternura", "after": "Se te ha quedado la mano llena de pelos y no te importa."},
+        {"event": "charla", "objective": "Habla con cualquiera que pase por la calle.", "marker": "", "after": ""},
+        {"event": "hablar:musico_plaza", "objective": "Alguien toca junto a la fuente. Acércate.", "marker": "musico", "after": ""},
+        {"event": "dormir", "objective": "Vuelve al piso y acuéstate.", "marker": "piso", "after": ""}
+      ],
+      "night": "Hoy has dicho tu nombre cinco veces. Alguno se acordará."
+    },
+    {
+      "title": "Día 3 · Una silla más",
+      "steps": [
+        {"event": "hablar:camarera_bar", "objective": "En el bar te hacen señas. Pasa a ver qué quieren.", "marker": "camarera", "after": ""},
+        {"event": "trabajar", "objective": "Haz tu turno en el archivo.", "marker": "turno", "after": "Se te ha pasado volando. Tenías la cabeza en la cena."},
+        {"event": "viaje", "objective": "Coge un taxi con la G, o sube a un ómnibus. Sal del barrio un rato.", "marker": "", "feel": "ilusion", "after": "Solera es más grande de lo que creías."},
+        {"event": "hablar:companera_archivo", "objective": "Tu compañera sigue en la puerta del archivo. Algo le pasa.", "strict": true, "marker": "companera", "after": "", "skip_to": 20.6, "skip_text": "Se os hace de noche hablando."},
+        {"event": "hablar:musico_plaza", "objective": "Es la hora de la cena. Ve a la fuente.", "strict": true, "marker": "musico", "after": ""},
+        {"event": "dormir", "objective": "Vuelve al piso y acuéstate.", "marker": "piso", "after": ""}
+      ],
+      "night": "Hace tres días no conocías a nadie. Hoy había una silla guardada para ti.",
+      "ending": [
+        "Fin del primer capítulo.",
+        "Desde mañana, los días son tuyos. Trabaja, pasea, haz amigos o no hagas nada. Solera sigue ahí."
+      ]
+    }
+  ],
+  "free_title": "Día {n}",
+  "free_nights": [
+    "Un día normal. Hace un mes habrías firmado por uno así.",
+    "Mañana compras pan. Es un plan pequeño, pero es tuyo.",
+    "Te duermes antes de acabar la frase que estabas pensando.",
+    "La ventana está abierta. Alguien ríe en la calle y no te molesta."
+  ],
+  "free_steps": [
+    {"event": "trabajar", "objective": "Haz un turno en el archivo.", "marker": "turno", "feel": "orgullo", "after": "Otro día cumplido."},
+    {"event": "comer", "objective": "Come algo en el bar.", "marker": "bar", "feel": "calma", "after": "Hoy había lentejas."},
+    {"event": "caricia", "objective": "Busca un perro o un gato y acarícialo.", "marker": "animal", "feel": "ternura", "after": "Ya te reconoce."},
+    {"event": "charla", "objective": "Habla con alguien por la calle.", "marker": "", "after": ""},
+    {"event": "viaje", "objective": "Coge un taxi con la G, o sube a un ómnibus.", "marker": "", "feel": "ilusion", "after": "Sienta bien cambiar de aires."},
+    {"event": "comprar", "objective": "Compra algo para el piso en los enseres.", "marker": "enseres", "feel": "alegria", "after": "El piso ya casi parece una casa."},
+    {"event": "lavarse", "objective": "Date una ducha en el piso.", "marker": "piso", "feel": "calma", "after": "Ya eres otra persona."}
+  ],
+  "people": {
+    "camarera_bar": {
+      "later": "Hoy vamos a tope. Mañana me cuentas, ¿vale?",
+      "talks": [
+        [
+          {"text": "Buenas. Tu cara no la conozco, y aquí las conozco todas.", "options": [
+            {"say": "Llegué anoche. Vivo ahí enfrente.", "reply": "¿En el piso vacío? Pues bienvenida la compañía, que falta hacía.", "trust": 6, "mood": 4, "feel": "alegria", "diario": "En el bar me dieron la bienvenida."},
+            {"say": "Solo quería un café.", "reply": "Pues café tenemos. Y conversación también, si algún día te hace falta.", "trust": 2, "mood": 1, "feel": "calma"},
+            {"say": "Todavía no sé si me quedo.", "reply": "Eso dije yo hace once años. Y mira.", "trust": 5, "mood": 3, "feel": "ilusion", "diario": "En el bar me contaron que nadie llega a Solera convencido."}
+          ]},
+          {"text": "Soy {camarera_bar}. Si buscas trabajo, en el archivo de la esquina cogen a gente. Pagan poco, pero pagan."}
+        ],
+        [
+          {"text": "Esta noche cenamos en la plaza, junto a la fuente. Cada uno lleva algo. Te estoy invitando, por si no se nota.", "options": [
+            {"say": "Allí estaré. Llevo yo el postre.", "reply": "Así me gusta. Que no sea fruta.", "trust": 10, "mood": 8, "feel": "ilusion", "flag": "postre", "diario": "Me invitaron a cenar en la plaza y dije que sí a la primera."},
+            {"say": "¿Seguro? No conozco a nadie.", "reply": "Me conoces a mí. Lo demás se arregla con pan.", "trust": 8, "mood": 6, "feel": "nervios", "diario": "Me dio apuro ir a la cena. Me dijeron que lo demás se arregla con pan."},
+            {"say": "Me lo pienso.", "reply": "Tú piénsatelo. La silla la pongo igual.", "trust": 3, "mood": 2, "feel": "nervios", "diario": "Dudé si ir a la cena. Guardaron una silla por si acaso."}
+          ]}
+        ],
+        [
+          {"text": "¿Sabes que cerré la cocina ayer a las doce y me quedé sentada diez minutos sin hacer nada? Los mejores del día.", "options": [
+            {"say": "Trabajas demasiado.", "reply": "Ya. Pero que alguien lo diga en voz alta ayuda.", "trust": 6, "mood": 3, "feel": "ternura"},
+            {"say": "La próxima vez, avísame y me siento contigo.", "reply": "Mira, eso te lo tomo en serio.", "trust": 9, "mood": 5, "feel": "calma", "diario": "Quedé en sentarme con {camarera_bar} después de cerrar."}
+          ]}
+        ],
+        [
+          {"text": "Mi madre quiere que venda el bar. Yo creo que lo que quiere es verme más.", "options": [
+            {"say": "¿Y si la traes un domingo?", "reply": "A que me critique la tortilla... Sí. Sí, la voy a traer.", "trust": 8, "mood": 5, "feel": "ternura", "diario": "{camarera_bar} va a traer a su madre al bar."},
+            {"say": "¿Tú quieres venderlo?", "reply": "No. Fíjate qué rápido me ha salido.", "trust": 8, "mood": 4, "feel": "calma"}
+          ]}
+        ]
+      ]
+    },
+    "vecina_teja": {
+      "later": "",
+      "talks": [
+        [
+          {"text": "¡Eh! ¿Eres quien ha cogido el piso? Llevaba dos inviernos a oscuras. Me gustó ver la luz.", "options": [
+            {"say": "Todavía no tengo ni lámpara.", "reply": "Pues la luz que vi serías tú. Anda, que me pongo cursi.", "trust": 6, "mood": 5, "feel": "ternura", "diario": "Una vecina me dijo que le gustó ver luz en mi ventana."},
+            {"say": "¿Quién vivía antes?", "reply": "Un hombre callado. Se fue sin despedirse. Tú, si te vas, despídete.", "trust": 5, "mood": 0, "feel": "nostalgia", "diario": "Pregunté por quien vivía aquí antes. Se fue sin despedirse."},
+            {"say": "Espero no hacer ruido.", "reply": "Haz ruido, por favor. El silencio de esa pared me tenía harta.", "trust": 4, "mood": 4, "feel": "alegria", "diario": "Mi vecina prefiere que haga ruido."}
+          ]},
+          {"text": "Soy {vecina_teja}. Si necesitas sal, o hablar, vivo a dos puertas. A veces también tengo algún recado que pagar."}
+        ],
+        [
+          {"text": "Te he visto volver tarde. No pregunto. Bueno, sí pregunto: ¿estás bien?", "options": [
+            {"say": "Sí. Cansancio del bueno.", "reply": "De ese no se quita uno. Me alegro.", "trust": 5, "mood": 4, "feel": "calma"},
+            {"say": "Hoy no mucho, la verdad.", "reply": "Pues siéntate. No hace falta que me lo cuentes. Con sentarse vale.", "trust": 9, "mood": 8, "feel": "ternura", "diario": "Le dije a {vecina_teja} que no estaba bien. Se sentó conmigo."}
+          ]}
+        ],
+        [
+          {"text": "He soñado que la plaza era un mar y que tú tenías una barca. No me digas que no es bonito.", "options": [
+            {"say": "¿Y adónde íbamos?", "reply": "A por pan. Ni en sueños descanso.", "trust": 7, "mood": 6, "feel": "alegria", "diario": "{vecina_teja} soñó que yo tenía una barca."},
+            {"say": "Yo me mareo en barco.", "reply": "Pues en el sueño no. En el sueño remabas de maravilla.", "trust": 5, "mood": 5, "feel": "alegria"}
+          ]}
+        ]
+      ]
+    },
+    "companera_archivo": {
+      "later": "Me ha caído encima una caja entera. Luego hablamos.",
+      "talks": [
+        [
+          {"text": "¿También eres del archivo? Menos mal. Llevo un mes hablándole a las carpetas.", "options": [
+            {"say": "¿Y contestan?", "reply": "Las de 1954 son las más habladoras.", "trust": 8, "mood": 6, "feel": "alegria", "diario": "En el archivo conocí a {companera_archivo}. Habla con las carpetas."},
+            {"say": "Sí. ¿Me enseñas cómo va esto?", "reply": "Por la B empieza todo. No me preguntes por la A. Nadie sabe dónde está la A.", "trust": 7, "mood": 4, "feel": "calma", "diario": "{companera_archivo} me enseñó cómo va el archivo."},
+            {"say": "Estoy de paso.", "reply": "Ya. Yo también, desde hace cuatro años.", "trust": 3, "mood": 1, "feel": "nostalgia"}
+          ]}
+        ],
+        [
+          {"text": "Perdona. Hoy no estoy muy allá. Hoy habría sido el cumpleaños de mi abuelo.", "options": [
+            {"say": "¿Cómo era?", "reply": "Terco. Silbaba fatal. Me esperaba en la puerta del colegio aunque lloviera... Gracias por preguntar. Nadie pregunta.", "trust": 14, "mood": 6, "feel": "ternura", "flag": "abuelo", "diario": "Le pregunté a {companera_archivo} cómo era su abuelo. Silbaba fatal."},
+            {"say": "No digas nada si no quieres. Me quedo aquí.", "reply": "Eso está bien. Quédate un rato.", "trust": 12, "mood": 5, "feel": "calma", "flag": "abuelo", "diario": "Me quedé con {companera_archivo} sin decir nada. Era lo que hacía falta."},
+            {"say": "Vaya. Bueno, tengo que irme.", "reply": "Claro. Claro, ve.", "trust": -8, "mood": -8, "feel": "culpa", "diario": "{companera_archivo} me contó algo triste y me fui. No me gusta cómo lo hice."}
+          ]}
+        ],
+        [
+          {"text": "He encontrado una carta de amor de 1931 dentro de un expediente de alcantarillas. ¿La dejo donde estaba?", "options": [
+            {"say": "Busca a la familia.", "reply": "Sabía que dirías eso. Me ayudas tú.", "trust": 9, "mood": 7, "feel": "ilusion", "diario": "Encontramos una carta de amor entre papeles de alcantarillas."},
+            {"say": "Déjala. Ha estado bien ahí noventa años.", "reply": "También es verdad. Hay secretos que están a gusto.", "trust": 6, "mood": 4, "feel": "nostalgia"}
+          ]}
+        ]
+      ]
+    },
+    "musico_plaza": {
+      "later": "Hoy se me resisten los dedos. Pásate mañana.",
+      "talks": [
+        [
+          {"text": "Esta la empecé hace seis meses y no sé acabarla. ¿Tú cómo la acabarías?", "options": [
+            {"say": "Bajito, como quien cierra una puerta.", "reply": "Bajito... Espera, que eso lo apunto.", "trust": 9, "mood": 6, "feel": "ilusion", "flag": "final_bajito", "diario": "Le di a {musico_plaza} una idea para acabar su canción."},
+            {"say": "Fuerte. Que se entere la plaza.", "reply": "¡Eso! Con dos golpes en la caja. Me gustas.", "trust": 9, "mood": 7, "feel": "alegria", "flag": "final_fuerte", "diario": "Le dije a {musico_plaza} que acabara su canción a lo grande."},
+            {"say": "No la acabes.", "reply": "Llevo seis meses haciéndote caso, entonces.", "trust": 6, "mood": 4, "feel": "calma", "diario": "{musico_plaza} tiene una canción que no se acaba nunca."}
+          ]}
+        ],
+        [
+          {"text": "¡Ahí está! Siéntate, que han guardado sitio. Están todos: el bar, el archivo, la vecina. Falta alguien que diga unas palabras.", "options": [
+            {"say": "Gracias por la silla.", "reply": "Nadie dice nada durante un segundo. Luego alguien te llena el vaso.", "trust": 8, "mood": 14, "feel": "calma", "diario": "En la cena solo dije: gracias por la silla. Bastó."},
+            {"say": "Hace tres días no conocía a nadie.", "reply": "«Pues ya no te libras», dice {vecina_teja}, y se ríen todos. Tú también.", "trust": 8, "mood": 14, "feel": "alegria", "diario": "En la cena me dijeron que ya no me libro de ellos."},
+            {"say": "Que hable otro, que se me quiebra la voz.", "reply": "{camarera_bar} te pone la mano en el hombro y cambia de tema. Sabe hacerlo.", "trust": 8, "mood": 12, "feel": "ternura", "diario": "En la cena se me quebró la voz, y no pasó nada."}
+          ]},
+          {"text": "Esta es la canción de los seis meses. Ya tiene final. También es un poco tuya."}
+        ],
+        [
+          {"text": "Me han ofrecido tocar en un sitio con techo. Techo de verdad. Y me da un miedo que no veas.", "options": [
+            {"say": "Voy a verte en primera fila.", "reply": "Entonces miro a la primera fila y ya está.", "trust": 9, "mood": 6, "feel": "orgullo", "diario": "Le prometí a {musico_plaza} estar en primera fila."},
+            {"say": "El miedo significa que te importa.", "reply": "Eso se lo dices a mis rodillas.", "trust": 7, "mood": 5, "feel": "ternura"}
+          ]}
+        ]
+      ]
+    }
+  },
+  "strangers": [
+    [{"text": "Perdona, ¿sabes si el ómnibus para aquí?", "options": [
+      {"say": "Un poco más adelante. Te acompaño.", "reply": "¡Qué suerte dar contigo! Gracias, de verdad.", "mood": 5, "feel": "alegria", "diario": "Acompañé a alguien a la parada."},
+      {"say": "Ni idea, llevo poco aquí.", "reply": "Pues ya somos dos perdidos. Suerte.", "mood": 2, "feel": "calma"},
+      {"say": "Tengo prisa.", "reply": "Ya, ya. Como todos.", "mood": -3, "feel": "culpa"}]}],
+    [{"text": "Llevo toda la mañana para decirle a alguien que me han dado el puesto. Te ha tocado a ti.", "options": [
+      {"say": "¡Enhorabuena! ¿Lo vas a celebrar?", "reply": "Voy a llamar a mi hermano ahora mismo. ¡Gracias!", "mood": 7, "feel": "alegria", "diario": "Alguien me contó en la calle que le habían dado un puesto."},
+      {"say": "Me alegro por ti.", "reply": "Y yo de habértelo dicho. Que tengas buen día.", "mood": 4, "feel": "calma"}]}],
+    [{"text": "Oye, ¿no te parece que las campanas suenan distinto cuando va a llover?", "options": [
+      {"say": "Más graves, ¿no?", "reply": "¡Eso digo yo! Y en casa no me creen.", "mood": 5, "feel": "alegria"},
+      {"say": "Nunca me había fijado.", "reply": "Fíjate mañana. Ya me contarás.", "mood": 3, "feel": "ilusion", "diario": "Tengo que fijarme en cómo suenan las campanas."}]}],
+    [{"text": "¿Tienes un minuto? He discutido con mi hija y no sé si llamarla yo.", "options": [
+      {"say": "Llámala tú. No se pierde nada.", "reply": "Mi orgullo se pierde. Pero de ese tengo de sobra. Gracias.", "mood": 7, "feel": "ternura", "diario": "Animé a alguien a llamar a su hija."},
+      {"say": "Dale esta noche y llámala mañana.", "reply": "Sí. En frío se habla mejor.", "mood": 5, "feel": "calma"},
+      {"say": "Eso no puedo decidirlo yo.", "reply": "No, claro. Perdona. Necesitaba decirlo en alto.", "mood": 0, "feel": "pena"}]}],
+    [{"text": "¿Tú eres de aquí? Tienes cara de saber dónde hacen buenas croquetas.", "options": [
+      {"say": "En el bar de la avenida.", "reply": "Marchando. Si están malas, vuelvo a buscarte.", "mood": 5, "feel": "alegria"},
+      {"say": "Llegué hace nada.", "reply": "Pues te sienta bien el sitio.", "mood": 5, "feel": "ilusion", "diario": "Me dijeron que Solera me sienta bien."}]}],
+    [{"text": "Se me ha escapado el autobús por mirar un gato. No me arrepiento.", "options": [
+      {"say": "Yo habría hecho lo mismo.", "reply": "La gente de bien nos reconocemos.", "mood": 6, "feel": "ternura"},
+      {"say": "El próximo pasa enseguida.", "reply": "Y a lo mejor pasa otro gato.", "mood": 4, "feel": "calma"}]}]
+  ]
+}

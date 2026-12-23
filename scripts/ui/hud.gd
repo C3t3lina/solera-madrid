@@ -22,11 +22,13 @@ var stars: Control
 var minimap: Control
 var fps_label: Label
 var start_label: Label
+var mood_label: Label
 var _toast_time := 0.0
 var _flash := 0.0
 
 func _ready() -> void:
 	layer = 10
+	add_to_group("hud")
 	_build()
 	EventBus.toast_requested.connect(_toast)
 	EventBus.player_damaged.connect(func(_a): _flash = 0.35)
@@ -82,10 +84,17 @@ func _process(delta: float) -> void:
 	district_label.text = str(district.get("name", ""))
 	clock_label.text = GameClock.clock_text()
 	start_label.visible = not GameFlow.got_input and not Engine.has_meta("solera_capture")
+	var talking := GameFlow.story.busy()
+	for line: Control in [prompt_label, toast_label, objective_label, start_label]:
+		line.visible = line.visible and not talking
+	if not talking:
+		objective_label.visible = true
+	stars.visible = Wanted.level > 0
 	stars.queue_redraw()
 	minimap.queue_redraw()
 	if Input.is_action_just_pressed("debug_fps"):
 		fps_label.visible = not fps_label.visible
+	mood_label.text = GameFlow.story.mood_line()
 	fps_label.text = "%d %s" % [Engine.get_frames_per_second(), GameData.t("fps")]
 	$Flash.color.a = _flash
 
@@ -202,8 +211,11 @@ func _build() -> void:
 	start_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	start_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	start_label.add_theme_stylebox_override("normal", _toast_box())
-	fps_label = _label(root, Vector2(24, 60), 14)
-	fps_label.visible = false
+	# A la vista desde el principio: en muchos teclados de Mac F3 no llega al juego.
+	fps_label = _corner_label(root, 126, 13, VisualStyle.color("text_dim"))
+	mood_label = _label(root, Vector2.ZERO, 15)
+	mood_label.add_theme_color_override("font_color", VisualStyle.color("mood").lightened(0.35))
+	_pin_bottom_left(mood_label, Rect2(MAP_MARGIN, -MAP_MARGIN - MAP_SIZE.y - 106.0, 340, 22))
 
 
 ## Barra de 4 px con su rótulo, colocada sobre el minimapa.

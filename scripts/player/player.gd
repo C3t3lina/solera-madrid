@@ -63,6 +63,13 @@ func _physics_process(delta: float) -> void:
 	_look_pad(delta)
 	if GameFlow.paused:
 		return
+	if GameFlow.story.busy():
+		if mode == "foot":
+			velocity = Vector3(0.0, 0.0 if is_on_floor() else velocity.y - 9.8 * delta, 0.0)
+			move_and_slide()
+			_animate(0.0)
+		_update_camera()
+		return
 	_weapons(delta)
 	if Input.is_action_just_pressed("hilo"):
 		Hilo.toggle()
@@ -89,8 +96,18 @@ func _physics_process(delta: float) -> void:
 	if _pet_left > 0.0 and _petting(delta):
 		return
 	_on_foot(delta)
+	if Input.is_action_just_pressed("call_taxi"):
+		call_taxi()
 	if Input.is_action_just_pressed("interact"):
+		var taxi := _my_taxi()
+		if taxi != null and taxi.can_board(self):
+			taxi.board(self)
+			return
 		if try_pet():
+			return
+		var close := _nearest_talk(2.4)
+		if close != null and not GameFlow.story.pending_talk(str(close.get("character_id"))).is_empty():
+			close.call("talk")
 			return
 		if _try_needs():
 			return
@@ -234,6 +251,7 @@ func _try_transit() -> bool:
 	if Wanted.level > 0:
 		note += " La búsqueda sigue a bordo."
 	EventBus.toast_requested.emit(note)
+	GameFlow.story.note("viaje")
 	return true
 
 
@@ -279,6 +297,10 @@ func _try_enter_or_talk() -> void:
 	var person := _nearest_talk(2.4)
 	if person != null and person.has_method("talk"):
 		person.talk()
+		return
+	var stranger := _nearest_stranger(2.2)
+	if stranger != null:
+		GameFlow.story.talk_to_stranger(stranger)
 
 
 func interact_hint() -> String:
@@ -286,6 +308,12 @@ func interact_hint() -> String:
 		return ""
 	if _nearest_pet() != null:
 		return "E  " + GameData.t("pet")
+	var taxi := _my_taxi()
+	if taxi != null and taxi.can_board(self):
+		return "E  Subir al taxi"
+	var waiting := _nearest_talk(2.4)
+	if waiting != null and not GameFlow.story.pending_talk(str(waiting.get("character_id"))).is_empty():
+		return "E  Hablar"
 	var piece := _nearest_home_use(2.15)
 	if piece != null:
 		match str(piece.get_meta("accion", "")):
@@ -313,7 +341,42 @@ func interact_hint() -> String:
 	if person != null:
 		Bonds.focus_id = str(person.get("character_id"))
 		return "E  Hablar"
+	if _nearest_stranger(2.2) != null:
+		return "E  Hablar"
 	return ""
+
+
+func _nearest_stranger(reach: float) -> Node3D:
+	var best: Node3D = null
+	for node in get_tree().get_nodes_in_group("npc"):
+		if not node.has_method("is_free") or not bool(node.call("is_free")) or Wanted.level > 0:
+			continue
+		var distance := global_position.distance_to((node as Node3D).global_position)
+		if distance < reach:
+			best = node
+			reach = distance
+	return best
+
+
+func _my_taxi() -> PlayerTaxi:
+	return get_tree().get_first_node_in_group("player_taxi") as PlayerTaxi
+
+
+func call_taxi() -> void:
+	if _my_taxi() != null:
+		EventBus.toast_requested.emit("Ya viene uno. Mira a la calle.")
+		return
+	if Wanted.level > 0:
+		EventBus.toast_requested.emit("Con la Guardia detrás no te para nadie.")
+		return
+	var taxi := PlayerTaxi.new()
+	get_parent().add_child(taxi)
+	if taxi.call_from(self):
+		taxi.add_to_group("player_taxi")
+		EventBus.toast_requested.emit("Has pedido un taxi. Espéralo junto a la calle.")
+	else:
+		taxi.free()
+		EventBus.toast_requested.emit("Aquí no llega ningún taxi. Acércate a una avenida.")
 
 
 func _nearest_talk(reach: float) -> Node3D:
@@ -352,6 +415,7 @@ func try_pet() -> bool:
 	_pet_left = Animal.pet_rule("seconds")
 	Needs.mood = minf(100.0, Needs.mood + animal.pet(self))
 	EventBus.toast_requested.emit(GameData.t(animal.pet_toast()))
+	GameFlow.story.note("caricia")
 	return true
 
 
@@ -472,7 +536,8 @@ func _try_needs() -> bool:
 		return _use_home(str(piece.get_meta("accion", "")))
 	if _near_marker("bar", 3.4):
 		if Needs.eat():
-			EventBus.toast_requested.emit("Comes en el bar. La hambre baja.")
+			EventBus.toast_requested.emit("Comes en el bar. El hambre baja.")
+			GameFlow.story.note("comer")
 		else:
 			EventBus.toast_requested.emit("No te llega para el menú.")
 		return true
@@ -480,12 +545,14 @@ func _try_needs() -> bool:
 		var bought := Needs.buy_next()
 		if bought != "":
 			EventBus.toast_requested.emit("El piso gana: %s." % bought)
+			GameFlow.story.note("comprar")
 		else:
 			EventBus.toast_requested.emit("No hay más enseres o no llega el dinero.")
 		return true
 	if _near_marker("turno", 3.2):
 		if Needs.work_shift():
 			EventBus.toast_requested.emit("Turno de archivo. Cobras %s." % Economy.format_money(40))
+			GameFlow.story.note("trabajar")
 		else:
 			EventBus.toast_requested.emit("El turno todavía no se abre, o no te queda aire.")
 		return true
@@ -506,7 +573,11 @@ func _nearest_home_use(reach: float) -> Node3D:
 	for node in get_tree().get_nodes_in_group("piso_uso"):
 		if not node is Node3D:
 			continue
-		if str(node.get_meta("accion", "")) == "puerta" and not Needs.flat_locked:
+		var use := str(node.get_meta("accion", ""))
+		if use == "puerta" and not Needs.flat_locked:
+			continue
+		# Lo que aún no has comprado no se ve, así que tampoco se ofrece.
+		if use in ["mesa", "lampara"] and not Needs.owned.has(use):
 			continue
 		var spot := (node as Node3D).global_position
 		var distance := global_position.distance_to(spot)
@@ -525,6 +596,8 @@ func _use_home(action: String) -> bool:
 		return true
 	if not Needs.can_use_flat():
 		EventBus.toast_requested.emit("El piso está cerrado hasta pagar el canon (%s)." % Economy.format_money(Needs.arrears))
+		return true
+	if action in ["cama", "suelo"] and _sleep_night():
 		return true
 	match action:
 		"cama":
@@ -549,11 +622,22 @@ func _use_home(action: String) -> bool:
 		"aseo":
 			if Needs.wash():
 				EventBus.toast_requested.emit("Te lavas. El aseo sube.")
+				GameFlow.story.note("lavarse")
 		"suelo":
 			Needs.sleep_floor()
 			EventBus.toast_requested.emit("Descansas en el piso. La cama recupera más.")
 		_:
 			return false
+	return true
+
+
+## De noche, acostarse cierra el día. La cama descansa más que el suelo.
+func _sleep_night() -> bool:
+	if not GameFlow.story.go_to_bed():
+		return false
+	if Needs.owned.has("cama"):
+		Needs.sleep()
+	Needs.sleep()
 	return true
 
 
@@ -656,7 +740,11 @@ func _build_camera() -> void:
 	arm = SpringArm3D.new()
 	arm.spring_length = cam_distance
 	arm.collision_mask = Layers.WORLD
-	arm.margin = 0.25
+	arm.margin = 0.05
+	# Con volumen propio la cámara no se pega a la pared ni se mete en los muebles.
+	var bubble := SphereShape3D.new()
+	bubble.radius = 0.28
+	arm.shape = bubble
 	cam = Camera3D.new()
 	cam.current = true
 	cam.fov = 68.0

@@ -5,6 +5,8 @@ var kind := "bus"
 var line_name := ""
 var stop_names: PackedStringArray = PackedStringArray()
 var stops: Array = []
+## Paradas en las que solo se pasa: dan forma al recorrido para no cruzar edificios.
+var passing: Array[bool] = []
 var index := 0
 var state := "run"
 var dwell_left := 0.0
@@ -30,11 +32,13 @@ func setup(definition: Dictionary) -> void:
 	var tint: Array = definition.get("color", [0.2, 0.4, 0.38])
 	body_color = Color(float(tint[0]), float(tint[1]), float(tint[2]))
 	stops.clear()
+	passing.clear()
 	stop_names = PackedStringArray()
 	for stop in definition.get("stops", []):
 		var pos: Array = stop.get("position", [0, 0, 0])
 		stops.append(Vector3(float(pos[0]), float(pos[1]), float(pos[2])))
-		stop_names.append(str(stop.get("name", "Parada")))
+		stop_names.append(str(stop.get("name", "")))
+		passing.append(bool(stop.get("pass", false)))
 	if not stops.is_empty():
 		global_position = stops[0] + Vector3(-14.0, 0.0, 0.0)
 	_build_body()
@@ -59,6 +63,9 @@ func tick(delta: float) -> void:
 	var target: Vector3 = stops[index]
 	var offset := target - global_position
 	var flat := Vector3(offset.x, 0.0, offset.z)
+	if flat.length() <= 1.35 and absf(offset.y) <= 1.4 and passing[index]:
+		index = (index + 1) % stops.size()
+		return
 	if flat.length() <= 1.35 and absf(offset.y) <= 1.4:
 		global_position = target
 		state = "dwell"
@@ -135,7 +142,11 @@ func alight_spot() -> Vector3:
 func current_stop_name() -> String:
 	if index < 0 or index >= stop_names.size():
 		return ""
-	return stop_names[index]
+	for ahead in stop_names.size():
+		var i := (index + ahead) % stop_names.size()
+		if not passing[i]:
+			return stop_names[i]
+	return ""
 
 
 func hud_line() -> String:

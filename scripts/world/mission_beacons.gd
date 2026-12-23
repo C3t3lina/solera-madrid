@@ -22,3 +22,6 @@ func _process(_delta: float) -> void:
 		if node.visible:
 			var point: Vector3 = points[i]
 			node.position = Vector3(point.x, 7.0, point.z)
+			# De cerca estorba: a pocos metros ya se ve el sitio.
+			var player := get_tree().get_first_node_in_group("player") as Node3D
+			node.visible = player == null or Vector2(player.global_position.x - point.x, player.global_position.z - point.z).length() > 6.0

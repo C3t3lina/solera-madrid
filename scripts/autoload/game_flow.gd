@@ -5,10 +5,14 @@ var paused: bool = false
 var handling_down: bool = false
 ## Falso hasta que llega la primera tecla o clic: sin él, el HUD pide hacer clic en la ventana.
 var got_input: bool = false
+## La vida del protagonista. Cuelga de aquí para no tocar project.godot.
+var story := Story.new()
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	EventBus.player_died.connect(_on_player_died)
+	story.name = "Story"
+	add_child(story)
 
 
 func _notification(what: int) -> void:
@@ -26,16 +30,21 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+## Un diálogo o la portada necesitan el ratón y las teclas.
+func modal_open() -> bool:
+	return get_tree().get_nodes_in_group("modal").any(func(node: Node) -> bool: return bool(node.call("is_open")))
+
+
 func _recapture() -> bool:
 	var panel := get_tree().get_first_node_in_group("director_panel")
-	if paused or DisplayServer.get_name() == "headless" or Engine.has_meta("solera_capture") or panel == null or bool(panel.call("is_open")):
+	if paused or modal_open() or DisplayServer.get_name() == "headless" or Engine.has_meta("solera_capture") or panel == null or bool(panel.call("is_open")):
 		return false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	return true
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("pause"):
+	if event.is_action_pressed("pause") and not modal_open():
 		toggle_pause()
 		get_viewport().set_input_as_handled()
 

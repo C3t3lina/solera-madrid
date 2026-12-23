@@ -38,6 +38,7 @@ func _ready() -> void:
 	var director_panel := preload("res://scripts/ui/director_panel.gd").new()
 	director_panel.name = "DirectorPanel"
 	add_child(director_panel)
+	add_child(DialogBox.new())
 	var beacons := preload("res://scripts/world/mission_beacons.gd").new()
 	beacons.name = "MissionBeacons"
 	add_child(beacons)
@@ -57,6 +58,8 @@ func _ready() -> void:
 	cycle._apply(GameClock.hour)
 	if not Engine.has_meta("solera_capture"):
 		EventBus.toast_requested.emit(GameData.t("hint_controls"))
+		if DisplayServer.get_name() != "headless":
+			add_child(TitleScreen.new())
 	if Sound.city_stream() and not Sound.music.has_music():
 		var bed := Sound.make_loop(Sound.city_stream(), self, -16.0)
 		if bed:
@@ -240,6 +243,8 @@ func _population() -> void:
 func _process(_delta: float) -> void:
 	for node in get_tree().get_nodes_in_group("enseres"):
 		node.visible = Needs.owned.has(str(node.get_meta("item", "")))
+	for node in get_tree().get_nodes_in_group("sin_cama"):
+		node.visible = not Needs.owned.has("cama")
 	var shut := Needs.flat_locked
 	for node in get_tree().get_nodes_in_group("piso_puerta"):
 		node.visible = shut
@@ -256,14 +261,16 @@ func _flat() -> void:
 	_piece(home + Vector3(0.35, 0.0, 1.15), "mesa", Vector3(1.15, 0.72, 0.62), Color(0.42, 0.3, 0.18))
 	_piece(home + Vector3(-1.7, 0.0, 1.05), "lampara", Vector3(0.14, 1.45, 0.14), Color(0.82, 0.7, 0.38))
 	_use(home + Vector3(1.55, 0.0, -1.45), "aseo", Vector3(0.55, 0.72, 0.42), Color(0.72, 0.74, 0.7))
-	_stall(CityLayout.marker_position(GameData.city, "turno"), "Archivo", Color(0.45, 0.32, 0.22))
-	_stall(CityLayout.marker_position(GameData.city, "bar"), "Bar", Color(0.55, 0.18, 0.16))
+	_stall(CityLayout.marker_position(GameData.city, "turno"), "Archivo", "archivo", Color(0.16, 0.34, 0.3))
+	_stall(CityLayout.marker_position(GameData.city, "bar"), "Bar", "bar", Color(0.55, 0.18, 0.16))
+	_stall(CityLayout.marker_position(GameData.city, "enseres"), "Enseres", "enseres", Color(0.62, 0.44, 0.16))
 
 
 func _room(home: Vector3) -> void:
-	var plaster := Color(0.86, 0.8, 0.7)
+	var plaster := Color(0.74, 0.66, 0.54)
 	var stone := Color(0.55, 0.5, 0.44)
 	builder.kit.cottage(self, home, Vector3(6.6, 2.8, 5.2))
+	HomeKit.furnish(self, home)
 	_solid_box(home + Vector3(0, 0.03, 0), Vector3(6.3, 0.06, 4.9), stone, false)
 	_solid_box(home + Vector3(0, 2.72, 0), Vector3(6.5, 0.14, 5.1), plaster, true)
 	_solid_box(home + Vector3(-3.2, 1.35, 0), Vector3(0.16, 2.7, 5.1), plaster, true)
@@ -288,21 +295,26 @@ func _room(home: Vector3) -> void:
 	sign.text = "El piso"
 	sign.font_size = 42
 	sign.pixel_size = 0.012
-	sign.position = home + Vector3(3.5, 2.35, 0)
+	sign.position = home + Vector3(3.5, 2.9, 0)
+	sign.visibility_range_begin = 5.0
+	sign.visibility_range_end = 70.0
 	sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	sign.modulate = Color(0.96, 0.9, 0.74)
 	add_child(sign)
 
 
-func _stall(at: Vector3, title: String, color: Color) -> void:
+func _stall(at: Vector3, title: String, kind: String, color: Color) -> void:
 	if at == Vector3.ZERO:
 		return
-	_solid_box(at + Vector3(0, 0.45, 0), Vector3(1.4, 0.9, 0.7), color, true)
+	_solid_box(at + Vector3(0, 0.45, 0), Vector3(2.2, 0.9, 0.62), color, true).get_child(1).queue_free()
+	HomeKit.stall(self, at, kind, color)
 	var sign := Label3D.new()
 	sign.text = title
 	sign.font_size = 48
 	sign.pixel_size = 0.012
-	sign.position = at + Vector3(0, 1.8, 0)
+	sign.position = at + Vector3(0, 3.0, 0)
+	sign.visibility_range_begin = 4.0
+	sign.visibility_range_end = 70.0
 	sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	sign.modulate = Color(0.97, 0.92, 0.78)
 	add_child(sign)
@@ -334,6 +346,8 @@ func _solid_box(at: Vector3, size: Vector3, color: Color, collide: bool) -> Stat
 func _piece(at: Vector3, item: String, size: Vector3, color: Color) -> void:
 	var body := _solid_box(at + Vector3(0, size.y * 0.5, 0), size, color, false)
 	body.visible = false
+	body.get_child(1).queue_free()
+	HomeKit.piece(body, item, size)
 	body.set_meta("item", item)
 	body.set_meta("accion", item)
 	body.add_to_group("enseres")
@@ -342,6 +356,7 @@ func _piece(at: Vector3, item: String, size: Vector3, color: Color) -> void:
 
 func _use(at: Vector3, action: String, size: Vector3, color: Color) -> void:
 	var body := _solid_box(at + Vector3(0, size.y * 0.5, 0), size, color, false)
+	body.get_child(1).queue_free()
 	body.set_meta("accion", action)
 	body.add_to_group("piso_uso")
 

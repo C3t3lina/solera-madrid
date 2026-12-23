@@ -21,7 +21,9 @@ static func rule(key: String) -> float:
 
 ## Recorrido para alguien de pie en esa acera, o vacío si ningún taxi podría parar a su lado.
 ## El taxi circula siempre con esa acera a su derecha.
-static func plan(at: Vector3, city: Dictionary, ride: float) -> Dictionary:
+static func plan(at: Vector3, city: Dictionary, ride: float, reach: float = -1.0, flexible: bool = false) -> Dictionary:
+	var best := {}
+	var best_gap := rule("max_kerb_distance") if reach < 0.0 else reach
 	for road: Dictionary in city.get("roads", []):
 		var points: Array = road.get("points", [])
 		if points.size() < 2:
@@ -33,20 +35,24 @@ static func plan(at: Vector3, city: Dictionary, ride: float) -> Dictionary:
 		var run := flat.dot(along)
 		var side := flat - along * run
 		var half := float(road.get("width", 8.0)) * 0.5
-		if side.length() <= half or side.length() - half > rule("max_kerb_distance"):
+		if side.length() <= half or side.length() - half > best_gap:
 			continue
 		var kerb := side.normalized()
 		var heading := along if along.cross(Vector3.UP).dot(kerb) > 0.0 else -along
 		var length := a.distance_to(b)
 		var here := run if heading == along else length - run
+		if flexible:
+			# Quien lo pide puede andar unos metros: se busca el sitio más cercano donde quepa.
+			here = clampf(here, rule("approach") + 4.0, maxf(rule("approach") + 4.0, length - ride - 7.0))
 		if here < rule("approach") + 4.0 or here + ride + 6.0 > length:
 			continue
 		var base := a if heading == along else b
-		return {
+		best_gap = side.length() - half
+		best = {
 			"heading": heading, "kerb": kerb, "base": base, "here": here, "drop": here + ride, "end": length - 5.0,
 			"lane": minf(rule("lane"), half * 0.5), "side": half - rule("kerb_inset"),
 		}
-	return {}
+	return best
 
 
 func spot(run: float, side: float) -> Vector3:
@@ -55,6 +61,15 @@ func spot(run: float, side: float) -> Vector3:
 
 ## Falso si no hay hueco junto al bordillo o la calzada está ocupada donde debe aparecer.
 func start(person: Node3D, data: Dictionary) -> bool:
+	if not dispatch(data):
+		return false
+	fare = person
+	fare.call("engage", "taxi", spot(trip.here, float(trip.side) + 2.3), car.position)
+	return true
+
+
+## Pone el coche en marcha hacia la acera.
+func dispatch(data: Dictionary) -> bool:
 	trip = data
 	var places := {}
 	for key: String in ["here", "drop"]:
@@ -64,10 +79,9 @@ func start(person: Node3D, data: Dictionary) -> bool:
 				places[key] = run
 				break
 	var from := spot(float(trip.here) - rule("approach"), trip.lane)
-	if places.size() < 2 or places.drop - places.here < rule("ride_min") or not _clear(from):
+	if places.size() < 2 or places.drop - places.here < minf(rule("ride_min"), float(data.drop) - float(data.here) - 14.0) or not _clear(from):
 		return false
 	trip.merge(places, true)
-	fare = person
 	car = CAR_SCENE.instantiate() as SoleraCar
 	car.model_id = "taxi"
 	car.role = "service"
@@ -77,7 +91,6 @@ func start(person: Node3D, data: Dictionary) -> bool:
 	get_parent().add_child(car)
 	car.linear_velocity = trip.heading * rule("cruise") * 0.7
 	_drive_to(trip.here)
-	fare.call("engage", "taxi", spot(trip.here, float(trip.side) + 2.3), car.position)
 	return true
 
 
