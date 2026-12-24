@@ -166,6 +166,9 @@ func _home_near(at: Vector3) -> Vector3:
 
 
 func _run(item: Dictionary, delta: float) -> void:
+	# Mientras alguien te habla, el reloj del aviso espera.
+	if GameFlow.story.busy():
+		delta = 0.0
 	item.left -= delta
 	var near := _player().global_position.distance_to(item.mark.global_position)
 	var who: Resident = item.get("who")

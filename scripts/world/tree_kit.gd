@@ -5,9 +5,9 @@ extends RefCounted
 
 const DIR := "res://assets/models/trees/"
 const SPECIES := {
-	"platano": {"shapes": 3, "leaves": "oak", "tint": Color(0.84, 0.86, 0.68), "bark": Color(0.86, 0.84, 0.74), "trunk": 0.2},
-	"olivo": {"shapes": 2, "leaves": "ash", "tint": Color(0.98, 0.95, 0.9), "bark": Color(0.6, 0.56, 0.5), "trunk": 0.22},
-	"encina": {"shapes": 2, "leaves": "oak", "tint": Color(0.5, 0.58, 0.46), "bark": Color(0.5, 0.45, 0.4), "trunk": 0.3},
+	"platano": {"shapes": 3, "leaves": "oak", "tint": Color(1.1, 1.12, 0.86), "bark": Color(1.0, 0.97, 0.86), "trunk": 0.2},
+	"olivo": {"shapes": 2, "leaves": "ash", "tint": Color(1.2, 1.16, 1.06), "bark": Color(0.6, 0.56, 0.5), "trunk": 0.22},
+	"encina": {"shapes": 2, "leaves": "oak", "tint": Color(0.7, 0.8, 0.62), "bark": Color(0.5, 0.45, 0.4), "trunk": 0.3},
 }
 ## Hasta dónde se ve la versión detallada y hasta dónde el árbol.
 const NEAR := 34.0
@@ -90,6 +90,10 @@ func _bark_of(species: String) -> Material:
 		mat.albedo_color = SPECIES[species].bark
 		mat.uv1_triplanar = true
 		mat.uv1_scale = Vector3.ONE * 0.9
+		# Pegado a la cámara, el tronco también se deshace.
+		mat.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
+		mat.distance_fade_min_distance = 1.4
+		mat.distance_fade_max_distance = 3.2
 		_bark[species] = mat
 	return _bark[species]
 
