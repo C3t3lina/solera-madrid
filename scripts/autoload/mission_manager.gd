@@ -103,6 +103,9 @@ func primary_objective() -> String:
 		return _threat().hint()
 	if _crimes() != null and _crimes().hint() != "":
 		return _crimes().hint()
+	var duty := get_tree().get_first_node_in_group("duty") as Duty if is_inside_tree() else null
+	if duty != null and duty.line() != "":
+		return duty.line()
 	for mission in GameData.missions:
 		var mission_id := str(mission.get("id", ""))
 		if status_of(mission_id) != "active":

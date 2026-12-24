@@ -34,7 +34,7 @@ var rig: Node3D
 func _ready() -> void:
 	add_to_group("player")
 	collision_layer = Layers.PLAYER
-	collision_mask = Layers.WORLD | Layers.WALKWAY | Layers.VEHICLE | Layers.CHARACTER
+	collision_mask = Layers.WORLD | Layers.WALKWAY | Layers.VEHICLE | Layers.CHARACTER | Layers.TRUNK
 	max_health = GameData.num("player.max_health", 55.0)
 	health = max_health
 	max_stamina = GameData.num("player.stamina_seconds", 7.5)
@@ -42,6 +42,9 @@ func _ready() -> void:
 	ammo_mag = GameData.integer("player.pistol_magazine", 6)
 	ammo_reserve = GameData.integer("player.pistol_reserve", 12)
 	floor_snap_length = 0.25
+	# Nadie viaja encima de otra persona: al amontonarse, uno salía disparado hacia arriba.
+	platform_floor_layers = Layers.WORLD | Layers.WALKWAY
+	platform_on_leave = CharacterBody3D.PLATFORM_ON_LEAVE_DO_NOTHING
 	_build_body()
 	_build_camera()
 	if DisplayServer.get_name() != "headless" and not Engine.has_meta("solera_capture"):
@@ -116,6 +119,13 @@ func _physics_process(delta: float) -> void:
 		var barrio := get_tree().get_first_node_in_group("neighbors") as Neighbors
 		if barrio != null and barrio.can_separate(self):
 			barrio.separate()
+			return
+		var duty := get_tree().get_first_node_in_group("duty") as Duty
+		if duty != null and not duty.can_help(self).is_empty():
+			duty.help(duty.can_help(self))
+			return
+		var heist := get_tree().get_first_node_in_group("heist") as Heist
+		if heist != null and heist.force():
 			return
 		if crimes != null and crimes.near_clue(global_position) >= 0:
 			crimes.take_clue(crimes.near_clue(global_position))
@@ -336,7 +346,7 @@ func _leave_transit() -> void:
 	velocity = Vector3.ZERO
 	mode = "foot"
 	collision_layer = Layers.PLAYER
-	collision_mask = Layers.WORLD | Layers.WALKWAY | Layers.VEHICLE | Layers.CHARACTER
+	collision_mask = Layers.WORLD | Layers.WALKWAY | Layers.VEHICLE | Layers.CHARACTER | Layers.TRUNK
 	var where := ""
 	if carrier.has_method("current_stop_name"):
 		where = str(carrier.current_stop_name())
@@ -393,6 +403,12 @@ func interact_hint() -> String:
 	var barrio := get_tree().get_first_node_in_group("neighbors") as Neighbors
 	if barrio != null and barrio.can_separate(self):
 		return "E  Separarlos"
+	var duty := get_tree().get_first_node_in_group("duty") as Duty
+	if duty != null and not duty.can_help(self).is_empty():
+		return "E  Acompañar a su casa"
+	var heist := get_tree().get_first_node_in_group("heist") as Heist
+	if heist != null and heist.hint() != "":
+		return heist.hint()
 	if crimes != null and crimes.near_clue(global_position) >= 0:
 		return "E  Buscar pistas"
 	var taxi := _my_taxi()
@@ -574,7 +590,7 @@ func _exit_car(bailed: bool) -> void:
 	mode = "foot"
 	visible = true
 	collision_layer = Layers.PLAYER
-	collision_mask = Layers.WORLD | Layers.WALKWAY | Layers.VEHICLE | Layers.CHARACTER
+	collision_mask = Layers.WORLD | Layers.WALKWAY | Layers.VEHICLE | Layers.CHARACTER | Layers.TRUNK
 	cam.current = true
 	if bailed or speed > GameData.num("vehicle.bail_speed", 6.5):
 		apply_damage(speed * GameData.num("vehicle.bail_damage_factor", 3.2))
@@ -608,7 +624,7 @@ func respawn_at(pos: Vector3, ratio: float) -> void:
 	visible = true
 	mode = "foot"
 	collision_layer = Layers.PLAYER
-	collision_mask = Layers.WORLD | Layers.WALKWAY | Layers.VEHICLE | Layers.CHARACTER
+	collision_mask = Layers.WORLD | Layers.WALKWAY | Layers.VEHICLE | Layers.CHARACTER | Layers.TRUNK
 
 
 func export_save() -> Dictionary:
@@ -639,6 +655,8 @@ func _try_needs() -> bool:
 	if piece != null:
 		return _use_home(str(piece.get_meta("accion", "")))
 	if _near_marker("bar", 3.4):
+		if Heist.turns_away("bar"):
+			return true
 		if Needs.eat():
 			EventBus.toast_requested.emit("Comes en el bar. El hambre baja.")
 			GameFlow.story.note("comer")
@@ -646,6 +664,8 @@ func _try_needs() -> bool:
 			EventBus.toast_requested.emit("No te llega para el menú.")
 		return true
 	if _near_marker("enseres", 3.2):
+		if Heist.turns_away("enseres"):
+			return true
 		var bought := Needs.buy_next()
 		if bought != "":
 			EventBus.toast_requested.emit("El piso gana: %s." % bought)
@@ -654,6 +674,8 @@ func _try_needs() -> bool:
 			EventBus.toast_requested.emit("No hay más enseres o no llega el dinero.")
 		return true
 	if _near_marker("turno", 3.2):
+		if Heist.turns_away("turno"):
+			return true
 		if Needs.work_shift():
 			EventBus.toast_requested.emit("Turno de archivo. Cobras %s." % Economy.format_money(40))
 			GameFlow.story.note("trabajar")

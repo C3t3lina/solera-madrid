@@ -4,6 +4,8 @@ extends Node
 ## Sin papel elegido (role = "") este sistema no hace nada.
 
 signal changed
+## Acabas de elegir: lo oye tu compañero.
+signal decided(pick: Dictionary)
 
 var role := ""
 ## Lo que el barrio piensa de ti, de 0 a 100.
@@ -21,6 +23,18 @@ var log_book: Array = []
 var ended := false
 ## Preguntas que no esperan al reparto normal: {id, who}
 var queue: Array[Dictionary] = []
+## Comercio en el que estás metido, y cómo han quedado los demás (id -> último día que les dura).
+var place := ""
+var robbed: Dictionary = {}
+var closed: Dictionary = {}
+var dear: Dictionary = {}
+## Tu compañero de patrulla.
+var mate_name := ""
+var trust := 50.0
+var mate_gone := 0
+var covered := 0
+## Quien viene en persona a contarte algo: {card, who, left}
+var visit: Dictionary = {}
 var _wait := 0.0
 var _gap := 0.0
 var _day := 0
@@ -57,6 +71,15 @@ func reset() -> void:
 	queue = []
 	_arrest = null
 	_day = 0
+	place = ""
+	robbed = {}
+	closed = {}
+	dear = {}
+	mate_name = ""
+	trust = 50.0
+	mate_gone = 0
+	covered = 0
+	visit = {}
 
 
 func start(id: String) -> void:
@@ -105,6 +128,9 @@ func tick(delta: float) -> void:
 	_gap -= delta
 	if not story.scripted():
 		_wait -= delta
+	if not visit.is_empty():
+		_run_visit(delta)
+		return
 	if not calm():
 		return
 	if _gap > 0.0:
@@ -122,7 +148,42 @@ func tick(delta: float) -> void:
 			return
 	if _wait <= 0.0:
 		_wait = _span("every_seconds")
-		open(_draw())
+		bring(_draw())
+
+
+## Quien tiene algo que contarte viene a buscarte. Lo demás llega como un aviso.
+func bring(card: Dictionary) -> void:
+	if card.is_empty():
+		return
+	var who := _visitor(card)
+	if who == null or not _town().come_and_tell(who):
+		open(card, who)
+		return
+	visit = {"card": card, "who": who, "left": float(rules().visit_seconds)}
+	_toast(_text("visit", who.name))
+
+
+func _visitor(card: Dictionary) -> Resident:
+	if not card.has("voice"):
+		return null
+	var here := _player().global_position
+	var crimes := _crimes()
+	var pool := _town().residents.filter(func(one: Resident) -> bool: return _town()._around(one) and one.body.global_position.distance_to(here) < 120.0 and (str(card.get("from", "")) != "thief" or crimes != null and crimes.thieves.has(one.id)))
+	return pool.pick_random() if not pool.is_empty() else null
+
+
+func _run_visit(delta: float) -> void:
+	visit.left -= delta
+	var who: Resident = visit.who
+	var here: bool = is_instance_valid(who.body) and str(who.plan.get("act", "")) == "saludar" and str(who.plan.get("stage", "")) in ["estar", "espera"] and who.body.global_position.distance_to(_player().global_position) < 3.4
+	if here and calm():
+		var card: Dictionary = visit.card
+		visit = {}
+		open(card, who, true)
+	elif float(visit.left) <= 0.0:
+		# No ha podido llegar: ya vendrá otro rato.
+		visit = {}
+		_wait = 15.0
 
 
 ## Buen momento para pararse a decidir: a pie, sin persecuciones y sin otra ventana abierta.
@@ -174,7 +235,7 @@ func _someone(from: String) -> Resident:
 	return pool.pick_random() if not pool.is_empty() else null
 
 
-func open(card: Dictionary, who: Resident = null) -> bool:
+func open(card: Dictionary, who: Resident = null, in_person: bool = false) -> bool:
 	if card.is_empty() or _box() == null or _box().is_open():
 		return false
 	if who == null and _uses_name(card):
@@ -185,8 +246,23 @@ func open(card: Dictionary, who: Resident = null) -> bool:
 		seen.append(card.id)
 	var options: Array = card.options
 	var says := options.map(func(item: Dictionary) -> String: return _named(str(item.say), who))
+	if in_person:
+		_face_to_face(card, who, says)
+		return true
 	_box().ask(_named(str(card.text), who), says, func(index: int) -> void: decide(card, index, who))
 	return true
+
+
+## Te lo cuenta con su voz, y se queda delante hasta que contestas.
+func _face_to_face(card: Dictionary, who: Resident, says: Array) -> void:
+	var list: Array = []
+	for i in says.size():
+		list.append({"say": says[i], "index": i})
+	who.body.call("engage", "chat", who.body.global_position, _player().global_position)
+	_box().converse(who.name, [{"text": str(card.voice), "options": list}], who.body, func(option: Dictionary) -> void: decide(card, int(option.index), who), func() -> void:
+		if is_instance_valid(who.body) and str(who.body.get("errand")) == "chat":
+			who.body.call("disengage")
+		_town().talk_over(who))
 
 
 func _uses_name(card: Dictionary) -> bool:
@@ -197,16 +273,22 @@ func _uses_name(card: Dictionary) -> bool:
 func decide(card: Dictionary, index: int, who: Resident) -> void:
 	var pick: Dictionary = card.options[index]
 	_toast(_named(str(pick.now), who))
-	log_book.append({"day": GameFlow.story.day, "text": _named(str(pick.say), who), "result": ""})
-	if log_book.size() > 60:
-		log_book.pop_front()
+	note(_named(str(pick.say), who), "")
 	_handle_arrest(str(pick.get("do", "")), who)
 	apply(pick, who)
+	decided.emit(pick)
 	var later: Array = pick.get("later", [])
 	if later.is_empty():
 		return
 	var outcome := _weighted(later)
-	pending.append({"left": float(outcome.hours) * float(rules().minutes_per_hour), "outcome": outcome, "who": who.id if who != null else "", "name": who.name if who != null else "", "entry": log_book[-1]})
+	pending.append({"left": float(outcome.hours) * float(rules().minutes_per_hour), "outcome": outcome, "who": who.id if who != null else "", "name": who.name if who != null else "", "entry": log_book[-1], "place": place})
+
+
+## Apunta algo en el diario de decisiones.
+func note(text: String, result: String) -> void:
+	log_book.append({"day": GameFlow.story.day, "text": text, "result": result})
+	if log_book.size() > 60:
+		log_book.pop_front()
 
 
 static func _weighted(list: Array) -> Dictionary:
@@ -228,7 +310,8 @@ func _come_due(due: Dictionary) -> void:
 	# Si esa persona ya no está en el barrio, el texto conserva su nombre pero no toca a quien ocupa su casa.
 	if who != null and who.name != str(due.name):
 		who = null
-	var line := str(outcome.text).replace("{uno}", str(due.name))
+	place = str(due.get("place", ""))
+	var line := _named(str(outcome.text), null, str(due.name))
 	due.entry.result = line
 	GameFlow.story.remember(line)
 	_town().news(line)
@@ -254,6 +337,13 @@ func apply(effect: Dictionary, who: Resident) -> void:
 		who.opinion = clampf(who.opinion + float(effect.opinion), 0.0, 100.0)
 	if effect.has("town"):
 		_everyone(float(effect.town))
+	if effect.has("shop") and place != "":
+		var until := GameFlow.story.day + 1
+		if str(effect.shop) == "close":
+			closed[place] = until
+		else:
+			# El bar marca los precios de la calle.
+			dear["bar"] = until
 	if effect.has("wanted"):
 		Wanted.set_level(maxi(Wanted.level, int(effect.wanted)) if int(effect.wanted) > 0 else 0)
 	if effect.has("flag"):
@@ -364,6 +454,8 @@ func summary() -> String:
 	if role == "":
 		return ""
 	var lines := PackedStringArray(["%s · %s" % [str(rank().get("name", "")), fame_word()]])
+	if role == "guardia" and mate_name != "":
+		lines.append("%s, tu compañero: %s" % [mate_name, "daría la cara por ti" if trust >= 75.0 else "se fía de ti" if trust >= 45.0 else "te mira raro"])
 	var last := log_book.slice(maxi(0, log_book.size() - 5))
 	last.reverse()
 	for entry: Dictionary in last:
@@ -519,8 +611,8 @@ func _dress() -> void:
 		player.call("wear", "police" if role == "guardia" else "player")
 
 
-func _named(line: String, who: Resident) -> String:
-	return line.replace("{uno}", who.name if who != null else "alguien")
+func _named(line: String, who: Resident, name: String = "alguien") -> String:
+	return line.replace("{uno}", who.name if who != null else name).replace("{de}", str(Heist.shop(place).get("of", "de la tienda"))).replace("{tienda}", str(Heist.shop(place).get("name", "la tienda")))
 
 
 func _text(key: String, one: String = "", victim: String = "", money: int = 0) -> String:
@@ -552,8 +644,8 @@ func _box() -> DialogBox:
 func export_state() -> Dictionary:
 	var waiting: Array = []
 	for item in pending:
-		waiting.append({"left": item.left, "outcome": item.outcome, "who": item.who, "name": item.name, "entry": log_book.find(item.entry)})
-	return {"role": role, "fame": fame, "merit": merit, "corrupt": corrupt, "flags": flags.duplicate(), "seen": seen.duplicate(), "log": log_book.duplicate(true), "pending": waiting, "ended": ended, "queue": queue.map(func(item: Dictionary) -> String: return str(item.id)), "day": _day}
+		waiting.append({"left": item.left, "outcome": item.outcome, "who": item.who, "name": item.name, "entry": log_book.find(item.entry), "place": item.get("place", "")})
+	return {"role": role, "fame": fame, "merit": merit, "corrupt": corrupt, "flags": flags.duplicate(), "seen": seen.duplicate(), "log": log_book.duplicate(true), "pending": waiting, "ended": ended, "queue": queue.map(func(item: Dictionary) -> String: return str(item.id)), "day": _day, "robbed": robbed.duplicate(), "closed": closed.duplicate(), "dear": dear.duplicate(), "mate": mate_name, "trust": trust, "mate_gone": mate_gone, "covered": covered}
 
 
 func import_state(state: Dictionary) -> void:
@@ -569,12 +661,19 @@ func import_state(state: Dictionary) -> void:
 	log_book = (state.get("log", []) as Array).duplicate(true)
 	ended = bool(state.get("ended", false))
 	_day = int(state.get("day", GameFlow.story.day))
+	robbed = (state.get("robbed", {}) as Dictionary).duplicate()
+	closed = (state.get("closed", {}) as Dictionary).duplicate()
+	dear = (state.get("dear", {}) as Dictionary).duplicate()
+	mate_name = str(state.get("mate", ""))
+	trust = float(state.get("trust", 50.0))
+	mate_gone = int(state.get("mate_gone", 0))
+	covered = int(state.get("covered", 0))
 	for id: Variant in state.get("queue", []):
 		if rules().special.has(str(id)):
 			queue.append({"id": str(id)})
 	for item: Dictionary in state.get("pending", []):
 		var at := int(item.get("entry", -1))
-		pending.append({"left": float(item.left), "outcome": item.outcome, "who": str(item.who), "name": str(item.name), "entry": log_book[at] if at >= 0 and at < log_book.size() else {"text": "", "result": ""}})
+		pending.append({"left": float(item.left), "outcome": item.outcome, "who": str(item.who), "name": str(item.name), "place": str(item.get("place", "")), "entry": log_book[at] if at >= 0 and at < log_book.size() else {"text": "", "result": ""}})
 	_wait = _span("first_seconds")
 	_dress()
 	changed.emit()

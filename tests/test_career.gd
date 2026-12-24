@@ -14,7 +14,7 @@ func run(tree: SceneTree) -> Array:
 	var crimes := city.get_node("Crimes") as Crimes
 	var career := GameFlow.career
 	career.set_process(false)
-	for node: Node in [town, threat, crimes, city.get_node("StreetLife"), city.get_node("PoliceDirector")]:
+	for node: Node in [town, threat, crimes, city.get_node("StreetLife"), city.get_node("PoliceDirector"), city.get_node("Duty"), city.get_node("Heist")]:
 		node.set_process(false)
 	for _i in 200:
 		await tree.physics_frame
@@ -27,6 +27,10 @@ func run(tree: SceneTree) -> Array:
 	await _guard(tree, out, career, crimes, town, player, box)
 	await _thief(tree, out, career, crimes, town, player, box)
 	_consequences(out, career, town, box)
+	await _in_person(tree, out, career, town, player, box)
+	await _heist(tree, out, career, player, box)
+	await _duty(tree, out, career, crimes, threat, town, player, box)
+	_grove(tree, out)
 	_sides(out, career)
 	_save(out, career)
 	_smooth(out)
@@ -48,7 +52,7 @@ func _check(out: Array, title: String, ok: bool, detail: String = "") -> void:
 
 ## Todas las opciones: algo que pasa ahora, casi siempre algo que pasa después, y efectos que el juego entiende.
 func _data(out: Array) -> void:
-	var valid := ["say", "now", "later", "p", "hours", "text", "money", "fame", "mood", "hunger", "feel", "opinion", "town", "wanted", "flag", "thief", "role", "merit", "corrupt", "do"]
+	var valid := ["say", "now", "later", "p", "hours", "text", "money", "fame", "mood", "hunger", "feel", "opinion", "town", "wanted", "flag", "thief", "role", "merit", "corrupt", "do", "shop", "trust"]
 	var bad: Array = []
 	var bare: Array = []
 	var cards: Array = (GameData.roles.special as Dictionary).values()
@@ -241,3 +245,160 @@ func _smooth(out: Array) -> void:
 	watch._idle = 60.0
 	_check(out, "de_fondo_no_baja_graficos", here and not watch.playing())
 	watch.free()
+
+
+func _free(town: Neighbors, one: Resident, at: Vector3) -> void:
+	one.away = false
+	if one.indoors:
+		town._come_out(one)
+	one.plan = {}
+	one.called_until = 0.0
+	one.body.call("disengage")
+	(one.body.get("brain") as PedestrianBrain).state = "wander"
+	one.body.global_position = at
+
+
+## Los problemas los cuenta quien los tiene.
+func _in_person(tree: SceneTree, out: Array, career: Career, town: Neighbors, player: CharacterBody3D, box: DialogBox) -> void:
+	career.start("guardia")
+	career._crimes().job = {}
+	Wanted.reset()
+	GameFlow.story._cool = 0.0
+	player.global_position = Vector3(-60, 0.2, 40)
+	for one in town.residents:
+		_free(town, one, Vector3(-120, 0.2, 60))
+	var who := town.residents[3]
+	_free(town, who, Vector3(-50, 0.2, 44))
+	for one in town.residents:
+		if one != who:
+			one.away = true
+	career.bring(career.dilemma("pan"))
+	_check(out, "viene_en_persona", not career.visit.is_empty() and career.visit.who == who and not box.is_open())
+	for _i in 900:
+		await tree.physics_frame
+		town._carry_on(who, 1.0 / 60.0)
+		career.tick(1.0 / 60.0)
+		if box.is_open():
+			break
+	_check(out, "te_lo_cuenta_con_su_voz", box.is_open() and box._name.text == who.name and str(box._beats[0].text).begins_with("Sí, me lo"), str(who.plan))
+	box.choose(1)
+	box._reply = ""
+	box._finish()
+	_check(out, "su_decision_cuenta", career.pending.size() == 1)
+	for one in town.residents:
+		one.away = false
+
+
+func _heist(tree: SceneTree, out: Array, career: Career, player: CharacterBody3D, box: DialogBox) -> void:
+	var heist := tree.get_first_node_in_group("heist") as Heist
+	career.start("caco")
+	Wanted.reset()
+	player.global_position = Heist.door("bar") + Vector3(1.0, 0.1, 0)
+	for node in tree.get_nodes_in_group("combatant"):
+		(node as Node3D).global_position = Vector3(120, 0.2, 80)
+	GameClock.set_hour(12.0)
+	_check(out, "de_dia_no_se_fuerza", heist.hint() == "")
+	GameClock.set_hour(23.0)
+	_check(out, "de_noche_si", heist.hint().contains("Forzar"), heist.hint())
+	heist.force()
+	heist.tick(3.0)
+	player.global_position += Vector3(9, 0, 0)
+	heist.tick(0.1)
+	_check(out, "si_te_apartas_no_abre", heist.work.is_empty())
+	player.global_position -= Vector3(9, 0, 0)
+	await tree.physics_frame
+	box._mode = ""
+	GameFlow.story._cool = 0.0
+	heist.force()
+	heist.work.left = 0.0
+	heist._inside(1.0)
+	_check(out, "dentro_decides", box.is_open() and str(box._beats[0].text).contains("La caja del bar"), str(box._beats[0].text))
+	var money := Economy.balance
+	box.choose(0)
+	box._reply = ""
+	box._finish()
+	_check(out, "sales_con_la_caja", Economy.balance == money + 150 and Wanted.level == 0)
+	_check(out, "no_dos_veces_la_misma_noche", heist.hint() == "")
+	career.place = "bar"
+	career.apply({"shop": "close"}, null)
+	_check(out, "el_bar_cierra", Heist.closed("bar") and Heist.turns_away("bar"))
+	career.apply({"shop": "dear"}, null)
+	heist.tick(0.0)
+	_check(out, "suben_los_precios", Needs.meal_cost > 15)
+	career.dear = {}
+	career.closed = {}
+	heist.tick(0.0)
+	_check(out, "y_vuelven_a_bajar", Needs.meal_cost == 15)
+	career.robbed = {}
+	heist.force()
+	heist.work.left = 0.0
+	heist._inside(0.0)
+	_check(out, "la_alarma_trae_a_la_guardia", Wanted.level >= 2)
+	box._mode = ""
+	Wanted.reset()
+	GameClock.set_hour(11.0)
+
+
+func _duty(tree: SceneTree, out: Array, career: Career, crimes: Crimes, threat: Threat, town: Neighbors, player: CharacterBody3D, box: DialogBox) -> void:
+	var duty := tree.get_first_node_in_group("duty") as Duty
+	career.start("guardia")
+	crimes.job = {}
+	GameFlow.story._cool = 0.0
+	player.global_position = Vector3(-60, 0.2, 40)
+	for i in town.residents.size():
+		_free(town, town.residents[i], Vector3(-50 + (i % 6) * 4, 0.2, 44 + (i / 6) * 4))
+	await tree.physics_frame
+	_check(out, "aviso_de_pelea", duty.send(1, "pelea") == 1 and not town.brawl.is_empty() and duty.line().contains("Pelea"), duty.line())
+	var pay := Economy.balance
+	player.global_position = (town.brawl.a.body as Node3D).global_position + Vector3(1.5, 0, 0)
+	town.separate()
+	duty.tick(0.05)
+	_check(out, "separarlos_cuenta", duty.alerts.is_empty() and career.merit == 1 and Economy.balance > pay)
+	_check(out, "aviso_de_perdido", duty.send(1, "perdido") == 1)
+	var lost: Dictionary = duty.alerts[0]
+	player.global_position = (lost.who.body as Node3D).global_position + Vector3(1.2, 0, 0)
+	_check(out, "puedes_acompanar", str(player.call("interact_hint")).contains("Acompañar"), str(player.call("interact_hint")))
+	duty.help(lost)
+	player.global_position = lost.goal
+	(lost.who.body as Node3D).global_position = lost.goal + Vector3(2, 0, 0)
+	duty.tick(0.05)
+	_check(out, "llega_a_su_portal", duty.alerts.is_empty() and career.merit == 2)
+	player.global_position = Vector3(-60, 0.2, 40)
+	duty.send(1, "pelea")
+	var fame := career.fame
+	duty.alerts[0].left = 0.0
+	player.global_position = Vector3(60, 0.2, 40)
+	duty.tick(0.05)
+	_check(out, "ignorarlo_se_paga", career.fame < fame and str(career.log_book[-1].text).begins_with("No acudí"))
+	town._end_brawl()
+	crimes.settle()
+	player.global_position = Vector3(-60, 0.2, 40)
+	if duty.send(1, "alarma") == 1:
+		var alarm: Dictionary = duty.alerts[0]
+		player.global_position = Heist.door(str(alarm.shop.id)) + Vector3(5, 0, 0)
+		duty.tick(0.05)
+		_check(out, "sorprendes_al_ladron", not crimes.job.is_empty() and str(crimes.job.stage) == "huida")
+		crimes.stand_down()
+	threat._relief = 0.0
+	for _i in 10:
+		threat._keep_guards(1.0)
+	duty._mate_wait = 0.0
+	duty._run_mate(0.1)
+	_check(out, "tienes_companero", duty.mate != null and career.mate_name != "")
+	box._mode = ""
+	duty._on_decision({"corrupt": 1, "fame": -5})
+	_check(out, "ve_lo_que_haces", career.trust < 40.0)
+	duty._on_decision({"corrupt": 3})
+	_check(out, "te_puede_delatar", career.mate_name == "" and career.corrupt >= 1 and duty.mate == null)
+	career.mate_name = "Compañero"
+	career.trust = 70.0
+	career.corrupt = 1
+	duty._trust(10.0)
+	_check(out, "o_dar_la_cara", career.corrupt == 0)
+	duty.clear()
+
+
+func _grove(tree: SceneTree, out: Array) -> void:
+	var trees := tree.get_nodes_in_group("tree")
+	var leafy := trees.all(func(node: Node) -> bool: return node.get_child_count() == 3 and (node.get_child(0) as MeshInstance3D).mesh.get_surface_count() == 2)
+	_check(out, "arboles_con_ramas_y_hojas", trees.size() > 60 and leafy, str(trees.size()))

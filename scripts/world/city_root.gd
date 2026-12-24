@@ -41,6 +41,12 @@ func _ready() -> void:
 	var crimes := Crimes.new()
 	crimes.name = "Crimes"
 	add_child(crimes)
+	var duty := Duty.new()
+	duty.name = "Duty"
+	add_child(duty)
+	var heist := Heist.new()
+	heist.name = "Heist"
+	add_child(heist)
 	var crowd := CrowdLodManager.new()
 	crowd.name = "CrowdLodManager"
 	add_child(crowd)

@@ -38,6 +38,9 @@ func _ready() -> void:
 	collision_layer = Layers.CHARACTER
 	collision_mask = Layers.WORLD | Layers.WALKWAY | Layers.VEHICLE
 	floor_snap_length = 0.2
+	# Nadie viaja encima de otra persona: al amontonarse, uno salía disparado hacia arriba.
+	platform_floor_layers = Layers.WORLD | Layers.WALKWAY
+	platform_on_leave = CharacterBody3D.PLATFORM_ON_LEAVE_DO_NOTHING
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = 0.3
 	capsule.height = 1.72
@@ -157,7 +160,7 @@ func _physics_process(delta: float) -> void:
 			wish = _fight(delta)
 	velocity.x = wish.x
 	velocity.z = wish.z
-	velocity.y = 0.0 if is_on_floor() else velocity.y - 9.8 * delta
+	velocity.y = 0.0 if is_on_floor() else minf(velocity.y, 0.0) - 9.8 * delta
 	move_and_slide()
 	var body := rig()
 	if body == null:

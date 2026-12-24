@@ -243,7 +243,16 @@ Las mallas son diseño propio y salen de `tools/make_vehicles.py` (numpy y Pillo
 - Efectos posibles: `money`, `fame`, `mood`, `hunger`, `feel`, `opinion` (de la persona), `town` (de todos), `wanted`, `merit`, `corrupt`, `flag`, `thief` (`add`/`remove`), `role` (cambia de bando) y `do` (calabozo, soltar, devolver).
 - Guardia: la radio marca los robos y al reducir a un ladrón decides qué hacer. Con tres faltas pierdes la placa.
 - Caco: la X roba a quien tengas al lado. Por la espalda y sin testigos es más fácil. Si te detienen, te interrogan.
+- Con `voice`, quien tiene el problema viene en persona y lo cuenta (`Career.bring`). Sin él, llega como aviso.
+- `Duty` reparte los avisos del guardia (pelea, alguien perdido, alarma), a veces dos a la vez, y lleva al compañero. Su confianza (`trust`) sube o baja con tus decisiones: puede delatarte o quitarte una falta.
+- `Heist` son los golpes de noche del caco. Los comercios quedan cerrados (`closed`) o más caros (`dear`) hasta el día indicado.
 - Añadir una decisión es añadir una entrada en `dilemmas`. `tests/test_career.gd` comprueba que los efectos existan.
+
+## Árboles
+
+- `TreeKit` planta plátanos, olivos y encinas. Cada forma tiene versión de cerca (`_n`) y de lejos (`_f`), que cambian por distancia.
+- Los modelos salen de `tools/trees/make_trees.mjs` (EZ-Tree, MIT). El material de las hojas es `shaders/leaf.gdshader`: viento, luz a través y recorte.
+- Los troncos están en la capa `Layers.TRUNK` y solo frenan al jugador.
 
 ## Vida de la calle
 

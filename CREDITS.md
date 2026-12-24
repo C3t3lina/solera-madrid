@@ -41,7 +41,7 @@ Licencia: https://polyhaven.com/license. Atribución no obligatoria; se incluye 
 | `assets/models/characters/outfits/men_*.glb` | Ultimate Modular Men Pack | Quaternius | https://quaternius.com/packs/ultimatemodularcharacters.html | CC0 1.0 |
 | `assets/models/characters/outfits/women_*.glb` | Ultimate Modular Women Pack | Quaternius | https://quaternius.com/packs/ultimatemodularwomen.html | CC0 1.0 |
 | `assets/models/characters/UAL1_Standard.fbx` (clips de movimiento, conversación, impacto, caída, sentado y arrodillado; las poses de grito y de pareja se derivan de ellos por código) | Universal Animation Library (versión gratuita) | Quaternius | https://quaternius.com/packs/universalanimationlibrary.html | CC0 1.0 |
-| `assets/models/street/tree1.glb`, `tree2.glb`, `tree3.glb` | Simple Nature Pack | Quaternius | https://quaternius.com/packs/simplenature.html | CC0 1.0 |
+| `assets/models/trees/*.glb` (generados con `tools/trees/make_trees.mjs`), `assets/textures/leaves/*.png` (recortadas) | EZ-Tree 1.1.0 | Daniel Greenheck | https://github.com/dgreenheck/ez-tree | MIT |
 | `assets/models/street/traffic_light.glb` | Modular Streets Pack | Quaternius | https://quaternius.com/packs/modularstreets.html | CC0 1.0 |
 
 Cristal, agua, farolas, bancos, papeleras, bolardos, arco, fuente, fachadas y el túnel del subterráneo son geometría creada para SOLERA (MIT, con el código).

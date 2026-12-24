@@ -466,15 +466,22 @@ func provoked(body: Combatant, by_player: bool, _from: Vector3) -> void:
 	if str(job.kind) == "asesinato":
 		_unmask()
 	if body.health <= float(body.stats.health) * float(rules().stun_ratio):
-		job.stage = "aturdido"
-		job.left = float(rules().stun_seconds)
-		body.foe = null
-		body.mode = "quieto"
-		body._hold_gun(false)
-		if body.rig() != null:
-			body.rig().enter("Attend")
+		trip(body)
 	elif str(job.stage) != "pelea" and (str(job.kind) == "asesinato" or randf() < float(rules().fights_back)):
 		_fight(body)
+
+
+## Al suelo unos segundos: se le puede detener.
+func trip(body: Combatant) -> void:
+	if job.is_empty() or job.body != body:
+		return
+	job.stage = "aturdido"
+	job.left = float(rules().stun_seconds)
+	body.foe = null
+	body.mode = "quieto"
+	body._hold_gun(false)
+	if body.rig() != null:
+		body.rig().enter("Attend")
 
 
 func can_detain(player: Node3D) -> bool:

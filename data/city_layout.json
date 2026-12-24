@@ -44,7 +44,7 @@
     {"x": -132, "z": 140, "w": 36, "h": 26}
   ],
   "parks": [
-    {"id": "dehesa", "x": 4, "z": 128, "w": 168, "h": 74, "spacing": 16}
+    {"id": "dehesa", "species": "encina", "x": 4, "z": 128, "w": 168, "h": 74, "spacing": 16}
   ],
   "districts": [
     {"id": "glorieta", "name": "Glorieta del Arco", "shape": "circle", "center": [150, 0], "radius": 28},

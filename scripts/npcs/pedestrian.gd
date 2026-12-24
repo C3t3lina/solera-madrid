@@ -33,6 +33,9 @@ func _ready() -> void:
 	brain.walk_speed = GameData.num("npc.walk_speed", 1.35)
 	brain.flee_speed = GameData.num("npc.flee_speed", 4.6)
 	floor_snap_length = 0.2
+	# Nadie viaja encima de otra persona: al amontonarse, uno salía disparado hacia arriba.
+	platform_floor_layers = Layers.WORLD | Layers.WALKWAY
+	platform_on_leave = CharacterBody3D.PLATFORM_ON_LEAVE_DO_NOTHING
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = 0.28
 	# De los pies a la cabeza: antes acababa a 37 cm del suelo y el cuerpo se hundía.
@@ -218,7 +221,7 @@ func _physics_process(delta: float) -> void:
 	velocity.x = wish.x
 	velocity.z = wish.z
 	if not is_on_floor():
-		velocity.y -= float(ProjectSettings.get_setting("physics/3d/default_gravity")) * delta
+		velocity.y = minf(velocity.y, 0.0) - float(ProjectSettings.get_setting("physics/3d/default_gravity")) * delta
 	else:
 		velocity.y = 0.0
 	move_and_slide()

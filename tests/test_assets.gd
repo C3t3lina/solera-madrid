@@ -7,7 +7,7 @@ const PATHS := [
 	"res://assets/models/characters/UAL1_Standard.fbx",
 	"res://assets/models/characters/outfits/men_casual.glb",
 	"res://assets/models/characters/outfits/women_suit.glb",
-	"res://assets/models/street/tree1.glb",
+	"res://assets/models/trees/platano_1_n.glb",
 	"res://assets/models/street/traffic_light.glb",
 	"res://assets/textures/stone/color.jpg",
 	"res://assets/textures/stone/normal.jpg",

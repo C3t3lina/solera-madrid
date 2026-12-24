@@ -2,6 +2,7 @@ class_name CityBuilder
 extends RefCounted
 ## Construye la malla de Solera a partir de city_layout.json.
 
+var _trees_kit: TreeKit
 var mats := MaterialLibrary.new()
 var city: Dictionary = {}
 var kit := BuildingKit.new()
@@ -159,8 +160,6 @@ func _light_bank(parent: Node3D) -> void:
 
 
 func _avenue_props(parent: Node3D) -> void:
-	var tree_scene = load("res://assets/models/street/tree1.glb") if ResourceLoader.exists("res://assets/models/street/tree1.glb") else null
-	var tree_b = load("res://assets/models/street/tree2.glb") if ResourceLoader.exists("res://assets/models/street/tree2.glb") else null
 	var light_scene = load("res://assets/models/street/traffic_light.glb") if ResourceLoader.exists("res://assets/models/street/traffic_light.glb") else null
 	var x := -120.0
 	var n := 0
@@ -168,12 +167,7 @@ func _avenue_props(parent: Node3D) -> void:
 		for side in [-1.0, 1.0]:
 			var pit := Vector3(x, 0.16, side * 15.2)
 			_visual(parent, pit, Vector3(1.35, 0.04, 1.35), mats.dirt, 1.0)
-			var packed = tree_scene if n % 2 == 0 else tree_b
-			if packed is PackedScene:
-				var tree := (packed as PackedScene).instantiate()
-				tree.position = pit + Vector3(0, 0.05, 0)
-				tree.scale = Vector3.ONE * 1.35
-				parent.add_child(tree)
+			_grove().plant(parent, "platano", pit, n * 2 + (1 if side > 0.0 else 0))
 			if n % 2 == 0:
 				_bench(parent, Vector3(x + 3.2, 0.18, side * 14.4), side > 0.0)
 			else:
@@ -377,8 +371,8 @@ func _trees_in(parent: Node3D, park: Dictionary) -> void:
 	var x1 := x0 + float(park.get("w", 10))
 	var z1 := z0 + float(park.get("h", 10))
 	var step := float(park.get("spacing", 9.0))
-	var trunks: Array = []
-	var crowns: Array = []
+	var species := str(park.get("species", "olivo"))
+	var count := 0
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(city.get("seed", 1))
 	var x := x0 + 6.0
@@ -388,19 +382,16 @@ func _trees_in(parent: Node3D, park: Dictionary) -> void:
 			if absf(x - (x0 + x1) * 0.5) > 3.0 and absf(z - (z0 + z1) * 0.5) > 3.0:
 				var jitter := Vector3(rng.randf_range(-1.2, 1.2), 0, rng.randf_range(-1.2, 1.2))
 				var at := Vector3(x, 0, z) + jitter
-				trunks.append(Transform3D(Basis.IDENTITY, at))
-				crowns.append(Transform3D(Basis.IDENTITY, at + Vector3(0, 3.3, 0)))
+				_grove().plant(parent, species, at, 100 + count)
+				count += 1
 			z += step
 		x += step
-	var trunk_mesh := CylinderMesh.new()
-	trunk_mesh.top_radius = 0.18
-	trunk_mesh.bottom_radius = 0.28
-	trunk_mesh.height = 2.4
-	var crown_mesh := SphereMesh.new()
-	crown_mesh.radius = 1.7
-	crown_mesh.height = 3.2
-	_multi(parent, trunk_mesh, trunks, mats.bark, 140.0)
-	_multi(parent, crown_mesh, crowns, mats.leaf, 140.0)
+
+
+func _grove() -> TreeKit:
+	if _trees_kit == null:
+		_trees_kit = TreeKit.new(mats.bark)
+	return _trees_kit
 
 
 func _lamps(parent: Node3D) -> void:

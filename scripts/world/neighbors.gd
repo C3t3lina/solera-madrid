@@ -1126,6 +1126,17 @@ func _call_resident(name: String, player: Node3D) -> bool:
 	return false
 
 
+## Viene por su cuenta a contarte algo. Falso si ahora no puede.
+func come_and_tell(one: Resident) -> bool:
+	var player := _player()
+	if player == null or one.away or not bool(one.body.call("is_free")):
+		return false
+	_bring(one, player, 45.0, 24.0, 0.0)
+	_pin(one, 40.0)
+	one.called_until = _now + 40.0
+	return _come_to(one, player)
+
+
 func _come_to(one: Resident, player: Node3D) -> bool:
 	return begin(one, {"act": "saludar", "score": 130.0, "at": player.global_position, "with": "", "hurry": true})
 

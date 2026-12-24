@@ -7,9 +7,15 @@
   "caco",
   "vecino"
  ],
- "first_seconds": [30, 45],
- "every_seconds": [75, 120],
- "consequence_gap": 12,
+ "first_seconds": [
+  30,
+  45
+ ],
+ "every_seconds": [
+  75,
+  120
+ ],
+ "consequence_gap": 24,
  "minutes_per_hour": 28,
  "busy_distance": 30,
  "corrupt_limit": 3,
@@ -28,7 +34,7 @@
   ],
   "rank_bonus": 0.35,
   "wait_seconds": 100,
-  "wallet_chance": 0.3,
+  "wallet_chance": 0.22,
   "mood": -12,
   "opinion_caught": -35
  },
@@ -44,7 +50,8 @@
   "pay": "Cobras {dinero} por tu jornada.",
   "crime": "De uniforme y haciendo esto… Se está corriendo la voz.",
   "shout": "¡Eh! ¡Mi cartera!",
-  "betrayed": "Los demás cacos ya no te cubren: ahora también te roban a ti."
+  "betrayed": "Los demás cacos ya no te cubren: ahora también te roban a ti.",
+  "visit": "{uno} viene a hablar contigo."
  },
  "roles": {
   "guardia": {
@@ -248,7 +255,8 @@
        }
       ]
      }
-    ]
+    ],
+    "voice": "Sí, me lo he llevado sin pagar. Esta semana no me llega."
    },
    {
     "id": "soborno",
@@ -642,7 +650,8 @@
        }
       ]
      }
-    ]
+    ],
+    "voice": "Yo vi quién robó. Pero si declaro y se enteran… Tengo miedo."
    }
   ],
   "caco": [
@@ -718,7 +727,8 @@
        }
       ]
      }
-    ]
+    ],
+    "voice": "Tengo un trabajo. Una casa, alguien que vive a solas y está de viaje. Mitad y mitad."
    },
    {
     "id": "cartera_c",
@@ -923,7 +933,8 @@
        }
       ]
      }
-    ]
+    ],
+    "voice": "Te he visto trabajar. Enséñame. No tengo otra salida."
    },
    {
     "id": "guardia_vendido",
@@ -1044,7 +1055,8 @@
        }
       ]
      }
-    ]
+    ],
+    "voice": "Te vi. La mano en el bolso de esa mujer. Todavía no he llamado a nadie."
    },
    {
     "id": "companero_c",
@@ -1179,7 +1191,8 @@
        }
       ]
      }
-    ]
+    ],
+    "voice": "Sé que anoche me viste entrar en la tienda. Por favor, no digas nada."
    },
    {
     "id": "cartera_v",
@@ -1304,7 +1317,8 @@
        }
       ]
      }
-    ]
+    ],
+    "voice": "Si te preguntan, ayer cenamos juntos. No me preguntes por qué."
    },
    {
     "id": "bolsa",
@@ -1364,7 +1378,8 @@
        }
       ]
      }
-    ]
+    ],
+    "voice": "Guárdame esta bolsa hasta mañana. Y no la abras."
    },
    {
     "id": "oferta",
@@ -1650,6 +1665,170 @@
      "fame": 2
     }
    ]
+  },
+  "caja": {
+   "id": "caja",
+   "text": "No queda nadie. La caja {de} está ahí, y al lado, una libreta con lo que deben los vecinos.",
+   "options": [
+    {
+     "say": "Me lo llevo todo.",
+     "now": "Ni miras la libreta. La cerradura queda colgando.",
+     "money": 150,
+     "merit": 3,
+     "later": [
+      {
+       "p": 6,
+       "hours": 6,
+       "text": "Hoy {tienda} no abre. En la persiana hay un cartel: «Nos han dejado sin nada».",
+       "shop": "close",
+       "fame": -12,
+       "town": -3,
+       "feel": "culpa"
+      },
+      {
+       "p": 4,
+       "hours": 6,
+       "text": "Han subido los precios para tapar el agujero. Lo paga todo el barrio, y tú también.",
+       "shop": "dear",
+       "fame": -8,
+       "town": -2
+      }
+     ]
+    },
+    {
+     "say": "Cojo solo la mitad.",
+     "now": "Cuentas deprisa y dejas el resto.",
+     "money": 75,
+     "merit": 2,
+     "later": [
+      {
+       "p": 6,
+       "hours": 6,
+       "text": "El dueño pensó que había contado mal. Aun así, ha subido un poco los precios.",
+       "shop": "dear",
+       "fame": -3
+      },
+      {
+       "p": 4,
+       "hours": 6,
+       "text": "Se han dado cuenta, y han puesto una cerradura mejor.",
+       "fame": -3
+      }
+     ]
+    },
+    {
+     "say": "Quemo la libreta de deudas y me voy sin nada.",
+     "now": "Arde despacio. Sales con las manos vacías.",
+     "merit": 1,
+     "later": [
+      {
+       "p": 7,
+       "hours": 6,
+       "text": "Nadie sabe quién fue, pero media calle ya no debe nada. En el bar brindan por ti sin saberlo.",
+       "fame": 14,
+       "town": 4,
+       "feel": "orgullo"
+      },
+      {
+       "p": 3,
+       "hours": 6,
+       "text": "Sin libreta, {tienda} ya no fía a nadie. Hay quien hoy no ha comido.",
+       "fame": -4,
+       "feel": "culpa"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "visit_seconds": 38,
+ "heist": {
+  "hours": [
+   21.5,
+   6.0
+  ],
+  "reach": 3.6,
+  "seconds": 6,
+  "guard_sees": 20,
+  "alarm": 0.45,
+  "alarm_per_rank": 0.1,
+  "wanted": 2,
+  "meal": 15,
+  "meal_dear": 24,
+  "shops": [
+   {
+    "id": "bar",
+    "name": "el bar",
+    "of": "del bar"
+   },
+   {
+    "id": "enseres",
+    "name": "la tienda de enseres",
+    "of": "de la tienda de enseres"
+   },
+   {
+    "id": "turno",
+    "name": "el archivo",
+    "of": "del archivo"
+   }
+  ],
+  "text": {
+   "start": "Trabajas la cerradura. No te muevas.",
+   "left": "Te has apartado y la cerradura sigue cerrada.",
+   "seen": "¡Alto a la Guardia! Te han visto con la cerradura.",
+   "alarm": "¡Salta la alarma! Vienen hacia aquí.",
+   "closed": "Cerrado: anoche robaron en {tienda}."
+  }
+ },
+ "duty": {
+  "first_seconds": 18,
+  "every_seconds": [
+   45,
+   80
+  ],
+  "double_chance": 0.35,
+  "seconds": {
+   "pelea": 70,
+   "perdido": 95,
+   "alarma": 60
+  },
+  "guide_seconds": 110,
+  "fame_ok": 3,
+  "fame_no": -4,
+  "pay": 15,
+  "helps_from": 40,
+  "betrays_at": 12,
+  "covers_at": 75,
+  "trust_corrupt": 14,
+  "names": {
+   "pelea": "Pelea",
+   "perdido": "Alguien perdido",
+   "alarma": "Alarma"
+  },
+  "text": {
+   "pelea": "Radio: {uno} y {otro} se están pegando.",
+   "perdido": "Radio: {uno} se ha perdido y no encuentra su portal.",
+   "alarma": "Radio: suena la alarma {tienda}.",
+   "two": "Dos avisos a la vez. No llegas a los dos: decide.",
+   "pelea_ok": "Los has separado. {uno} te da las gracias entre dientes.",
+   "pelea_no": "Nadie paró la pelea. {uno} acabó en el centro de salud.",
+   "perdido_ok": "{uno} ha llegado a casa. No te suelta la mano.",
+   "perdido_no": "{uno} pasó horas dando vueltas. Preguntó por la Guardia, y no vino nadie.",
+   "alarma_ok": "Llegaste a tiempo.",
+   "alarma_no": "Llegaste tarde: han vaciado {tienda}. Hoy no abre.",
+   "caught_in": "¡{uno} sale corriendo con la caja! Golpea con F y detén con E.",
+   "guide": "{uno} te sigue. Su portal es el rombo azul.",
+   "thanks_guide": "Ay, menos mal. Voy contigo.",
+   "guiding": "Su portal",
+   "went": "Acudí al aviso: {aviso}",
+   "ignored": "No acudí al aviso: {aviso}",
+   "mate": "{colega} patrulla contigo a partir de hoy. Se fijará en lo que haces.",
+   "approves": "Bien hecho.",
+   "dislikes": "Yo no he visto esto… pero lo he visto.",
+   "tripped": "¡Ya lo tengo! ¡Ven!",
+   "betrays": "{colega} ha contado lo que haces a Asuntos Internos. Ya no patrulla contigo.",
+   "betrays_cause": "Perdí la confianza de mi compañero",
+   "covers": "{colega} ha dado la cara por ti ante los jefes. Una falta menos."
   }
  }
 }
