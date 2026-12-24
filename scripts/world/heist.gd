@@ -97,8 +97,28 @@ func _inside(roll: float = -1.0) -> void:
 	career.place = str(item.id)
 	career.open(GameData.roles.special.caja)
 	var risk := maxf(0.08, float(rules().alarm) - career.rank_index() * float(rules().alarm_per_rank))
-	if (roll if roll >= 0.0 else randf()) < risk:
+	var who := _witness()
+	if who != null and (roll if roll >= 0.0 else randf()) < float(rules().witness_calls):
+		who.opinion = maxf(0.0, who.opinion - 25.0)
+		who.learn("hurto", true)
+		_alarm(str(rules().text.witness).replace("{uno}", who.name))
+	elif (roll if roll >= 0.0 else randf()) < risk:
 		_alarm(str(rules().text.alarm))
+
+
+## El vecino más cercano que te está viendo hacerlo.
+func _witness() -> Resident:
+	var town := get_tree().get_first_node_in_group("neighbors") as Neighbors
+	var best: Resident = null
+	var reach := float(rules().witness_reach)
+	for one in town.residents:
+		if one.indoors or one.away or not is_instance_valid(one.body):
+			continue
+		var gap := one.body.global_position.distance_to(_player().global_position)
+		if gap < reach:
+			best = one
+			reach = gap
+	return best
 
 
 func _alarm(line: String) -> void:

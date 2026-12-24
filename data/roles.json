@@ -1668,7 +1668,7 @@
   },
   "caja": {
    "id": "caja",
-   "text": "No queda nadie. La caja {de} está ahí, y al lado, una libreta con lo que deben los vecinos.",
+   "text": "La cerradura cede. La caja {de} está ahí, y al lado, una libreta con lo que deben los vecinos.",
    "options": [
     {
      "say": "Me lo llevo todo.",
@@ -1751,6 +1751,8 @@
   "seconds": 6,
   "guard_sees": 20,
   "alarm": 0.45,
+  "witness_calls": 0.75,
+  "witness_reach": 11,
   "alarm_per_rank": 0.1,
   "wanted": 2,
   "meal": 15,
@@ -1777,6 +1779,7 @@
    "left": "Te has apartado y la cerradura sigue cerrada.",
    "seen": "¡Alto a la Guardia! Te han visto con la cerradura.",
    "alarm": "¡Salta la alarma! Vienen hacia aquí.",
+   "witness": "¡{uno} te ha visto y ha llamado a la Guardia!",
    "closed": "Cerrado: anoche robaron en {tienda}."
   }
  },

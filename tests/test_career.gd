@@ -329,6 +329,12 @@ func _heist(tree: SceneTree, out: Array, career: Career, player: CharacterBody3D
 	career.closed = {}
 	heist.tick(0.0)
 	_check(out, "y_vuelven_a_bajar", Needs.meal_cost == 15)
+	var seen_by := (tree.get_first_node_in_group("neighbors") as Neighbors).residents[5]
+	seen_by.indoors = false
+	seen_by.away = false
+	seen_by.body.global_position = player.global_position + Vector3(4, 0, 0)
+	_check(out, "alguien_te_ve", heist._witness() == seen_by)
+	seen_by.body.global_position = Vector3(-120, 0.2, 60)
 	career.robbed = {}
 	heist.force()
 	heist.work.left = 0.0
