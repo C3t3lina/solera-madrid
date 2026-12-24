@@ -1,0 +1,1655 @@
+{
+ "version": 1,
+ "note": "Guardia, caco o vecino. Cada opción tiene un efecto inmediato y uno más tarde (later, elegido por peso p). {uno} es un vecino de verdad.",
+ "question": "¿Quién quieres ser en Solera?",
+ "order": [
+  "guardia",
+  "caco",
+  "vecino"
+ ],
+ "first_seconds": [30, 45],
+ "every_seconds": [75, 120],
+ "consequence_gap": 12,
+ "minutes_per_hour": 28,
+ "busy_distance": 30,
+ "corrupt_limit": 3,
+ "badge_fame": 66,
+ "repent_share": 0.3,
+ "steal": {
+  "reach": 1.9,
+  "base": 0.58,
+  "behind": 0.3,
+  "per_rank": 0.07,
+  "watched": -0.25,
+  "max": 0.93,
+  "money": [
+   8,
+   28
+  ],
+  "rank_bonus": 0.35,
+  "wait_seconds": 100,
+  "wallet_chance": 0.3,
+  "mood": -12,
+  "opinion_caught": -35
+ },
+ "text": {
+  "because": "Por lo que decidiste: ",
+  "stolen": "Le has quitado {dinero} a {uno}. No se ha dado cuenta.",
+  "caught": "¡{uno} te ha pillado con la mano en su bolsillo!",
+  "again": "{uno} va con cuidado. Ahora no.",
+  "nothing": "No hay nadie lo bastante cerca.",
+  "not_thief": "Eso no va contigo.",
+  "radio": "Radio: {uno} ha robado a {victima}. Está marcado en el mapa.",
+  "rank": "Ahora eres {rango}.",
+  "pay": "Cobras {dinero} por tu jornada.",
+  "crime": "De uniforme y haciendo esto… Se está corriendo la voz.",
+  "shout": "¡Eh! ¡Mi cartera!",
+  "betrayed": "Los demás cacos ya no te cubren: ahora también te roban a ti."
+ },
+ "roles": {
+  "guardia": {
+   "name": "Guardia",
+   "say": "Guardia: cuidar el barrio, o aprovecharte de él",
+   "money": 0,
+   "fame": 55,
+   "goal": "{rango} · te faltan {faltan} méritos para ser {siguiente}",
+   "top": "{rango} · el barrio confía en ti",
+   "intro": [
+    "Primer día de uniforme. Aprieta en los hombros y pesa más de lo que imaginabas.",
+    "Aquí nadie te dirá qué está bien. Habrá ladrones, vecinos, sobres y noches largas.",
+    "Cada decisión la recordará alguien. Lo que hagas con esa placa es cosa tuya."
+   ],
+   "tip": "La radio te avisa de los robos · F para reducir · E para detener · V para ver tus decisiones",
+   "ranks": [
+    {
+     "at": 0,
+     "name": "Aspirante",
+     "pay": 25
+    },
+    {
+     "at": 3,
+     "name": "Guardia",
+     "pay": 40
+    },
+    {
+     "at": 8,
+     "name": "Cabo",
+     "pay": 60
+    },
+    {
+     "at": 15,
+     "name": "Sargento",
+     "pay": 90
+    }
+   ],
+   "ending": {
+    "good": [
+     "Te ascienden a sargento delante de todo el barrio.",
+     "No aplauden por el uniforme. Aplauden por quien va dentro."
+    ],
+    "bad": [
+     "Te ascienden a sargento en un despacho cerrado.",
+     "Mandas más que nunca. Cuando entras en el bar, se hace el silencio."
+    ]
+   }
+  },
+  "caco": {
+   "name": "Caco",
+   "say": "Caco: vivir de lo ajeno, y con lo que eso trae",
+   "money": -120,
+   "fame": 45,
+   "goal": "{rango} · te faltan {faltan} golpes para ser {siguiente}",
+   "top": "{rango} · todos conocen tu nombre",
+   "intro": [
+    "Tres meses sin trabajo y una llave que no es tuya. Así empieza.",
+    "En Solera la gente se conoce. Todo lo que quites se lo quitas a alguien con nombre.",
+    "Puedes hacerte rico, puedes acabar en una celda o puedes dejarlo. Nadie va a elegir por ti."
+   ],
+   "tip": "X para robar a quien tengas al lado, mejor por la espalda · N para dejar esta vida · V para ver tus decisiones",
+   "ranks": [
+    {
+     "at": 0,
+     "name": "Ratero",
+     "pay": 0
+    },
+    {
+     "at": 4,
+     "name": "Carterista",
+     "pay": 0
+    },
+    {
+     "at": 10,
+     "name": "Caco",
+     "pay": 0
+    },
+    {
+     "at": 18,
+     "name": "Leyenda",
+     "pay": 0
+    }
+   ],
+   "ending": {
+    "good": [
+     "Eres una leyenda: el caco que nunca dejó a nadie sin cenar.",
+     "Cuentan historias tuyas en el bar. Algunas hasta son verdad."
+    ],
+    "bad": [
+     "Tienes más dinero que nadie de tu calle.",
+     "Y nadie de tu calle se sienta contigo. Las leyendas cenan solas."
+    ]
+   }
+  },
+  "vecino": {
+   "name": "Vecino",
+   "say": "Vecino: la historia de quien acaba de llegar",
+   "money": 0,
+   "fame": 50,
+   "goal": "",
+   "top": "",
+   "intro": [],
+   "tip": "",
+   "ranks": [
+    {
+     "at": 0,
+     "name": "Recién llegado",
+     "pay": 0
+    },
+    {
+     "at": 4,
+     "name": "Del barrio",
+     "pay": 0
+    },
+    {
+     "at": 9,
+     "name": "De toda la vida",
+     "pay": 0
+    }
+   ],
+   "ending": {
+    "good": [
+     "Ya no eres quien llegó con una mochila. Si faltas un día, alguien pregunta.",
+     "Eso, en Solera, se llama ser de toda la vida."
+    ],
+    "bad": [
+     "Llevas aquí tanto que ya nadie recuerda cuándo llegaste.",
+     "Tampoco recuerdan que les ayudaras."
+    ]
+   }
+  }
+ },
+ "dilemmas": {
+  "guardia": [
+   {
+    "id": "pan",
+    "text": "{uno} se ha llevado comida de una tienda sin pagar. Te mira y dice que esta semana no le llega.",
+    "options": [
+     {
+      "say": "Le pongo la multa. La ley es la ley.",
+      "now": "Firma sin levantar la vista.",
+      "merit": 1,
+      "money": 10,
+      "opinion": -15,
+      "later": [
+       {
+        "p": 6,
+        "hours": 2,
+        "text": "{uno} no puede pagar la multa y lo cuenta por todo el barrio.",
+        "fame": -5,
+        "opinion": -20
+       },
+       {
+        "p": 4,
+        "hours": 2,
+        "text": "El tendero te da las gracias. Por fin alguien le hace caso.",
+        "fame": 6
+       }
+      ]
+     },
+     {
+      "say": "Lo pago yo y lo dejamos aquí.",
+      "now": "Pagas S 12. {uno} no sabe qué decir.",
+      "money": -12,
+      "opinion": 30,
+      "feel": "ternura",
+      "later": [
+       {
+        "p": 7,
+        "hours": 3,
+        "text": "{uno} ha encontrado trabajo y te devuelve el dinero, con algo más.",
+        "money": 25,
+        "fame": 6,
+        "opinion": 20
+       },
+       {
+        "p": 3,
+        "hours": 3,
+        "text": "Tu superior se entera de que no hiciste el parte y te llama la atención.",
+        "fame": -3
+       }
+      ]
+     },
+     {
+      "say": "Miro a otro lado.",
+      "now": "Te das la vuelta. {uno} se va deprisa.",
+      "opinion": 10,
+      "feel": "culpa",
+      "later": [
+       {
+        "p": 6,
+        "hours": 2,
+        "text": "Ha vuelto a pasar en la misma tienda. El tendero sabe que lo viste.",
+        "fame": -8
+       },
+       {
+        "p": 4,
+        "hours": 2,
+        "text": "{uno} te trae un café: «Sé lo que hiciste por mí».",
+        "opinion": 15
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "soborno",
+    "text": "Un hombre con buen coche te enseña un sobre. «S 90 y esa denuncia se pierde. Nadie se entera».",
+    "options": [
+     {
+      "say": "Cojo el sobre.",
+      "now": "El sobre pesa menos de lo que parecía.",
+      "money": 90,
+      "corrupt": 1,
+      "later": [
+       {
+        "p": 6,
+        "hours": 3,
+        "text": "Alguien os vio. Asuntos Internos ha abierto una carpeta con tu nombre.",
+        "fame": -12,
+        "corrupt": 1
+       },
+       {
+        "p": 4,
+        "hours": 3,
+        "text": "El del sobre ha vuelto. Ahora no te pide un favor: te lo exige.",
+        "fame": -4,
+        "corrupt": 1,
+        "feel": "culpa"
+       }
+      ]
+     },
+     {
+      "say": "Lo denuncio por intento de soborno.",
+      "now": "Se le borra la sonrisa.",
+      "merit": 1,
+      "feel": "orgullo",
+      "later": [
+       {
+        "p": 6,
+        "hours": 3,
+        "text": "El caso sale adelante y tu nombre aparece en el parte de honor.",
+        "fame": 10,
+        "merit": 1,
+        "money": 30
+       },
+       {
+        "p": 4,
+        "hours": 3,
+        "text": "Tenía amigos arriba. No te felicita nadie, pero el barrio lo sabe.",
+        "fame": 7
+       }
+      ]
+     },
+     {
+      "say": "Le digo que se guarde el dinero y se vaya.",
+      "now": "Se encoge de hombros y arranca.",
+      "later": [
+       {
+        "p": 5,
+        "hours": 3,
+        "text": "Le ofreció el sobre a otro guardia. Y ese sí lo cogió.",
+        "fame": -4,
+        "feel": "culpa"
+       },
+       {
+        "p": 5,
+        "hours": 3,
+        "text": "La denuncia sigue su curso. No ha pasado nada más.",
+        "fame": 2
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "companero",
+    "text": "En comisaría, un compañero trata mal a un detenido. Al verte, te pide que no hayas visto nada.",
+    "options": [
+     {
+      "say": "Hago el informe con lo que he visto.",
+      "now": "El silencio de la sala se te clava.",
+      "feel": "nervios",
+      "later": [
+       {
+        "p": 6,
+        "hours": 4,
+        "text": "Lo han apartado. Algunos no te saludan, pero el barrio respira.",
+        "fame": 12,
+        "merit": 1
+       },
+       {
+        "p": 4,
+        "hours": 4,
+        "text": "El informe se ha perdido. Dos compañeros más firman otro contigo.",
+        "fame": 6
+       }
+      ]
+     },
+     {
+      "say": "Le digo a la cara que no lo repita.",
+      "now": "Te sostiene la mirada. Luego la baja.",
+      "later": [
+       {
+        "p": 5,
+        "hours": 4,
+        "text": "No ha vuelto a hacerlo.",
+        "fame": 4
+       },
+       {
+        "p": 5,
+        "hours": 4,
+        "text": "Ha vuelto a hacerlo, y ahora se sabe que tú lo sabías.",
+        "fame": -10,
+        "corrupt": 1
+       }
+      ]
+     },
+     {
+      "say": "No he visto nada.",
+      "now": "«Sabía que eras de los nuestros».",
+      "corrupt": 1,
+      "later": [
+       {
+        "p": 7,
+        "hours": 4,
+        "text": "El detenido era primo de alguien del barrio. Todos saben que callaste.",
+        "fame": -14,
+        "town": -6,
+        "corrupt": 1
+       },
+       {
+        "p": 3,
+        "hours": 4,
+        "text": "Nadie pregunta. Tú sí te lo preguntas.",
+        "feel": "culpa"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "chivatazo",
+    "text": "Una llamada anónima dice que {uno} guarda cosas robadas en casa. No hay pruebas.",
+    "options": [
+     {
+      "say": "Pido la orden y espero.",
+      "now": "El papeleo tarda. {uno} sigue con su vida.",
+      "later": [
+       {
+        "p": 6,
+        "hours": 4,
+        "text": "La orden llega y era mentira. Menos mal que esperaste.",
+        "fame": 7,
+        "opinion": 10
+       },
+       {
+        "p": 4,
+        "hours": 4,
+        "text": "La orden llega tarde: lo que hubiera ya no está.",
+        "fame": -2
+       }
+      ]
+     },
+     {
+      "say": "Entro sin orden.",
+      "now": "Abres cajones que no son tuyos.",
+      "opinion": -30,
+      "later": [
+       {
+        "p": 7,
+        "hours": 2,
+        "text": "No había nada. {uno} ha puesto una queja y tiene razón.",
+        "fame": -12,
+        "opinion": -50,
+        "corrupt": 1
+       },
+       {
+        "p": 3,
+        "hours": 2,
+        "text": "Encuentras una caja robada, pero sin orden no vale como prueba.",
+        "fame": -4,
+        "opinion": -25
+       }
+      ]
+     },
+     {
+      "say": "Hablo con {uno} con calma.",
+      "now": "{uno} te abre la puerta y te ofrece agua.",
+      "opinion": 8,
+      "later": [
+       {
+        "p": 7,
+        "hours": 3,
+        "text": "Fue una venganza entre vecinos. Lo has aclarado sin hacer daño.",
+        "fame": 8,
+        "opinion": 20,
+        "merit": 1
+       },
+       {
+        "p": 3,
+        "hours": 3,
+        "text": "Te mintió a la cara. La caja estaba detrás del sofá.",
+        "fame": -5
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "ruido",
+    "text": "{uno} tiene la música alta y han llamado tres veces. Es su cumpleaños.",
+    "options": [
+     {
+      "say": "Corto la fiesta.",
+      "now": "Se apagan las luces y las risas.",
+      "merit": 1,
+      "opinion": -12,
+      "later": [
+       {
+        "p": 1,
+        "hours": 2,
+        "text": "Se durmió bien esta noche. Pero nadie te invitó a tarta.",
+        "fame": 1,
+        "opinion": -10
+       }
+      ]
+     },
+     {
+      "say": "Una hora más, y bajito.",
+      "now": "«¡Trato hecho!»",
+      "opinion": 15,
+      "feel": "alegria",
+      "later": [
+       {
+        "p": 7,
+        "hours": 2,
+        "text": "Cumplieron. Los que llamaron también te dan las gracias.",
+        "fame": 6
+       },
+       {
+        "p": 3,
+        "hours": 2,
+        "text": "No bajaron nada. Te han vuelto a llamar, y ahora te hacen menos caso.",
+        "fame": -4
+       }
+      ]
+     },
+     {
+      "say": "Me quedo a un trozo de tarta.",
+      "now": "De uniforme y con el plato en la mano.",
+      "opinion": 22,
+      "mood": 8,
+      "later": [
+       {
+        "p": 5,
+        "hours": 2,
+        "text": "Hay una foto tuya bailando. Al barrio le encanta. A tu jefe, no.",
+        "town": 4,
+        "fame": -3
+       },
+       {
+        "p": 5,
+        "hours": 2,
+        "text": "Mientras comías tarta robaron dos calles más allá.",
+        "fame": -9,
+        "feel": "culpa"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "cartera_g",
+    "text": "Te entregan una cartera perdida con S 120. Dentro está el nombre de {uno}.",
+    "options": [
+     {
+      "say": "Se la llevo ahora mismo.",
+      "now": "{uno} cuenta los billetes. Están todos.",
+      "opinion": 30,
+      "feel": "orgullo",
+      "later": [
+       {
+        "p": 1,
+        "hours": 3,
+        "text": "{uno} lo cuenta en el bar: «Con esta gente da gusto».",
+        "fame": 7,
+        "town": 2
+       }
+      ]
+     },
+     {
+      "say": "Se la llevo, pero con S 40 menos.",
+      "now": "«Pues juraría que llevaba más…»",
+      "money": 40,
+      "corrupt": 1,
+      "later": [
+       {
+        "p": 6,
+        "hours": 3,
+        "text": "Quien encontró la cartera sabía cuánto había. Y lo ha dicho.",
+        "fame": -13,
+        "opinion": -45,
+        "corrupt": 1
+       },
+       {
+        "p": 4,
+        "hours": 3,
+        "text": "No se ha dado cuenta nadie. Solo tú.",
+        "feel": "culpa"
+       }
+      ]
+     },
+     {
+      "say": "La dejo en objetos perdidos.",
+      "now": "La cartera entra en un cajón.",
+      "later": [
+       {
+        "p": 5,
+        "hours": 5,
+        "text": "{uno} tardó semanas en encontrarla. Necesitaba ese dinero.",
+        "fame": -3,
+        "opinion": -8
+       },
+       {
+        "p": 5,
+        "hours": 5,
+        "text": "{uno} la ha recogido.",
+        "fame": 1
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "testigo",
+    "text": "{uno} vio un robo y tiene miedo de declarar. Sin su palabra no hay caso.",
+    "options": [
+     {
+      "say": "Le prometo protección y la cumplo.",
+      "now": "Pasas la noche en su portal.",
+      "opinion": 10,
+      "mood": -4,
+      "later": [
+       {
+        "p": 8,
+        "hours": 4,
+        "text": "{uno} declaró. El caso está cerrado.",
+        "fame": 9,
+        "merit": 1,
+        "opinion": 20
+       },
+       {
+        "p": 2,
+        "hours": 4,
+        "text": "Se echó atrás en el último momento. No se lo reprochas.",
+        "fame": 1,
+        "opinion": 10
+       }
+      ]
+     },
+     {
+      "say": "Le aprieto hasta que firme.",
+      "now": "Firma, pero le tiembla la mano.",
+      "merit": 1,
+      "opinion": -20,
+      "later": [
+       {
+        "p": 5,
+        "hours": 3,
+        "text": "Le han pinchado las ruedas. Te lo habías callado.",
+        "fame": -9,
+        "opinion": -40
+       },
+       {
+        "p": 5,
+        "hours": 3,
+        "text": "El caso sale adelante. {uno} ya no te saluda.",
+        "merit": 1,
+        "opinion": -20
+       }
+      ]
+     },
+     {
+      "say": "Lo dejo estar.",
+      "now": "{uno} respira.",
+      "opinion": 8,
+      "later": [
+       {
+        "p": 1,
+        "hours": 4,
+        "text": "El ladrón está en la calle otra vez, y ha vuelto a actuar.",
+        "fame": -6,
+        "opinion": 4
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "caco": [
+   {
+    "id": "golpe",
+    "from": "thief",
+    "text": "{uno} te propone un trabajo: la casa de alguien que vive a solas y está de viaje. Mitad y mitad.",
+    "options": [
+     {
+      "say": "Me apunto.",
+      "now": "La cerradura cede a la primera.",
+      "money": 110,
+      "merit": 2,
+      "fame": -4,
+      "later": [
+       {
+        "p": 5,
+        "hours": 3,
+        "text": "Al volver lloró en el portal. Se llevaron también las fotos de su madre.",
+        "fame": -12,
+        "town": -3,
+        "feel": "culpa"
+       },
+       {
+        "p": 5,
+        "hours": 3,
+        "text": "Un vecino apuntó la matrícula. La Guardia os busca.",
+        "wanted": 2,
+        "fame": -8
+       }
+      ]
+     },
+     {
+      "say": "No. Y tú tampoco deberías.",
+      "now": "{uno} te mira como si no te conociera.",
+      "opinion": -10,
+      "feel": "nervios",
+      "later": [
+       {
+        "p": 5,
+        "hours": 3,
+        "text": "{uno} fue sin ti y le han cogido. Tú podrías estar ahí.",
+        "thief": "remove",
+        "feel": "calma"
+       },
+       {
+        "p": 5,
+        "hours": 3,
+        "text": "Entre los cacos se dice que te has ablandado.",
+        "flag": "blando",
+        "opinion": -15
+       }
+      ]
+     },
+     {
+      "say": "Digo que sí y aviso a la casa.",
+      "now": "Dejas una nota sin firma bajo la puerta.",
+      "later": [
+       {
+        "p": 6,
+        "hours": 2,
+        "text": "Cambiaron la cerradura a tiempo. Nadie sabe que fuiste tú.",
+        "fame": 9,
+        "feel": "orgullo"
+       },
+       {
+        "p": 4,
+        "hours": 2,
+        "text": "{uno} ha atado cabos. Los demás cacos ya no te respetan.",
+        "flag": "chivato",
+        "fame": 6,
+        "opinion": -50
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "cartera_c",
+    "from": "victim",
+    "text": "En la cartera de {uno} hay una carta doblada mil veces y S 70 para el alquiler.",
+    "options": [
+     {
+      "say": "Me quedo con todo.",
+      "now": "La carta acaba en una papelera.",
+      "money": 70,
+      "merit": 1,
+      "later": [
+       {
+        "p": 6,
+        "hours": 3,
+        "text": "{uno} no ha podido pagar el alquiler y ha pasado la noche fuera.",
+        "fame": -10,
+        "opinion": -25,
+        "feel": "culpa"
+       },
+       {
+        "p": 4,
+        "hours": 3,
+        "text": "{uno} ha vuelto tres veces a la papelera. Buscaba la carta.",
+        "feel": "pena",
+        "fame": -4
+       }
+      ]
+     },
+     {
+      "say": "Devuelvo la carta y me quedo el dinero.",
+      "now": "La cuelas por debajo de su puerta.",
+      "money": 70,
+      "later": [
+       {
+        "p": 6,
+        "hours": 3,
+        "text": "{uno} enseña la carta en el bar: «Todavía queda gente».",
+        "feel": "nostalgia"
+       },
+       {
+        "p": 4,
+        "hours": 3,
+        "text": "Reconocieron tu letra en el sobre.",
+        "opinion": -35,
+        "wanted": 1
+       }
+      ]
+     },
+     {
+      "say": "Lo devuelvo todo en mano.",
+      "now": "{uno} te mira, mira la cartera y vuelve a mirarte.",
+      "opinion": 35,
+      "fame": 6,
+      "feel": "ternura",
+      "later": [
+       {
+        "p": 7,
+        "hours": 3,
+        "text": "{uno} jura a la Guardia que esa tarde estabais juntos. Te debía una.",
+        "wanted": -5,
+        "opinion": 20,
+        "fame": 6
+       },
+       {
+        "p": 3,
+        "hours": 3,
+        "text": "{uno} lo contó. Unos te dan la mano y otros guardan el bolso.",
+        "fame": 5,
+        "town": -2
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "perista",
+    "text": "El perista te da S 30 por algo que vale cien. «Lo tomas o llamo a unos amigos de uniforme».",
+    "options": [
+     {
+      "say": "Lo tomo.",
+      "now": "Te cuenta los billetes despacio, para que duela.",
+      "money": 30,
+      "later": [
+       {
+        "p": 1,
+        "hours": 4,
+        "text": "Ahora sabe que cedes. La próxima vez te dará menos.",
+        "feel": "bajon"
+       }
+      ]
+     },
+     {
+      "say": "Cojo la mercancía y me voy.",
+      "now": "No te sigue. Coge el teléfono.",
+      "later": [
+       {
+        "p": 6,
+        "hours": 2,
+        "text": "El perista ha cumplido: hay una patrulla preguntando por ti.",
+        "wanted": 2
+       },
+       {
+        "p": 4,
+        "hours": 2,
+        "text": "Era un farol. Otro te ha pagado S 80.",
+        "money": 80,
+        "merit": 1
+       }
+      ]
+     },
+     {
+      "say": "Le doy su dirección a la Guardia.",
+      "now": "Marcas el número con el corazón en la boca.",
+      "feel": "nervios",
+      "later": [
+       {
+        "p": 5,
+        "hours": 4,
+        "text": "Han cerrado su almacén y devuelto lo robado a medio barrio.",
+        "fame": 12,
+        "town": 3
+       },
+       {
+        "p": 5,
+        "hours": 4,
+        "text": "Se sabe quién llamó. Los cacos ya no te consideran de los suyos.",
+        "flag": "chivato",
+        "fame": 6
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "aprendiz",
+    "text": "{uno} te ha visto trabajar y quiere que le enseñes. Dice que no tiene otra salida.",
+    "options": [
+     {
+      "say": "Le enseño.",
+      "now": "Aprende rápido. Demasiado.",
+      "opinion": 15,
+      "merit": 1,
+      "later": [
+       {
+        "p": 5,
+        "hours": 4,
+        "text": "A {uno} le pillaron en su primer robo. No dijo tu nombre.",
+        "fame": -8,
+        "feel": "culpa",
+        "opinion": -10
+       },
+       {
+        "p": 5,
+        "hours": 4,
+        "text": "{uno} ya roba por su cuenta y te trae una parte.",
+        "money": 45,
+        "thief": "add",
+        "merit": 1,
+        "fame": -4
+       }
+      ]
+     },
+     {
+      "say": "Le digo que lo deje, y le doy S 40 para empezar.",
+      "now": "Se guarda los billetes sin entenderlo del todo.",
+      "money": -40,
+      "opinion": 12,
+      "later": [
+       {
+        "p": 7,
+        "hours": 4,
+        "text": "{uno} trabaja en el archivo. Te saluda desde la ventana.",
+        "fame": 9,
+        "opinion": 30,
+        "feel": "orgullo"
+       },
+       {
+        "p": 3,
+        "hours": 4,
+        "text": "Se lo gastó en una noche. Pero no ha robado.",
+        "opinion": 10
+       }
+      ]
+     },
+     {
+      "say": "Le digo que se olvide de mi cara.",
+      "now": "Se queda en la esquina, mirando cómo te vas.",
+      "opinion": -10,
+      "later": [
+       {
+        "p": 5,
+        "hours": 3,
+        "text": "{uno} ha hablado de más. La Guardia tiene tu descripción.",
+        "wanted": 1,
+        "opinion": -15
+       },
+       {
+        "p": 5,
+        "hours": 3,
+        "text": "No has vuelto a saber nada."
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "guardia_vendido",
+    "text": "Un guardia te sujeta del brazo: «La mitad de lo que ganes hoy y no te he visto».",
+    "options": [
+     {
+      "say": "Le pago.",
+      "now": "S 35. Ni siquiera los cuenta.",
+      "money": -35,
+      "later": [
+       {
+        "p": 6,
+        "hours": 3,
+        "text": "Hoy ha avisado de una redada justo a tiempo.",
+        "wanted": -5,
+        "feel": "calma"
+       },
+       {
+        "p": 4,
+        "hours": 3,
+        "text": "Han detenido al guardia. En su libreta sale tu nombre.",
+        "wanted": 2
+       }
+      ]
+     },
+     {
+      "say": "Me suelto y corro.",
+      "now": "Oyes el silbato detrás de ti.",
+      "wanted": 2,
+      "merit": 1,
+      "feel": "nervios"
+     },
+     {
+      "say": "Le digo que lo estoy grabando.",
+      "now": "Te suelta. Se ha puesto pálido.",
+      "later": [
+       {
+        "p": 5,
+        "hours": 3,
+        "text": "Lo han expulsado gracias a una denuncia sin nombre. Tú sabes de quién.",
+        "fame": 8,
+        "merit": 1
+       },
+       {
+        "p": 5,
+        "hours": 3,
+        "text": "No había grabación, y lo ha descubierto. Te tiene ganas.",
+        "wanted": 2
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "testigo_c",
+    "text": "{uno} te vio con la mano en un bolso ajeno. Todavía no ha llamado a nadie.",
+    "options": [
+     {
+      "say": "Le pido por favor que no diga nada.",
+      "now": "Lo piensa mucho rato.",
+      "later": [
+       {
+        "p": 5,
+        "hours": 2,
+        "text": "{uno} calló, pero ya no te mira igual.",
+        "opinion": -10
+       },
+       {
+        "p": 5,
+        "hours": 2,
+        "text": "No ha podido con la conciencia y ha llamado.",
+        "wanted": 2,
+        "opinion": -15
+       }
+      ]
+     },
+     {
+      "say": "Le digo que como hable lo va a sentir.",
+      "now": "Se queda sin color. Y tú, por un momento, también.",
+      "opinion": -40,
+      "fame": -6,
+      "later": [
+       {
+        "p": 6,
+        "hours": 2,
+        "text": "{uno} ha pedido ayuda a todo el portal. Ahora te vigilan veinte ojos.",
+        "town": -8,
+        "wanted": 2,
+        "fame": -14
+       },
+       {
+        "p": 4,
+        "hours": 2,
+        "text": "Calla de miedo. Cambia de acera cuando te ve.",
+        "fame": -6,
+        "feel": "culpa"
+       }
+      ]
+     },
+     {
+      "say": "Devuelvo el bolso delante de {uno}.",
+      "now": "«Se le había caído», dices. Los tres sabéis que no.",
+      "opinion": 12,
+      "feel": "culpa",
+      "later": [
+       {
+        "p": 7,
+        "hours": 2,
+        "text": "{uno} no ha dicho nada, y ayer te guardó sitio en el bar.",
+        "opinion": 20,
+        "fame": 5
+       },
+       {
+        "p": 3,
+        "hours": 2,
+        "text": "Se lo contó a una sola persona. Ya sabes cómo va eso.",
+        "fame": -3
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "companero_c",
+    "from": "thief",
+    "text": "Han acorralado a {uno} dos calles más allá. Si vas, puede que caigáis los dos.",
+    "options": [
+     {
+      "say": "Voy y armo ruido para que escape.",
+      "now": "Tiras un cubo y gritas. Funciona.",
+      "opinion": 35,
+      "wanted": 1,
+      "merit": 1,
+      "later": [
+       {
+        "p": 6,
+        "hours": 3,
+        "text": "{uno} te trae su parte: «Lo que es mío es tuyo».",
+        "money": 60,
+        "opinion": 25
+       },
+       {
+        "p": 4,
+        "hours": 3,
+        "text": "Una cámara os grabó a los dos.",
+        "wanted": 2
+       }
+      ]
+     },
+     {
+      "say": "Me quedo quieto. Es su problema.",
+      "now": "Oyes la sirena alejarse con alguien dentro.",
+      "opinion": -40,
+      "later": [
+       {
+        "p": 6,
+        "hours": 3,
+        "text": "{uno} ha dado tu nombre a cambio de salir antes.",
+        "wanted": 2,
+        "fame": -4
+       },
+       {
+        "p": 4,
+        "hours": 3,
+        "text": "No te ha delatado. Eso es lo peor.",
+        "feel": "culpa"
+       }
+      ]
+     },
+     {
+      "say": "Aprovecho para limpiar su escondite.",
+      "now": "Nadie vigila cuando todos miran a otro lado.",
+      "money": 85,
+      "opinion": -30,
+      "later": [
+       {
+        "p": 1,
+        "hours": 3,
+        "text": "Todos los cacos saben que fuiste tú. Ya no te fíes de ninguno.",
+        "flag": "chivato",
+        "opinion": -60
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "vecino": [
+   {
+    "id": "visto",
+    "text": "Viste quién entró en la tienda anoche. Era {uno}, y te pide que no digas nada.",
+    "options": [
+     {
+      "say": "Declaro lo que vi.",
+      "now": "{uno} no aparta los ojos de ti.",
+      "opinion": -35,
+      "merit": 1,
+      "later": [
+       {
+        "p": 6,
+        "hours": 3,
+        "text": "Devolvieron lo robado. El tendero te regala una caja de fruta.",
+        "fame": 8,
+        "money": 15
+       },
+       {
+        "p": 4,
+        "hours": 3,
+        "text": "{uno} te evita, y sus amigos también.",
+        "opinion": -20,
+        "town": -2
+       }
+      ]
+     },
+     {
+      "say": "Me callo.",
+      "now": "«Te debo una», susurra.",
+      "opinion": 25,
+      "later": [
+       {
+        "p": 5,
+        "hours": 3,
+        "text": "Han acusado a otra persona. Tú sabes que no fue.",
+        "fame": -6,
+        "feel": "culpa"
+       },
+       {
+        "p": 5,
+        "hours": 3,
+        "text": "{uno} ha devuelto lo que cogió, por su cuenta.",
+        "opinion": 20
+       }
+      ]
+     },
+     {
+      "say": "Le doy un día para devolverlo.",
+      "now": "Traga saliva y asiente.",
+      "opinion": 8,
+      "later": [
+       {
+        "p": 7,
+        "hours": 3,
+        "text": "Lo ha devuelto. Te mira distinto, y mejor.",
+        "fame": 6,
+        "opinion": 25,
+        "merit": 1
+       },
+       {
+        "p": 3,
+        "hours": 3,
+        "text": "Se fue con la mitad y dejó una nota: «Lo siento».",
+        "fame": -3
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "cartera_v",
+    "text": "Encuentras una cartera en un banco. S 80 y una foto de {uno}.",
+    "options": [
+     {
+      "say": "Se la devuelvo.",
+      "now": "La abraza como si fuera otra cosa.",
+      "opinion": 35,
+      "merit": 1,
+      "feel": "ternura",
+      "later": [
+       {
+        "p": 1,
+        "hours": 3,
+        "text": "{uno} te ha dejado pagado el desayuno de toda la semana.",
+        "hunger": 40,
+        "fame": 6
+       }
+      ]
+     },
+     {
+      "say": "Me la quedo.",
+      "now": "Nadie miraba. ¿Verdad?",
+      "money": 80,
+      "later": [
+       {
+        "p": 6,
+        "hours": 3,
+        "text": "Alguien te vio desde una ventana.",
+        "fame": -10,
+        "town": -4,
+        "opinion": -40
+       },
+       {
+        "p": 4,
+        "hours": 3,
+        "text": "Ves un cartel escrito a mano: «Solo quiero la foto».",
+        "feel": "culpa",
+        "fame": -2
+       }
+      ]
+     },
+     {
+      "say": "Dejo la cartera donde estaba.",
+      "now": "Sigues andando.",
+      "later": [
+       {
+        "p": 1,
+        "hours": 3,
+        "text": "Desapareció a los diez minutos. {uno} aún la busca.",
+        "feel": "pena"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "coartada",
+    "text": "{uno} te pide que digas que ayer estuvisteis cenando. No quiere contarte por qué.",
+    "options": [
+     {
+      "say": "Miento por {uno}.",
+      "now": "Aprendes la cena de memoria: tortilla y vino.",
+      "opinion": 30,
+      "later": [
+       {
+        "p": 5,
+        "hours": 4,
+        "text": "Le estaba preparando una sorpresa a alguien. Todo queda en risas.",
+        "opinion": 20,
+        "feel": "alegria"
+       },
+       {
+        "p": 5,
+        "hours": 4,
+        "text": "Era para tapar un robo. Ahora mientes tú también.",
+        "wanted": 1,
+        "fame": -10
+       }
+      ]
+     },
+     {
+      "say": "Si no me dices por qué, no.",
+      "now": "Se enfada. Luego te lo cuenta.",
+      "opinion": -6,
+      "later": [
+       {
+        "p": 7,
+        "hours": 3,
+        "text": "Lo habéis arreglado hablando.",
+        "opinion": 20,
+        "fame": 4,
+        "merit": 1
+       },
+       {
+        "p": 3,
+        "hours": 3,
+        "text": "Pidió la coartada a otra persona.",
+        "opinion": -8
+       }
+      ]
+     },
+     {
+      "say": "Se lo cuento a la Guardia.",
+      "now": "Cuelgas y te quedas mirando el teléfono.",
+      "opinion": -20,
+      "later": [
+       {
+        "p": 5,
+        "hours": 3,
+        "text": "Era una tontería, y le has buscado un lío.",
+        "opinion": -40,
+        "fame": -5
+       },
+       {
+        "p": 5,
+        "hours": 3,
+        "text": "Evitaste algo serio.",
+        "fame": 9,
+        "merit": 1
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "bolsa",
+    "text": "{uno} te deja una bolsa. «Guárdamela hasta mañana y no la abras».",
+    "options": [
+     {
+      "say": "La guardo sin abrirla.",
+      "now": "Pesa. Y hace un ruido raro.",
+      "opinion": 20,
+      "later": [
+       {
+        "p": 6,
+        "hours": 4,
+        "text": "Eran juguetes para el portal entero. Te toca uno.",
+        "mood": 12,
+        "fame": 4
+       },
+       {
+        "p": 4,
+        "hours": 4,
+        "text": "La Guardia la encuentra en tu casa. Era robada.",
+        "wanted": 2,
+        "fame": -6
+       }
+      ]
+     },
+     {
+      "say": "La abro.",
+      "now": "Dentro hay relojes. Muchos.",
+      "later": [
+       {
+        "p": 5,
+        "hours": 2,
+        "text": "{uno} ha notado que la abriste. No dice nada, y eso asusta.",
+        "opinion": -30
+       },
+       {
+        "p": 5,
+        "hours": 2,
+        "text": "La llevas a comisaría. Media calle recupera lo suyo.",
+        "fame": 12,
+        "merit": 2,
+        "opinion": -50
+       }
+      ]
+     },
+     {
+      "say": "No, gracias.",
+      "now": "«Pues vaya vecindad».",
+      "opinion": -12,
+      "later": [
+       {
+        "p": 1,
+        "hours": 4,
+        "text": "La guardó otra persona, y ahora responde ante la Guardia.",
+        "feel": "calma"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "oferta",
+    "text": "Alguien se sienta a tu lado: «Tienes cara de que nadie se fija en ti. Se gana mucho con eso».",
+    "options": [
+     {
+      "say": "Cuéntame más.",
+      "now": "Esa misma tarde aprendes a abrir un bolso sin ruido.",
+      "role": "caco",
+      "feel": "nervios"
+     },
+     {
+      "say": "Prefiero dormir tranquilo.",
+      "now": "«Eso dicen todos al principio».",
+      "merit": 1,
+      "later": [
+       {
+        "p": 1,
+        "hours": 4,
+        "text": "Has leído que lo han detenido. Llevaba tu descripción apuntada como «no vale».",
+        "feel": "calma",
+        "fame": 3
+       }
+      ]
+     },
+     {
+      "say": "Lo entretengo y aviso a la Guardia.",
+      "now": "Pides otro café. Y otro.",
+      "later": [
+       {
+        "p": 6,
+        "hours": 3,
+        "text": "Llevaban meses buscándolo. Te dan S 60 y las gracias.",
+        "money": 60,
+        "fame": 10,
+        "merit": 1
+       },
+       {
+        "p": 4,
+        "hours": 3,
+        "text": "Se olió algo. Ha preguntado dónde vives.",
+        "feel": "nervios",
+        "fame": 4
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "rescate",
+    "text": "Discuten a gritos en un portal. La gente sube el volumen de la tele.",
+    "options": [
+     {
+      "say": "Llamo al timbre y pregunto si todo va bien.",
+      "now": "Se hace el silencio. Alguien abre.",
+      "feel": "nervios",
+      "later": [
+       {
+        "p": 1,
+        "hours": 3,
+        "text": "Te dan las gracias en voz baja, en la escalera.",
+        "fame": 8,
+        "merit": 1
+       }
+      ]
+     },
+     {
+      "say": "Aviso a la Guardia.",
+      "now": "Tardan seis minutos. Se te hacen seis horas.",
+      "later": [
+       {
+        "p": 1,
+        "hours": 2,
+        "text": "Llegaron a tiempo. Hay una familia que hoy duerme en otro sitio, a salvo.",
+        "fame": 7,
+        "merit": 1
+       }
+      ]
+     },
+     {
+      "say": "No es asunto mío.",
+      "now": "Subes tú también el volumen.",
+      "later": [
+       {
+        "p": 1,
+        "hours": 3,
+        "text": "Al día siguiente todos lo habían oído y nadie había hecho nada.",
+        "fame": -7,
+        "feel": "culpa"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "special": {
+  "arresto": {
+   "id": "arresto",
+   "text": "Tienes a {uno} contra la pared. No puede más. ¿Qué haces?",
+   "options": [
+    {
+     "say": "Al calabozo.",
+     "now": "{uno} baja la cabeza y sube a la patrulla.",
+     "do": "calabozo",
+     "merit": 1,
+     "fame": 4,
+     "later": [
+      {
+       "p": 6,
+       "hours": 5,
+       "text": "Condenan a {uno}. A quien robó le devuelven lo suyo.",
+       "fame": 5
+      },
+      {
+       "p": 4,
+       "hours": 5,
+       "text": "Alguien de su casa te ha esperado en la puerta. Solo quería saber si estaba bien.",
+       "feel": "pena"
+      }
+     ]
+    },
+    {
+     "say": "Le doy una oportunidad y lo dejo ir.",
+     "now": "«No te vas a arrepentir», dice. Y corre.",
+     "do": "soltar",
+     "opinion": 30,
+     "later": [
+      {
+       "p": 55,
+       "hours": 4,
+       "text": "{uno} ha dejado de robar. Lo has visto cargando cajas en el mercado.",
+       "fame": 8,
+       "thief": "remove",
+       "opinion": 30,
+       "merit": 1,
+       "feel": "orgullo"
+      },
+      {
+       "p": 45,
+       "hours": 4,
+       "text": "{uno} ha vuelto a robar. Y todos saben quién lo soltó.",
+       "fame": -12,
+       "feel": "culpa"
+      }
+     ]
+    },
+    {
+     "say": "Que me dé el dinero y se largue.",
+     "now": "Los billetes aún están calientes.",
+     "do": "soltar",
+     "money": 55,
+     "corrupt": 1,
+     "later": [
+      {
+       "p": 6,
+       "hours": 4,
+       "text": "{uno} lo va contando: «A ese guardia se le compra».",
+       "fame": -14,
+       "corrupt": 1
+      },
+      {
+       "p": 4,
+       "hours": 4,
+       "text": "No ha dicho nada. Pero la próxima vez ya sabe tu precio.",
+       "feel": "culpa"
+      }
+     ]
+    }
+   ]
+  },
+  "interrogatorio": {
+   "id": "interrogatorio",
+   "from": "thief",
+   "text": "Sala pequeña, luz blanca. «Alguien trabaja contigo. Danos un nombre y sales antes».",
+   "options": [
+    {
+     "say": "Confieso lo mío y nada más.",
+     "now": "Firmas tu parte, y solo tu parte.",
+     "money": -20,
+     "fame": 4,
+     "later": [
+      {
+       "p": 1,
+       "hours": 4,
+       "text": "El juez ha tenido en cuenta que no mentiste.",
+       "fame": 6
+      }
+     ]
+    },
+    {
+     "say": "Doy el nombre de {uno}.",
+     "now": "Lo apuntan sin mirarte.",
+     "money": 30,
+     "opinion": -70,
+     "later": [
+      {
+       "p": 1,
+       "hours": 3,
+       "text": "Han detenido a {uno}. Los demás cacos saben quién habló.",
+       "flag": "chivato",
+       "fame": 2,
+       "thief": "remove"
+      }
+     ]
+    },
+    {
+     "say": "No digo nada.",
+     "now": "Pasan las horas. No dices nada.",
+     "money": -40,
+     "mood": -8,
+     "merit": 1,
+     "later": [
+      {
+       "p": 1,
+       "hours": 3,
+       "text": "{uno} se ha enterado de que callaste. Te deja un sobre en el buzón.",
+       "money": 60,
+       "opinion": 30
+      }
+     ]
+    }
+   ]
+  },
+  "sin_placa": {
+   "id": "sin_placa",
+   "text": "Asuntos Internos pone tu placa en un cajón. «Fuera». En la calle, sin uniforme, nadie te saluda.",
+   "options": [
+    {
+     "say": "Empezar de nuevo, como vecino.",
+     "now": "Doblas el uniforme y lo guardas.",
+     "role": "vecino",
+     "feel": "pena"
+    },
+    {
+     "say": "Si ya me tratan como un ladrón…",
+     "now": "Conoces todas las rondas. Eso vale dinero.",
+     "role": "caco",
+     "feel": "nervios",
+     "fame": -10
+    }
+   ]
+  },
+  "retirada": {
+   "id": "retirada",
+   "text": "La Guardia te ofrece un trato: devuelves parte de lo robado y empiezas de cero. No habrá otro.",
+   "options": [
+    {
+     "say": "Acepto. Se acabó.",
+     "now": "Vacías los bolsillos sobre la mesa. Pesas menos.",
+     "do": "devolver",
+     "role": "vecino",
+     "fame": 18,
+     "later": [
+      {
+       "p": 1,
+       "hours": 5,
+       "text": "Quien antes escondía el bolso hoy te ha pedido que se lo sujetes.",
+       "fame": 10,
+       "feel": "ternura"
+      }
+     ]
+    },
+    {
+     "say": "Todavía no.",
+     "now": "Se encogen de hombros y cierran la carpeta."
+    }
+   ]
+  },
+  "placa": {
+   "id": "placa",
+   "text": "«El barrio habla bien de ti. ¿Has pensado en llevar uniforme?»",
+   "options": [
+    {
+     "say": "Sí. Quiero ser guardia.",
+     "now": "Te queda un poco grande. Ya lo llenarás.",
+     "role": "guardia",
+     "feel": "orgullo"
+    },
+    {
+     "say": "Prefiero ayudar desde aquí.",
+     "now": "«También hacen falta de esos».",
+     "fame": 2
+    }
+   ]
+  }
+ }
+}

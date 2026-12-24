@@ -42,10 +42,32 @@ func _place(time: float) -> void:
 
 func new_game() -> void:
 	_leave()
-	var story := GameFlow.story
-	story.begin()
+	GameFlow.story.begin()
 	GameClock.frozen = true
 	var box := get_tree().get_first_node_in_group("dialog_box") as DialogBox
+	var order: Array = Career.rules().order
+	var says := order.map(func(id: String) -> String: return str(Career.rules().roles[id].say))
+	box.ask(str(Career.rules().question), says, func(index: int) -> void: start_as.call_deferred(str(order[index])))
+
+
+## Guardia y caco empiezan en la calle. El vecino vive la historia por días.
+static func start_as(id: String) -> void:
+	var box := GameFlow.get_tree().get_first_node_in_group("dialog_box") as DialogBox
+	if id == "vecino":
+		GameFlow.career.start(id)
+		_origin_story(box)
+		return
+	GameFlow.story.begin_free()
+	GameFlow.career.start(id)
+	GameClock.frozen = true
+	var info := GameFlow.career.info()
+	box.narrate(info.intro, func() -> void:
+		GameClock.frozen = false
+		EventBus.toast_requested.emit(str(info.tip)))
+
+
+static func _origin_story(box: DialogBox) -> void:
+	var story := GameFlow.story
 	box.narrate(Story.text().intro, func() -> void:
 		var says: Array = (Story.text().origins as Array).map(func(entry: Dictionary) -> String: return str(entry.say))
 		box.ask(str(Story.text().question), says, func(index: int) -> void:
@@ -59,6 +81,7 @@ func new_game() -> void:
 func free_life() -> void:
 	_leave()
 	GameFlow.story.begin_free()
+	GameFlow.career.start("vecino")
 	GameClock.frozen = false
 	EventBus.toast_requested.emit("Nadie te manda nada. V vecinos · E hablar · N avisar a la Guardia")
 
@@ -116,7 +139,7 @@ func _build() -> void:
 	name_label.add_theme_color_override("font_color", DialogBox.INK)
 	column.add_child(name_label)
 	var line := Label.new()
-	line.text = "Una vida en una ciudad que no te conoce todavía."
+	line.text = "Guardia, caco o vecino. Tú eliges, y el barrio se acuerda."
 	line.add_theme_font_size_override("font_size", 19)
 	line.add_theme_color_override("font_color", DialogBox.INK.darkened(0.15))
 	column.add_child(line)

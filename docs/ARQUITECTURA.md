@@ -236,6 +236,15 @@ Las mallas son diseño propio y salen de `tools/make_vehicles.py` (numpy y Pillo
 - `Player.boost` son los segundos que quedan de ir más rápido. Un coche con `role = "gift"` es del jugador: cogerlo no es delito.
 - `GraphicsSettings.brightness` es el brillo del menú de pausa. No cambia el perfil de gráficos.
 
+## Guardia, caco o vecino
+
+- `GameFlow.career` (`Career`) guarda de qué lado estás, la fama, los méritos y las consecuencias pendientes. Con `role = ""` no hace nada.
+- Todo está en `data/roles.json`. Cada opción tiene un efecto inmediato y una lista `later`: se elige una según su peso `p` y llega pasadas `hours` horas de juego, con el texto de la decisión que la provocó.
+- Efectos posibles: `money`, `fame`, `mood`, `hunger`, `feel`, `opinion` (de la persona), `town` (de todos), `wanted`, `merit`, `corrupt`, `flag`, `thief` (`add`/`remove`), `role` (cambia de bando) y `do` (calabozo, soltar, devolver).
+- Guardia: la radio marca los robos y al reducir a un ladrón decides qué hacer. Con tres faltas pierdes la placa.
+- Caco: la X roba a quien tengas al lado. Por la espalda y sin testigos es más fácil. Si te detienen, te interrogan.
+- Añadir una decisión es añadir una entrada en `dilemmas`. `tests/test_career.gd` comprueba que los efectos existan.
+
 ## Vida de la calle
 
 Todo se ajusta en `data/street_life.json`: frases, tiempos, distancias y tráfico.

@@ -24,6 +24,7 @@ var boost := 0.0
 var _run_tap := 9.0
 var _run_locked := false
 var _winded := false
+var _wearing := "player"
 var _pet: Animal
 var _pet_left := 0.0
 var cam: Camera3D
@@ -103,6 +104,8 @@ func _physics_process(delta: float) -> void:
 	_on_foot(delta)
 	if Input.is_action_just_pressed("call_taxi"):
 		call_taxi()
+	if Input.is_action_just_pressed("steal"):
+		GameFlow.career.steal()
 	if Input.is_action_just_pressed("call_guard"):
 		get_tree().call_group("crimes", "call_guard")
 	if Input.is_action_just_pressed("interact"):
@@ -831,6 +834,23 @@ func _build_body() -> void:
 	var palette := {"outfit": "men_casual2", "shirt": "#c46b4a", "pants": "#2a2e38", "suit": "#c46b4a", "skin": "#d7a27a", "hair": "#241810"}
 	var body := Humanoid.build(CharacterModels.dress(palette, "player"), 1.78)
 	add_child(body)
+	Humanoid.play_locomotion(body, 0.0, false)
+
+
+## Cambia de ropa: el uniforme de la Guardia o la de calle.
+func wear(cast_role: String) -> void:
+	if cast_role == _wearing:
+		return
+	_wearing = cast_role
+	var old := get_node_or_null("Visual") as Node3D
+	var turn := old.rotation.y if old != null else 0.0
+	if old != null:
+		remove_child(old)
+		old.queue_free()
+	var palette := {"suit": "#1d3558"} if cast_role == "police" else {"outfit": "men_casual2", "shirt": "#c46b4a", "pants": "#2a2e38", "suit": "#c46b4a", "skin": "#d7a27a", "hair": "#241810"}
+	var body := Humanoid.build(CharacterModels.dress(palette, cast_role), 1.78)
+	add_child(body)
+	body.rotation.y = turn
 	Humanoid.play_locomotion(body, 0.0, false)
 
 

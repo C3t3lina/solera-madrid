@@ -113,7 +113,8 @@ func primary_objective() -> String:
 			var left := maxf(0.0, limit - float(states[mission_id].get("timer", 0.0)))
 			text += "  %ds" % int(ceil(left))
 		return text
-	return GameFlow.story.objective()
+	var plan := GameFlow.story.objective()
+	return plan if plan != "" else GameFlow.career.goal()
 
 
 func mission_vehicle_is_legal(vehicle_id: String) -> bool:

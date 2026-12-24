@@ -169,7 +169,7 @@ func start_theft(on_player: Variant = null) -> bool:
 		return false
 	var at := who.body.global_position
 	var target: Node3D = null
-	var on_foot: bool = str(player.get("mode")) == "foot" and at.distance_to(player.global_position) < 40.0 and Economy.balance > 10
+	var on_foot: bool = str(player.get("mode")) == "foot" and at.distance_to(player.global_position) < 40.0 and Economy.balance > 10 and not GameFlow.career.spared()
 	if on_foot and (bool(on_player) if on_player != null else randf() < float(rules().target_player)):
 		target = player
 	else:
@@ -249,6 +249,9 @@ func _snatch(body: Combatant, target: Node3D) -> void:
 		if _sees_player(body):
 			known[who.id] = true
 			_tell(_text("seen", who.name, str(job.name)))
+		elif GameFlow.career.hears_radio():
+			known[who.id] = true
+			_tell(str(GameData.roles.text.radio).replace("{uno}", who.name).replace("{victima}", str(job.name)))
 	town().events.append({"at": target.global_position, "kind": "robo", "left": 20.0})
 	_run_away(body)
 	_neighbors_react(body)
@@ -479,7 +482,29 @@ func can_detain(player: Node3D) -> bool:
 
 
 func detain() -> void:
+	# Con placa decides tú qué pasa con un ladrón. Mientras lo piensas, no se escapa.
+	if str(job.kind) == "robo" and GameFlow.career.ask_arrest(job.who, job.body):
+		job.left = 600.0
+		return
 	_caught(job.who, job.body, true)
+
+
+## Lo sueltas: vuelve a ser un vecino más, con lo que ha hecho a cuestas.
+func let_go(who: Resident, body: Combatant) -> void:
+	if not job.is_empty() and job.body == body:
+		_vanish(body)
+	known.erase(who.id)
+
+
+## Entra o sale del oficio por una decisión del jugador.
+func set_thief(who: Resident, on: bool) -> void:
+	if not _settled:
+		settle()
+	if on and not thieves.has(who.id) and who.id != killer:
+		thieves.append(who.id)
+	elif not on:
+		thieves.erase(who.id)
+		records.erase(who.id)
 
 
 func _criminal_down(body: Combatant, by_player: bool) -> void:
@@ -576,6 +601,9 @@ func call_guard() -> void:
 	acts.append(func() -> void: _ask_who.call_deferred("robo", 0))
 	says.append("Creo que sé quién mata de noche.")
 	acts.append(func() -> void: _ask_who.call_deferred("asesinato", 0))
+	if GameFlow.career.role == "caco":
+		says.append("Quiero dejar esta vida.")
+		acts.append(func() -> void: GameFlow.career.offer_way_out())
 	says.append("Nada, me he equivocado.")
 	acts.append(func() -> void: pass)
 	box.ask("Guardia de Solera, dígame.", says, func(index: int) -> void: acts[index].call())

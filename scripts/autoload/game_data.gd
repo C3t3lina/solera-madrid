@@ -26,6 +26,7 @@ var story: Dictionary = {}
 var neighbors: Dictionary = {}
 var threat: Dictionary = {}
 var crimes: Dictionary = {}
+var roles: Dictionary = {}
 var director: Dictionary = {}
 var buildings: Dictionary = {}
 var music: Dictionary = {}
@@ -63,6 +64,7 @@ func reload() -> void:
 	neighbors = _load("res://data/neighbors.json")
 	threat = _load("res://data/threat.json")
 	crimes = _load("res://data/crimes.json")
+	roles = _load("res://data/roles.json")
 	buildings = _load("res://data/buildings.json")
 	music = _load("res://data/music.json")
 	director = _load("res://data/director.json")

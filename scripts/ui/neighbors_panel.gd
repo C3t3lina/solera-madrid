@@ -83,9 +83,12 @@ func _fill(town: Neighbors, player: Node3D) -> void:
 		var mark := "  [color=#%s]encaja con las pistas[/color]" % VisualStyle.color("lamp").to_html(false) if crimes != null and crimes.fits(one) else ""
 		lines.append("[b]%s[/b]  %s%s  [color=#%s]%s[/color]%s" % [one.name, town.describe(one), "" if why == "" else ", " + why, _tint(one).to_html(false), regard(one), mark])
 	_people.text = "\n".join(lines)
-	var news := town.feed.slice(maxi(0, town.feed.size() - 9))
+	var news := town.feed.slice(maxi(0, town.feed.size() - (6 if GameFlow.career.role != "" else 9)))
 	news.reverse()
 	_news.text = "\n".join(news) if not news.is_empty() else "Todavía no ha pasado nada."
+	var mine := GameFlow.career.summary()
+	if mine != "":
+		_news.text += "\n\n[color=#%s][font_size=20]Tus decisiones[/font_size][/color]\n%s" % [VisualStyle.color("lamp").to_html(false), mine]
 
 
 static func regard(one: Resident) -> String:

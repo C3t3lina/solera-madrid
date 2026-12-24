@@ -4,7 +4,7 @@ extends CanvasLayer
 
 ## [tecla, qué hace, cuándo se enciende]
 const KEYS := [
-	["F", "Golpear (o clic)", "pelea"], ["E", "Hablar, usar, detener", "usar"], ["N", "Denunciar a alguien", "denuncia"],
+	["F", "Golpear (o clic)", "pelea"], ["E", "Hablar, usar, detener", "usar"], ["N", "Denunciar a alguien", "denuncia"], ["X", "Robar a quien tengas al lado", "robar"],
 	["V", "Qué hace cada vecino", ""], ["Mayús", "Correr", "pelea"], ["2", "Sacar la pistola", "tiros"],
 	["G", "Pedir un taxi", ""], ["T", "Pedirle algo a HILO", ""], ["C", "Esconder esta ayuda", ""],
 ]
@@ -34,6 +34,9 @@ func _process(delta: float) -> void:
 func refresh() -> void:
 	var now := context()
 	for row in _rows:
+		if str(row.when) == "robar":
+			(row.cap as Label).visible = GameFlow.career.role == "caco"
+			(row.text as Label).visible = GameFlow.career.role == "caco"
 		var on := now.has(str(row.when))
 		(row.cap as Label).add_theme_color_override("font_color", VisualStyle.color("night") if on else DialogBox.INK)
 		(row.cap as Label).add_theme_stylebox_override("normal", _cap(VisualStyle.color("lamp") if on else VisualStyle.color("panel")))
@@ -61,6 +64,8 @@ func context() -> Array[String]:
 			out.append("denuncia")
 			if threat != null and threat.fighting():
 				out.append("tiros")
+	if GameFlow.career.mark() != null:
+		out.append("robar")
 	if str(player.call("interact_hint")) != "":
 		out.append("usar")
 	return out

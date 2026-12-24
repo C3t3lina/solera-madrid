@@ -31,6 +31,7 @@ func collect() -> Dictionary:
 		"bonds": Bonds.export_state(),
 		"director": Director.export_state(),
 		"story": GameFlow.story.export_state(),
+		"career": GameFlow.career.export_state(),
 		"crimes": _crimes().export_state() if _crimes() != null else {},
 		"neighbors": _town().export_state() if _town() != null else {},
 	}
@@ -141,6 +142,8 @@ func apply_data(data: Dictionary) -> void:
 		Director.import_state(director)
 	var story = data.get("story", {})
 	GameFlow.story.import_state(story if typeof(story) == TYPE_DICTIONARY else {})
+	var career = data.get("career", {})
+	GameFlow.career.import_state(career if typeof(career) == TYPE_DICTIONARY else {})
 	var town = data.get("neighbors", {})
 	if _town() != null and typeof(town) == TYPE_DICTIONARY:
 		_town().import_state(town)

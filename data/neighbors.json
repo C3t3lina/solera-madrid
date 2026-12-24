@@ -16,7 +16,7 @@
     "robo": {"victim": 0, "seen": -12, "radius": 22, "says": "te llevaste un coche que no era tuyo"},
     "caricia": {"victim": 0, "seen": 5, "radius": 14, "says": "te paras a acariciar animales"},
     "disparo": {"victim": 0, "seen": -18, "radius": 28, "says": "llevas pistola"},
-    "mentira": {"victim": -20, "seen": -14, "radius": 26, "says": "denuncias a gente que no ha hecho nada"},
+    "hurto": {"victim": -20, "seen": -12, "radius": 14, "says": "metes la mano en bolsillos ajenos"}, "mentira": {"victim": -20, "seen": -14, "radius": 26, "says": "denuncias a gente que no ha hecho nada"},
     "mensaje": {"victim": 0, "seen": 0, "radius": 0, "says": "ayudas a la gente a arreglarse"}
   },
   "rumor_chance": 0.55,

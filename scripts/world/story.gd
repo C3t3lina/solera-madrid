@@ -69,6 +69,7 @@ func begin() -> void:
 	Bonds.reset()
 	MissionManager.reset()
 	Wanted.reset()
+	GameFlow.career.reset()
 	active = true
 	_new_day()
 	GameClock.set_hour(float(text().wake_hour))

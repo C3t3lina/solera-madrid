@@ -7,12 +7,17 @@ var handling_down: bool = false
 var got_input: bool = false
 ## La vida del protagonista. Cuelga de aquí para no tocar project.godot.
 var story := Story.new()
+## De qué lado está: guardia, caco o vecino.
+var career := Career.new()
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	EventBus.player_died.connect(_on_player_died)
 	story.name = "Story"
 	add_child(story)
+	career.name = "Career"
+	career.process_mode = Node.PROCESS_MODE_PAUSABLE
+	add_child(career)
 
 
 func _notification(what: int) -> void:

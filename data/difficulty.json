@@ -68,6 +68,7 @@
     "arrest_seconds": 1.35,
     "crimes": {
       "theft": {"stars": 1, "unwitnessed_stars": 0},
+      "pickpocket": {"stars": 1, "unwitnessed_stars": 1},
       "assault": {"stars": 2, "unwitnessed_stars": 1},
       "shooting": {"stars": 2, "unwitnessed_stars": 2},
       "vehicle_hit": {"stars": 1, "unwitnessed_stars": 1},

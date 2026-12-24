@@ -4,6 +4,7 @@ Prototipo jugable de una ciudad abierta original, hecha en Godot 4 con GDScript.
 
 Qué se puede hacer ya:
 
+- Elegir quién eres: **guardia**, **caco** o **vecino**. Cada decisión tiene consecuencias que llegan más tarde.
 - Vivir una historia que empieza en un piso vacío, o jugar en vida libre.
 - Andar, correr, conducir, pedir un taxi, subir al autobús, comer, trabajar y acariciar perros y gatos.
 - Tratar con veinte vecinos que deciden solos: trabajan, se enfadan, hacen las paces, montan fiestas y se acuerdan de lo que haces.
@@ -41,6 +42,7 @@ Luego ábrela con clic derecho → Abrir.
 | Mover | WASD |
 | Cámara | Ratón (se captura al jugar) |
 | Zoom | Rueda |
+| Robar a quien tengas al lado (solo caco) | X |
 | Correr | Shift mantenido, o un toque para seguir corriendo hasta pararte (gasta aire) |
 | Saltar | Espacio |
 | Hablar, subir o bajar del coche, del tren, del ómnibus o del subterráneo, comer o dormir | E |
