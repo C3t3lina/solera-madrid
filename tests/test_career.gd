@@ -29,6 +29,7 @@ func run(tree: SceneTree) -> Array:
 	_consequences(out, career, town, box)
 	_sides(out, career)
 	_save(out, career)
+	_smooth(out)
 	box.set("_mode", "")
 	career.set_process(true)
 	city.queue_free()
@@ -229,3 +230,14 @@ func _save(out: Array, career: Career) -> void:
 	_check(out, "la_consecuencia_sigue_en_su_sitio", career.log_book[-1].result == "x")
 	career.import_state({})
 	_check(out, "partidas_antiguas_sin_papel", career.role == "")
+
+
+## Con el juego de fondo no se bajan los gráficos.
+func _smooth(out: Array) -> void:
+	var watch := Smoothness.new()
+	GameClock.frozen = false
+	watch._idle = 0.0
+	var here := watch.playing()
+	watch._idle = 60.0
+	_check(out, "de_fondo_no_baja_graficos", here and not watch.playing())
+	watch.free()

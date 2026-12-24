@@ -51,11 +51,12 @@ func _effective() -> Dictionary:
 	return adapt(current, RenderingServer.get_current_rendering_method() == "mobile")
 
 
-func apply_preset(id: String) -> void:
+func apply_preset(id: String, keep: bool = true) -> void:
 	preset_id = id
 	current = resolve(id)
 	apply_current()
-	_save_user_overrides()
+	if keep:
+		_save_user_overrides()
 
 
 func set_override(key: String, value) -> void:

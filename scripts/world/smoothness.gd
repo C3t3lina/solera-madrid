@@ -11,11 +11,18 @@ var _since := 0.0
 var _started := 0.0
 var _slow := 0
 var _line := 0.0
+var _idle := 0.0
+
+
+## Alguien está jugando: con el Mac dormido o el juego de fondo los tirones no cuentan.
+func _input(_event: InputEvent) -> void:
+	_idle = 0.0
 
 
 func _process(delta: float) -> void:
 	if DisplayServer.get_name() == "headless" or Engine.has_meta("solera_capture") or GameFlow.paused:
 		return
+	_idle += delta
 	_started += delta
 	_since += delta
 	_line += delta
@@ -25,10 +32,18 @@ func _process(delta: float) -> void:
 	# Los primeros segundos cargan cosas y no cuentan.
 	if _started < 12.0:
 		return
-	note_second(Engine.get_frames_per_second())
-	if _line >= 10.0:
+	if playing():
+		note_second(Engine.get_frames_per_second())
+	else:
+		_slow = 0
+		_samples.clear()
+	if _line >= 10.0 and not _samples.is_empty():
 		_line = 0.0
 		_write()
+
+
+func playing() -> bool:
+	return _idle < 20.0 and not GameClock.frozen
 
 
 ## Diez segundos seguidos por debajo del mínimo: un paso menos de gráficos.
@@ -43,7 +58,8 @@ func note_second(fps: float) -> String:
 	var next := lower_than(GraphicsSettings.preset_id)
 	if next == "":
 		return ""
-	GraphicsSettings.apply_preset(next)
+	# Solo para esta partida: la calidad que elegiste tú no se toca.
+	GraphicsSettings.apply_preset(next, false)
 	EventBus.toast_requested.emit("Iba a tirones, así que he bajado los gráficos a %s. Puedes cambiarlo en Esc." % str(GraphicsSettings.resolve(next).get("label", next)))
 	return next
 
