@@ -436,7 +436,11 @@ func goal() -> String:
 	var i := rank_index()
 	if i >= ranks.size() - 1:
 		return str(info().top).replace("{rango}", str(ranks[i].name))
-	return str(info().goal).replace("{rango}", str(ranks[i].name)).replace("{faltan}", str(int(ranks[i + 1].at) - merit)).replace("{siguiente}", str(ranks[i + 1].name))
+	var left := int(ranks[i + 1].at) - merit
+	var line := str(info().goal)
+	if left == 1:
+		line = line.replace("te faltan", "te falta").replace("méritos", "mérito").replace("golpes", "golpe")
+	return line.replace("{rango}", str(ranks[i].name)).replace("{faltan}", str(left)).replace("{siguiente}", str(ranks[i + 1].name))
 
 
 func fame_word() -> String:

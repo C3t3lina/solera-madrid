@@ -50,6 +50,7 @@ func _street(tree: SceneTree, out: Array) -> void:
 	await _chat(tree, out, life, people)
 	await _pets(tree, out)
 	await _traffic(tree, out)
+	_kerb(out, life, people)
 	await _taxi(tree, out, life, people)
 	city.queue_free()
 	await tree.process_frame
@@ -160,6 +161,18 @@ func _traffic(tree: SceneTree, out: Array) -> void:
 			if CityLayout.on_carriageway(GameData.city, pad) or pad.distance_to(at) > 16.0:
 				blocked.append(stop.name)
 	_check(out, "paradas_fuera_del_carril", blocked.is_empty(), str(blocked))
+
+
+## Dos que se cruzan en mitad de la avenida hablan en la acera, no delante de los coches.
+func _kerb(out: Array, life: StreetLife, people: Array) -> void:
+	var a: Node3D = people[0]
+	var b: Node3D = people[1]
+	a.global_position = Vector3(-30, 0.2, 5)
+	b.global_position = Vector3(-28.8, 0.2, 5)
+	life.introduce(a, b)
+	var spots := [a.get("_spot"), b.get("_spot")]
+	_check(out, "no_charlan_en_la_calzada", spots.all(func(at: Vector3) -> bool: return not CityLayout.on_carriageway(GameData.city, at)), str(spots))
+	life._break_up(life.groups.pop_back())
 
 
 func _taxi(tree: SceneTree, out: Array, life: StreetLife, people: Array) -> void:

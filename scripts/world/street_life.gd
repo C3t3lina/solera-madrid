@@ -87,11 +87,18 @@ func introduce(a: Node3D, b: Node3D, subject: String = "", extra: Dictionary = {
 	axis.y = 0.0
 	axis = axis.normalized() if axis.length() > 0.1 else Vector3.RIGHT
 	var middle := (a.global_position + b.global_position) * 0.5
+	var walk := 0.0
+	# Si se encuentran cruzando, se apartan a la acera: parados en la calzada cortaban el tráfico.
+	if CityLayout.on_carriageway(GameData.city, middle):
+		var kerb := CityLayout.beside_road(GameData.city, middle, 1.6)
+		walk = middle.distance_to(kerb.at) / 1.2
+		middle = kerb.at
+		axis = kerb.along
 	var left := middle - axis * rule("gap") * 0.5
 	var right := middle + axis * rule("gap") * 0.5
 	a.call("engage", "chat", left, right)
 	b.call("engage", "chat", right, left)
-	groups.append({"people": [a, b], "lines": _pick_talk(middle, subject, extra), "subject": subject, "turn": -1, "left": rule("gather_seconds"), "bubble": null})
+	groups.append({"people": [a, b], "lines": _pick_talk(middle, subject, extra), "subject": subject, "turn": -1, "left": rule("gather_seconds") + walk, "bubble": null})
 
 
 ## Alguien dice algo al aire.

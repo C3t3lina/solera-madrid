@@ -861,6 +861,10 @@ func start_brawl(a: Resident, b: Resident) -> bool:
 	axis.y = 0.0
 	axis = axis.normalized() if axis.length() > 0.1 else Vector3.RIGHT
 	var middle := (a.body.global_position + b.body.global_position) * 0.5
+	if CityLayout.on_carriageway(GameData.city, middle):
+		var kerb := CityLayout.beside_road(GameData.city, middle, 1.8)
+		middle = kerb.at
+		axis = kerb.along
 	a.body.call("engage", "pelea", middle - axis * 0.5, middle + axis)
 	b.body.call("engage", "pelea", middle + axis * 0.5, middle - axis)
 	brawl = {"a": a, "b": b, "left": 13.0, "beat": 1.0}
