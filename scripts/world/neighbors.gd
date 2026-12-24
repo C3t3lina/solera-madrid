@@ -806,6 +806,8 @@ func _treat(one: Resident) -> void:
 
 ## "Marta busca a Julián porque echa de menos hablar."
 func describe(one: Resident) -> String:
+	if is_instance_valid(one.body) and str(one.body.get("errand")) == "perdido":
+		return "se ha perdido"
 	if one.away:
 		return one.cover if one.cover != "" else "nadie sabe por dónde anda"
 	if one.plan.is_empty():

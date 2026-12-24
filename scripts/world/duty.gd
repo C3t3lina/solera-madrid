@@ -209,7 +209,9 @@ func _guide(item: Dictionary) -> void:
 	if _beat <= 0.0 and gap > 2.6:
 		_beat = 0.5
 		who.body.call("engage", "perdido", _player().global_position.move_toward(who.body.global_position, 1.8), _player().global_position)
-	if who.body.global_position.distance_to(item.goal) < 7.0:
+		# Si te adelantas, aprieta el paso.
+		who.body.set("_pace", 3.4 if gap > 4.0 else 2.4)
+	if who.body.global_position.distance_to(item.goal) < 9.0:
 		_finish(item, true)
 
 
@@ -230,7 +232,7 @@ func _burst_in(item: Dictionary) -> void:
 
 func can_help(player: Node3D) -> Dictionary:
 	for item in alerts:
-		if str(item.kind) == "perdido" and str(item.stage) == "aviso" and (item.who as Resident).body.global_position.distance_to(player.global_position) < 2.8:
+		if str(item.kind) == "perdido" and str(item.stage) == "aviso" and (item.who as Resident).body.global_position.distance_to(player.global_position) < 3.4:
 			return item
 	return {}
 

@@ -7,6 +7,7 @@ Qué se puede hacer ya:
 - Elegir quién eres: **guardia**, **caco** o **vecino**. Cada decisión tiene consecuencias que llegan más tarde.
 - Vivir una historia que empieza en un piso vacío, o jugar en vida libre.
 - Andar, correr, conducir, pedir un taxi, subir al autobús, comer, trabajar y acariciar perros y gatos.
+- De guardia, atender avisos con un compañero que se fija en lo que haces. De caco, dar golpes de noche y cargar con lo que traen.
 - Tratar con veinte vecinos que deciden solos: trabajan, se enfadan, hacen las paces, montan fiestas y se acuerdan de lo que haces.
 - Perseguir ladrones, buscar pistas, denunciar y defenderse.
 - Pedirle cosas a HILO con la tecla **T**, escribiendo con tus palabras: «que haga sol y dame un coche».
