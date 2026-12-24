@@ -12,6 +12,10 @@ var sidewalk: ShaderMaterial
 var kerb: StandardMaterial3D
 var plaza: StandardMaterial3D
 var grass: StandardMaterial3D
+var lawn: ShaderMaterial
+var field: ShaderMaterial
+var tuft: ShaderMaterial
+var tuft_dry: ShaderMaterial
 var bark: StandardMaterial3D
 var metal: StandardMaterial3D
 var iron: StandardMaterial3D
@@ -35,6 +39,10 @@ func setup() -> void:
 	kerb.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	plaza = _pbr("res://assets/textures/plaza", Color(0.53, 0.49, 0.43), 0.84)
 	grass = _pbr("res://assets/textures/grass", Color(0.28, 0.42, 0.22), 0.95)
+	lawn = _turf(0.12)
+	field = _turf(0.72)
+	tuft = _tuft(Color(0.2, 0.3, 0.1), Color(0.42, 0.56, 0.22))
+	tuft_dry = _tuft(Color(0.36, 0.33, 0.18), Color(0.72, 0.64, 0.38))
 	bark = _pbr("res://assets/textures/bark", Color(0.35, 0.24, 0.16), 0.9)
 	metal = _pbr("res://assets/textures/metal", Color(0.55, 0.56, 0.58), 0.35)
 	metal.metallic = 0.9
@@ -82,6 +90,26 @@ func car_paint(color: Color) -> StandardMaterial3D:
 	if rough != null:
 		mat.roughness_texture = rough
 		mat.roughness = 0.55
+	return mat
+
+
+## Hierba del suelo: 0 recién regada, 1 seca del todo.
+func _turf(thirst: float) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://shaders/turf.gdshader")
+	mat.set_shader_parameter("blades", _tex("res://assets/textures/turf/color.jpg"))
+	mat.set_shader_parameter("relief", _tex("res://assets/textures/turf/normal.jpg"))
+	mat.set_shader_parameter("stains", _tex("res://assets/textures/pavement/orm.jpg"))
+	mat.set_shader_parameter("dry", Color(0.86, 0.76, 0.5))
+	mat.set_shader_parameter("thirst", thirst)
+	return mat
+
+
+func _tuft(low: Color, high: Color) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://shaders/tuft.gdshader")
+	mat.set_shader_parameter("root_tone", low)
+	mat.set_shader_parameter("tip_tone", high)
 	return mat
 
 

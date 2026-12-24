@@ -162,6 +162,7 @@ Marco jurídico: [`docs/hilo/HILO_TRUST_SAFETY_v1.1.md`](hilo/HILO_TRUST_SAFETY_
 - Cada cara es calle, patio o medianera. Solo la calle lleva portal, tiendas y balcones.
 - Los huecos son huecos: el muro se corta y la ventana va hundida.
 - `Pavement` hace las aceras: trocea el plano con los bordes de las calles, corta la acera en cada bocacalle, redondea las esquinas y pone bordillo. Plazas y parques se recortan con `outside_streets`. `pavement.gdshader` mide las losas en metros del mundo, así que casan entre tramos.
+- `turf.gdshader` pinta la hierba del suelo (`thirst` la seca) y `Lawn` planta matas por parcelas, sólo visibles a menos de 42 m.
 - `MaterialLibrary` crea los mipmaps que falten al cargar: sin ellos el suelo lejano se veía como grano.
 - `facade.gdshader` pone la textura en metros reales y el color de cada casa. `window.gdshader` dibuja carpintería, persiana, cortinas y habitación en un solo plano. `roof.gdshader`, la teja y la pizarra.
 - `DayNight` manda el parámetro `night` al cristal; con apagón vale 0.

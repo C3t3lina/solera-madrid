@@ -1,5 +1,5 @@
 extends Node
-## Capturas de las aceras: avenida, esquina, cruce desde arriba, plaza y glorieta.
+## Capturas de las aceras y la hierba: avenida, esquina, cruce desde arriba, plaza y glorieta.
 ## Uso: godot --path . res://tools/capture_fase17.tscn -- <carpeta> <preset>
 
 const VIEWS := {
@@ -9,6 +9,8 @@ const VIEWS := {
 	"4_calle": [Vector3(-70.5, 1.8, -20), Vector3(-73.5, 0.4, -40)],
 	"5_cebra": [Vector3(-38, 3.2, 15), Vector3(-29, 0.0, 2)],
 	"6_glorieta": [Vector3(118, 9, 22), Vector3(134, 0, 8)],
+	"8_parque": [Vector3(-14, 1.7, -96), Vector3(-6, 0.7, -112)],
+	"9_dehesa": [Vector3(60, 1.8, 171), Vector3(72, 0.8, 150)],
 	"7_plaza": [Vector3(-60, 9, 38), Vector3(-80, 0, 14)],
 }
 

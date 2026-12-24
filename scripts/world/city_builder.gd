@@ -41,7 +41,7 @@ func _ground(parent: Node3D) -> void:
 	shape.position = Vector3(0, -1.0, 0)
 	body.add_child(shape)
 	parent.add_child(body)
-	_visual(parent, Vector3(0, 0, 0), Vector3(width, 0.02, depth), mats.grass, 8.0)
+	_visual(parent, Vector3(0, 0, 0), Vector3(width, 0.02, depth), mats.field, 8.0)
 
 
 func _roads(parent: Node3D) -> void:
@@ -365,8 +365,14 @@ func _paint_plaza(parent: Node3D, plaza: Dictionary) -> void:
 func _paint_park(parent: Node3D, park: Dictionary) -> void:
 	var size := Vector3(float(park.get("w", 40)), 0.04, float(park.get("h", 30)))
 	var pos := Vector3(float(park.get("x", 0)) + size.x * 0.5, 0.03, float(park.get("z", 0)) + size.z * 0.5)
+	# La dehesa es campo: hierba seca y rala. El parque de la ciudad se riega.
+	var wild := str(park.get("species", "olivo")) == "encina"
+	var lawn := Lawn.new()
+	var paths: Array[Rect2] = [Rect2(pos.x - 1.6, pos.z - size.z * 0.5, 3.2, size.z), Rect2(pos.x - size.x * 0.5, pos.z - 1.6, size.x, 3.2)]
 	for piece in pavement.outside_streets(Rect2(pos.x - size.x * 0.5, pos.z - size.z * 0.5, size.x, size.z)):
-		_patch(parent, piece, pos.y, size.y, mats.grass, 6.0)
+		_patch(parent, piece, pos.y, size.y, mats.field if wild else mats.lawn, 6.0)
+		for green in Pavement.cut(piece, paths):
+			lawn.plant(parent, green, pos.y + size.y, 1.2 if wild else 3.5, mats.tuft_dry if wild else mats.tuft, int(green.position.x * 31.0 + green.position.y))
 	for piece in pavement.outside_streets(Rect2(pos.x - 1.6, pos.z - size.z * 0.5, 3.2, size.z)):
 		_patch(parent, piece, pos.y, 0.05, mats.plaza, 2.0)
 	for piece in pavement.outside_streets(Rect2(pos.x - size.x * 0.5, pos.z - 1.6, size.x, 3.2)):

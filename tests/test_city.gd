@@ -125,3 +125,7 @@ func _pavement(out: Array) -> void:
 	_check(out, "plaza_fuera_de_la_calle", not spill)
 	for file: String in ["color", "normal", "orm", "kerb"]:
 		_check(out, "textura_acera_" + file, ResourceLoader.exists("res://assets/textures/pavement/%s.jpg" % file))
+	var yard := Node3D.new()
+	var planted := Lawn.new().plant(yard, Rect2(0, 0, 30, 30), 0.0, 2.0, null, 1)
+	_check(out, "hierba_plantada", planted > 1500 and yard.get_child_count() == 9, "%d %d" % [planted, yard.get_child_count()])
+	yard.free()
