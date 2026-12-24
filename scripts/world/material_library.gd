@@ -2,11 +2,14 @@ class_name MaterialLibrary
 extends RefCounted
 ## Materiales PBR compartidos. Si falta una textura CC0, queda un color de reserva.
 
+static var _made := {}  ## Texturas ya preparadas.
+
 var asphalt: StandardMaterial3D
 var brick: StandardMaterial3D
 var stucco: StandardMaterial3D
 var stone: StandardMaterial3D
-var sidewalk: StandardMaterial3D
+var sidewalk: ShaderMaterial
+var kerb: StandardMaterial3D
 var plaza: StandardMaterial3D
 var grass: StandardMaterial3D
 var bark: StandardMaterial3D
@@ -26,7 +29,10 @@ func setup() -> void:
 	brick = _pbr("res://assets/textures/brick", Color(0.72, 0.4, 0.3), 0.86)
 	stucco = _pbr("res://assets/textures/stucco", Color(0.83, 0.68, 0.48), 0.9)
 	stone = _pbr("res://assets/textures/stone", Color(0.62, 0.6, 0.56), 0.9)
-	sidewalk = _pbr("res://assets/textures/sidewalk", Color(0.62, 0.6, 0.56), 0.88)
+	sidewalk = paving(Color.WHITE)
+	kerb = _flat(Color.WHITE, 0.82)
+	kerb.albedo_texture = _tex("res://assets/textures/pavement/kerb.jpg")
+	kerb.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	plaza = _pbr("res://assets/textures/plaza", Color(0.53, 0.49, 0.43), 0.84)
 	grass = _pbr("res://assets/textures/grass", Color(0.28, 0.42, 0.22), 0.95)
 	bark = _pbr("res://assets/textures/bark", Color(0.35, 0.24, 0.16), 0.9)
@@ -76,6 +82,17 @@ func car_paint(color: Color) -> StandardMaterial3D:
 	if rough != null:
 		mat.roughness_texture = rough
 		mat.roughness = 0.55
+	return mat
+
+
+## Losas de acera, con el tono que se pida.
+static func paving(color: Color) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://shaders/pavement.gdshader")
+	mat.set_shader_parameter("slabs", _tex("res://assets/textures/pavement/color.jpg"))
+	mat.set_shader_parameter("relief", _tex("res://assets/textures/pavement/normal.jpg"))
+	mat.set_shader_parameter("orm", _tex("res://assets/textures/pavement/orm.jpg"))
+	mat.set_shader_parameter("tint", color)
 	return mat
 
 
@@ -129,8 +146,17 @@ func _flat(color: Color, roughness_value: float) -> StandardMaterial3D:
 	return mat
 
 
-func _tex(path: String) -> Texture2D:
+## Con mipmaps siempre: sin ellos el suelo lejano se ve como grano de arena.
+static func _tex(path: String) -> Texture2D:
+	if _made.has(path):
+		return _made[path]
 	if not ResourceLoader.exists(path):
 		return null
-	var res = load(path)
-	return res as Texture2D
+	var found := load(path) as Texture2D
+	if found != null and DisplayServer.get_name() != "headless":
+		var image := found.get_image()
+		if image != null and not image.has_mipmaps() and not image.is_compressed():
+			image.generate_mipmaps(path.ends_with("normal.jpg"))
+			found = ImageTexture.create_from_image(image)
+	_made[path] = found
+	return found

@@ -123,7 +123,7 @@ func _platform(parent: Node3D, stop: Dictionary, kind: String) -> void:
 		pad.rotation.y = atan2(place.along.x, place.along.z)
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color(0.72, 0.68, 0.6) if kind != "metro" else Color(0.55, 0.5, 0.42)
-	pad.material_override = mat
+	pad.material_override = mat if kind != "bus" else MaterialLibrary.paving(Color(0.86, 0.5, 0.4))
 	parent.add_child(pad)
 	var body := StaticBody3D.new()
 	body.collision_layer = Layers.WORLD if kind != "bus" else Layers.WALKWAY

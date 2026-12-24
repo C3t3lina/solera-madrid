@@ -6,10 +6,12 @@ var _trees_kit: TreeKit
 var mats := MaterialLibrary.new()
 var city: Dictionary = {}
 var kit := BuildingKit.new()
+var pavement: Pavement
 
 func build(parent: Node3D) -> void:
 	mats.setup()
 	city = GameData.city
+	pavement = Pavement.new(city)
 	_ground(parent)
 	_roads(parent)
 	_roundabout(parent)
@@ -44,37 +46,17 @@ func _ground(parent: Node3D) -> void:
 
 func _roads(parent: Node3D) -> void:
 	for road in city.get("roads", []):
-		var points: Array = road.get("points", [])
-		if points.size() < 2:
+		if (road.get("points", []) as Array).size() < 2:
 			continue
-		var a := Vector3(float(points[0][0]), 0.03, float(points[0][1]))
-		var b := Vector3(float(points[1][0]), 0.03, float(points[1][1]))
-		var width := float(road.get("width", 10))
-		var sidewalk := float(road.get("sidewalk", 2.5))
-		var along := b - a
-		var length := Vector2(along.x, along.z).length()
-		var mid := (a + b) * 0.5
-		var horizontal := absf(b.x - a.x) >= absf(b.z - a.z)
-		if horizontal:
-			_visual(parent, mid, Vector3(length, 0.04, width), mats.asphalt, 4.0)
-			_roadbed(parent, mid, Vector3(length, 0.0, width))
-			_visual(parent, mid + Vector3(0, 0.02, width * 0.5 + sidewalk * 0.5), Vector3(length, 0.16, sidewalk), mats.sidewalk, 2.5)
-			_walkway(parent, mid + Vector3(0, 0.02, width * 0.5 + sidewalk * 0.5), Vector3(length, 0.16, sidewalk))
-			_visual(parent, mid + Vector3(0, 0.02, -(width * 0.5 + sidewalk * 0.5)), Vector3(length, 0.16, sidewalk), mats.sidewalk, 2.5)
-			_walkway(parent, mid + Vector3(0, 0.02, -(width * 0.5 + sidewalk * 0.5)), Vector3(length, 0.16, sidewalk))
-			_visual(parent, mid + Vector3(0, 0.02, width * 0.5), Vector3(length, 0.14, 0.18), mats.stone, 1.4)
-			_visual(parent, mid + Vector3(0, 0.02, -width * 0.5), Vector3(length, 0.14, 0.18), mats.stone, 1.4)
-			_lane(parent, mid + Vector3(0, 0.05, 0), length, true)
-		else:
-			_visual(parent, mid, Vector3(width, 0.04, length), mats.asphalt, 4.0)
-			_roadbed(parent, mid, Vector3(width, 0.0, length))
-			_visual(parent, mid + Vector3(width * 0.5 + sidewalk * 0.5, 0.02, 0), Vector3(sidewalk, 0.16, length), mats.sidewalk, 2.5)
-			_walkway(parent, mid + Vector3(width * 0.5 + sidewalk * 0.5, 0.02, 0), Vector3(sidewalk, 0.16, length))
-			_visual(parent, mid + Vector3(-(width * 0.5 + sidewalk * 0.5), 0.02, 0), Vector3(sidewalk, 0.16, length), mats.sidewalk, 2.5)
-			_walkway(parent, mid + Vector3(-(width * 0.5 + sidewalk * 0.5), 0.02, 0), Vector3(sidewalk, 0.16, length))
-			_visual(parent, mid + Vector3(width * 0.5, 0.02, 0), Vector3(0.18, 0.14, length), mats.stone, 1.4)
-			_visual(parent, mid + Vector3(-width * 0.5, 0.02, 0), Vector3(0.18, 0.14, length), mats.stone, 1.4)
-			_lane(parent, mid + Vector3(0, 0.05, 0), length, false)
+		var rect := Pavement.road_rect(road, 0.0)
+		var mid := Vector3(rect.get_center().x, 0.03, rect.get_center().y)
+		var horizontal := rect.size.x >= rect.size.y
+		# En los cruces, una calzada queda dos milímetros por debajo: a la misma altura parpadeaban.
+		var lift := 0.0 if horizontal else -0.002
+		_visual(parent, mid + Vector3.UP * lift, Vector3(rect.size.x, 0.04, rect.size.y), mats.asphalt, Pavement.ASPHALT)
+		_roadbed(parent, mid, Vector3(rect.size.x, 0.0, rect.size.y))
+		_lane(parent, rect, horizontal)
+	pavement.build(parent, mats)
 
 
 ## La calzada también existe para la física: sin esto las ruedas y los pies se hundían en el asfalto.
@@ -92,9 +74,25 @@ func _roadbed(parent: Node3D, mid: Vector3, size: Vector3) -> void:
 	parent.add_child(body)
 
 
-func _lane(parent: Node3D, mid: Vector3, length: float, horizontal: bool) -> void:
-	var size := Vector3(length, 0.012, 0.12) if horizontal else Vector3(0.12, 0.012, length)
-	_visual(parent, mid, size, mats.lane, 1.0)
+## Línea central a trazos, que se interrumpe en los cruces.
+func _lane(parent: Node3D, rect: Rect2, horizontal: bool) -> void:
+	const DASH := 3.0
+	const GAP := 3.0
+	var others: Array[Rect2] = []
+	for road in city.get("roads", []):
+		var other := Pavement.road_rect(road, 1.5)
+		if (other.size.x >= other.size.y) != horizontal:
+			others.append(other)
+	var middle := rect.get_center()
+	var size := Vector3(DASH, 0.012, 0.12) if horizontal else Vector3(0.12, 0.012, DASH)
+	var spots: Array = []
+	var at := (rect.position.x if horizontal else rect.position.y) + DASH
+	while at < (rect.end.x if horizontal else rect.end.y) - DASH:
+		var spot := Vector2(at, middle.y) if horizontal else Vector2(middle.x, at)
+		if not others.any(func(other: Rect2) -> bool: return other.grow(DASH * 0.5).has_point(spot)):
+			spots.append(Transform3D(Basis.IDENTITY, Vector3(spot.x, 0.068, spot.y)))
+		at += DASH + GAP
+	_multi(parent, MeshFactory.box(size, 1.0), spots, mats.lane, 0.0)
 
 
 func _roundabout(parent: Node3D) -> void:
@@ -109,6 +107,9 @@ func _roundabout(parent: Node3D) -> void:
 	mesh.material_override = mats.asphalt
 	mesh.position = center
 	parent.add_child(mesh)
+	# Boca de la avenida: entre el final recto de la calle y el círculo asomaba la tierra.
+	_visual(parent, Vector3(center.x - outer + 3.0, 0.006, center.z), Vector3(7.0, 0.04, outer * 1.1), mats.asphalt, Pavement.ASPHALT)
+	pavement.ring(parent, mats, Vector2(center.x, center.z), outer, 4.0)
 	_roadbed(parent, center, Vector3(outer * 1.42, 0.0, outer * 1.42))
 	var island := MeshInstance3D.new()
 	var disc := CylinderMesh.new()
@@ -165,8 +166,11 @@ func _avenue_props(parent: Node3D) -> void:
 	var n := 0
 	while x < 100.0:
 		for side in [-1.0, 1.0]:
-			var pit := Vector3(x, 0.16, side * 15.2)
-			_visual(parent, pit, Vector3(1.35, 0.04, 1.35), mats.dirt, 1.0)
+			# En las bocacalles no se planta nada: había árboles en mitad del cruce.
+			if not pavement.clear_sidewalk(Vector2(x - 1.6, side * 15.0), Vector2(x + 4.2, side * 15.0)):
+				continue
+			var pit := Vector3(x, Pavement.TOP - 0.04, side * 15.0)
+			_tree_pit(parent, pit)
 			_grove().plant(parent, "platano", pit, n * 2 + (1 if side > 0.0 else 0))
 			if n % 2 == 0:
 				_bench(parent, Vector3(x + 3.2, 0.18, side * 14.4), side > 0.0)
@@ -187,6 +191,17 @@ func _avenue_props(parent: Node3D) -> void:
 	_relay_box(parent, Vector3(-48.0, 0.0, 12.4))
 	_street_camera(parent, Vector3(-36.0, 0.0, -16.2), 0.4)
 	_street_camera(parent, Vector3(18.0, 0.0, 16.2), PI + 0.3)
+
+
+## Alcorque: tierra con hojas y un marco de granito.
+func _tree_pit(parent: Node3D, at: Vector3) -> void:
+	const SIDE := 1.5
+	_visual(parent, at, Vector3(SIDE, 0.046, SIDE), mats.grass, 4.0)
+	for turn in 2:
+		for way: float in [-1.0, 1.0]:
+			var off := Vector3(way * SIDE * 0.5, 0, 0) if turn == 0 else Vector3(0, 0, way * SIDE * 0.5)
+			var size := Vector3(0.12, 0.062, SIDE + 0.12) if turn == 0 else Vector3(SIDE - 0.12, 0.062, 0.12)
+			_visual(parent, at + off, size, mats.kerb, 1.0)
 
 
 func _bench(parent: Node3D, at: Vector3, flip: bool) -> void:
@@ -342,16 +357,24 @@ func _fountain(parent: Node3D) -> void:
 func _paint_plaza(parent: Node3D, plaza: Dictionary) -> void:
 	var size := Vector3(float(plaza.get("w", 40)), 0.05, float(plaza.get("h", 30)))
 	var pos := Vector3(float(plaza.get("x", 0)) + size.x * 0.5, 0.045, float(plaza.get("z", 0)) + size.z * 0.5)
-	_visual(parent, pos, size, mats.plaza, 3.0)
-	_walkway(parent, pos, size)
+	for piece in pavement.outside_streets(Rect2(pos.x - size.x * 0.5, pos.z - size.z * 0.5, size.x, size.z)):
+		_patch(parent, piece, pos.y, size.y, mats.plaza, 3.0)
+		_walkway(parent, Vector3(piece.get_center().x, pos.y, piece.get_center().y), Vector3(piece.size.x, size.y, piece.size.y))
 
 
 func _paint_park(parent: Node3D, park: Dictionary) -> void:
 	var size := Vector3(float(park.get("w", 40)), 0.04, float(park.get("h", 30)))
 	var pos := Vector3(float(park.get("x", 0)) + size.x * 0.5, 0.03, float(park.get("z", 0)) + size.z * 0.5)
-	_visual(parent, pos, size, mats.grass, 6.0)
-	_visual(parent, pos, Vector3(3.2, 0.05, size.z), mats.plaza, 2.0)
-	_visual(parent, pos, Vector3(size.x, 0.05, 3.2), mats.plaza, 2.0)
+	for piece in pavement.outside_streets(Rect2(pos.x - size.x * 0.5, pos.z - size.z * 0.5, size.x, size.z)):
+		_patch(parent, piece, pos.y, size.y, mats.grass, 6.0)
+	for piece in pavement.outside_streets(Rect2(pos.x - 1.6, pos.z - size.z * 0.5, 3.2, size.z)):
+		_patch(parent, piece, pos.y, 0.05, mats.plaza, 2.0)
+	for piece in pavement.outside_streets(Rect2(pos.x - size.x * 0.5, pos.z - 1.6, size.x, 3.2)):
+		_patch(parent, piece, pos.y, 0.05, mats.plaza, 2.0)
+
+
+func _patch(parent: Node3D, piece: Rect2, y: float, height: float, material: Material, tile: float) -> void:
+	_visual(parent, Vector3(piece.get_center().x, y, piece.get_center().y), Vector3(piece.size.x, height, piece.size.y), material, tile)
 
 
 func _trees(parent: Node3D) -> void:
@@ -423,11 +446,13 @@ func _lamps(parent: Node3D) -> void:
 
 
 func _markings(parent: Node3D) -> void:
-	# Paso de cebra frente a la plaza, en el borde sur de la avenida.
-	var x := -42.0
-	while x < -18.0:
-		_visual(parent, Vector3(x, 0.08, 9.2), Vector3(0.7, 0.015, 3.4), mats.lane, 1.0)
-		x += 1.5
+	# Paso de cebra frente a la plaza, de acera a acera y por donde cruzan los vecinos (WalkMap).
+	var stripes: Array = []
+	var z := -10.0
+	while z <= 10.0:
+		stripes.append(Transform3D(Basis.IDENTITY, Vector3(-30.0, 0.066, z)))
+		z += 1.0
+	_multi(parent, MeshFactory.box(Vector3(4.4, 0.012, 0.5), 1.0), stripes, mats.lane, 0.0)
 
 
 ## Rótulos de calle y de lugar. Los de tiendas ya están en su fachada (BuildingKit).

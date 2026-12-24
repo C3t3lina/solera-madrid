@@ -21,6 +21,7 @@ Licencia: https://polyhaven.com/license. Atribución no obligatoria; se incluye 
 | `assets/textures/brick/*` | Brick Wall 001 | Dimitrios Savva (foto), Rob Tuytel (proceso) | https://polyhaven.com/a/brick_wall_001 | CC0 1.0 |
 | `assets/textures/stucco/*` | Plastered Wall 04 | Rob Tuytel | https://polyhaven.com/a/plastered_wall_04 | CC0 1.0 |
 | `assets/textures/sidewalk/*` | Concrete Floor Worn 001 | Dimitrios Savva (foto), Rico Cilliers (proceso) | https://polyhaven.com/a/concrete_floor_worn_001 | CC0 1.0 |
+| `assets/textures/pavement/*` | Losas y bordillo | Generadas por código (`tools/pavement/make_pavement.py`) | propio | CC0 1.0 |
 | `assets/textures/plaza/*` | Cobblestone Floor 01 | Rob Tuytel | https://polyhaven.com/a/cobblestone_floor_01 | CC0 1.0 |
 | `assets/textures/grass/*` | Forest Floor | eye-candy.xyz | https://polyhaven.com/a/forest_floor | CC0 1.0 |
 | `assets/textures/bark/*` | Bark Brown 02 | Rob Tuytel | https://polyhaven.com/a/bark_brown_02 | CC0 1.0 |

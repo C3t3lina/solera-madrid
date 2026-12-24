@@ -6,6 +6,7 @@ func run(tree: SceneTree) -> Array:
 	var out: Array = []
 	_music(out)
 	_vehicles(tree, out)
+	_pavement(out)
 	await _buildings(tree, out)
 	return out
 
@@ -98,3 +99,29 @@ func _buildings(tree: SceneTree, out: Array) -> void:
 	city.queue_free()
 	await tree.process_frame
 	Engine.remove_meta("solera_capture")
+
+
+func _pavement(out: Array) -> void:
+	var pavement := Pavement.new(GameData.city)
+	var crossing := false
+	var area := 0.0
+	for slab in pavement.slabs():
+		for i in slab.size():
+			# Un pelo hacia dentro: el borde sí toca la calzada.
+			var at := slab[i].lerp((slab[0] + slab[slab.size() / 2]) * 0.5, 0.02)
+			for road: Dictionary in GameData.city.roads:
+				crossing = crossing or Pavement.road_rect(road, 0.0).has_point(at)
+			area += (slab[i].cross(slab[(i + 1) % slab.size()])) * 0.5
+	_check(out, "acera_no_cruza_calzada", not crossing)
+	_check(out, "acera_hay_metros", absf(area) > 3000.0, str(area))
+	_check(out, "acera_libre_en_avenida", pavement.clear_sidewalk(Vector2(-60, 13), Vector2(-50, 13)))
+	_check(out, "acera_cortada_en_bocacalle", not pavement.clear_sidewalk(Vector2(30, 13), Vector2(50, 13)))
+	var left := 0.0
+	for piece in Pavement.cut(Rect2(0, 0, 10, 10), [Rect2(4, -1, 2, 20)] as Array[Rect2]):
+		left += piece.get_area()
+	_check(out, "suelo_recortado", is_equal_approx(left, 80.0), str(left))
+	var plaza: Dictionary = GameData.city.plaza
+	var spill := pavement.outside_streets(Rect2(plaza.x, plaza.z, plaza.w, plaza.h)).any(func(piece: Rect2) -> bool: return CityLayout.on_carriageway(GameData.city, Vector3(piece.get_center().x, 0, piece.get_center().y)))
+	_check(out, "plaza_fuera_de_la_calle", not spill)
+	for file: String in ["color", "normal", "orm", "kerb"]:
+		_check(out, "textura_acera_" + file, ResourceLoader.exists("res://assets/textures/pavement/%s.jpg" % file))

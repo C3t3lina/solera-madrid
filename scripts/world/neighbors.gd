@@ -694,7 +694,10 @@ func news(line: String) -> void:
 func _new_name(one: Resident) -> String:
 	var pool: Array = GameData.residents["woman" if one.woman else "man"]
 	var free := pool.filter(func(title: String) -> bool: return not residents.any(func(other: Resident) -> bool: return other.name == title))
-	return str((free if not free.is_empty() else pool).pick_random())
+	if free.is_empty():
+		# Con todos los nombres cogidos se repite alguno, pero nunca el de quien se acaba de ir.
+		free = pool.filter(func(title: String) -> bool: return title != one.name)
+	return str(free.pick_random())
 
 
 func _on_crime(crime_id: String, _seen: bool) -> void:
