@@ -75,6 +75,8 @@ Stick izquierdo mover, stick derecho cámara, **A** saltar, **X** interactuar, *
 - HUD y pausa en español: salud, aire, dinero, estrellas de búsqueda, velocidad, minimapa y reloj. Los controles completos están en el menú de pausa; al empezar solo sale un aviso breve abajo.
 - Ciclo de día y noche: el sol se mueve, el cielo cambia de color y de noche se encienden farolas, faros y solo algunas ventanas.
 - Chubascos que llegan solos: el suelo se moja, se forman charcos, los coches agarran menos y se seca poco a poco.
+- Motos: aparcadas en la acera, se tumban en las curvas, se te ve conduciendo con casco y un choque fuerte te tira.
+- Persecuciones con hasta tres patrullas: una te sigue y las otras rodean la manzana para cortarte el paso.
 - Rótulos de neón en las tiendas abiertas, que se encienden de noche y cuando la lluvia oscurece la tarde.
 - HILO, el móvil del protagonista: apuntar a un semáforo, una cámara, una caja de manzana, un pilón o un peatón. Cuesta carga y, si te ven, sube la búsqueda.
 - Hambre y energía, que bajan con el reloj. Con poca, se corre menos; a cero, te desmayas. E en el bar come (cuesta dinero) y E en el piso recupera energía.

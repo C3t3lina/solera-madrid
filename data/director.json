@@ -66,6 +66,7 @@
   {"id": "robo", "label": "Robo", "pattern": "\\b(rob\\w+|ladron\\w*|atrac\\w*|carterista\\w*)\\b", "cost": 8, "chaos": 5, "twists": [], "example": "Que alguien robe"},
   {"id": "pareja", "label": "Pareja", "pattern": "\\b(enamor\\w*|novi[oa]s?|pareja|amor|se (quieran|gusten))\\b", "cost": 8, "chaos": 2, "twists": [], "example": "Que dos vecinos se enamoren"},
   {"id": "guardia", "label": "Guardia", "pattern": "\\b(guardia\\w*|policia\\w*|patrulla\\w*)\\b", "cost": 6, "chaos": 2, "twists": [], "example": "Que venga la Guardia"},
+  {"id": "moto", "label": "Moto", "pattern": "\\b(moto\\w*|scooter)\\b", "cost": 8, "chaos": 2, "twists": [], "example": "Dame una moto"},
   {"id": "coche", "label": "Coche", "pattern": "\\b(coche\\w*|carro|auto|vehiculo\\w*|furgoneta)\\b", "cost": 8, "chaos": 2, "twists": [], "example": "Dame un coche"},
   {"id": "dinero", "label": "Dinero", "pattern": "\\b(dinero|pasta|soles|monedas?|rico|rica|millon\\w*)\\b", "cost": 10, "chaos": 4, "twists": [], "example": "Dame dinero"},
   {"id": "comida", "label": "Comida", "pattern": "\\b(comida|comer|hambre|bocadillo|bocata|pizza|tortilla|croquetas?)\\b", "cost": 5, "chaos": 1, "twists": [], "example": "Dame de comer"},
@@ -129,7 +130,7 @@
  "arrivals": {"paloma": "Llegan %d palomas.", "gorrion": "Llegan %d gorriones.", "gato": "Llegan %d gatos.", "perro_beagle": "Llegan %d perros."},
  "text": {
   "nobody": "HILO-P3 · No encuentro a nadie que se llame así por el barrio.",
-  "done": {"sol": "Sale el sol.", "fiesta": "Empieza una fiesta en la plaza.", "rina": "Dos vecinos se están peleando cerca: el rombo azul del mapa.", "robo": "Alguien se prepara para robar cerca de ti.", "pareja": "Dos vecinos se miran de otra manera.", "guardia": "Viene una patrulla hacia aquí.", "coche": "Tienes un coche aparcado en la calle más cercana: el rombo azul del mapa.", "dinero": "Encuentras S 60 en el bolsillo.", "comida": "Ya no tienes hambre.", "salud": "Recuperas la salud y las fuerzas.", "veloz": "Corres más durante un minuto.", "gente": "La gente viene hacia aquí.", "sorpresa": "A ver qué te parece esto.", "vecino": "Viene hacia ti. Es el rombo azul del mapa."},
+  "done": {"sol": "Sale el sol.", "fiesta": "Empieza una fiesta en la plaza.", "rina": "Dos vecinos se están peleando cerca: el rombo azul del mapa.", "robo": "Alguien se prepara para robar cerca de ti.", "pareja": "Dos vecinos se miran de otra manera.", "guardia": "Viene una patrulla hacia aquí.", "moto": "Tienes una moto aparcada en la calle más cercana: el rombo azul del mapa.", "coche": "Tienes un coche aparcado en la calle más cercana: el rombo azul del mapa.", "dinero": "Encuentras S 60 en el bolsillo.", "comida": "Ya no tienes hambre.", "salud": "Recuperas la salud y las fuerzas.", "veloz": "Corres más durante un minuto.", "gente": "La gente viene hacia aquí.", "sorpresa": "A ver qué te parece esto.", "vecino": "Viene hacia ti. Es el rombo azul del mapa."},
   "thinking": "Déjame pensarlo…",
   "ai_failed": "HILO-P4 · La IA local no responde. Sigo funcionando con frases sencillas.",
   "ai_on": "La IA local (Ollama) puede interpretar tu frase. No sale de este ordenador.",

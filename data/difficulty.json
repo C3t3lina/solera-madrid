@@ -46,6 +46,15 @@
     "hit_ped_damage": 30,
     "vehicle_health": 140
   },
+  "moto": {
+    "mass": 250,
+    "engine_force": 860,
+    "brake_force": 5.5,
+    "handbrake_force": 7,
+    "max_steer": 0.6,
+    "top_speed_kmh": 122,
+    "side_hold": 8.5
+  },
   "wanted": {
     "max_level": 5,
     "decay_delay_seconds": 14,
@@ -55,7 +64,7 @@
     "peds_maintain_sight": true,
     "police_spawn_min_level": 2,
     "police_counts": [0, 0, 1, 2, 3, 4],
-    "police_car_min_level": 4,
+    "police_cars": [0, 0, 0, 1, 2, 3],
     "police_run_speed": 7.15,
     "police_damage": 10,
     "police_fire_interval": 0.72,
@@ -77,6 +86,22 @@
       "hack_visto": {"stars": 1, "unwitnessed_stars": 0},
       "favor": {"stars": 1, "unwitnessed_stars": 0}
     }
+  },
+  "pursuit": {
+    "cruise": 23,
+    "corner": 7.5,
+    "slow_down": 4.5,
+    "repath_seconds": 0.9,
+    "stop_distance": 9,
+    "block_seconds": 14,
+    "stuck_seconds": 2.0,
+    "back_seconds": 1.4,
+    "lost_seconds": 5,
+    "sight_range": 60,
+    "replace_seconds": 14,
+    "spawn_min": 45,
+    "spawn_max": 95,
+    "leave_distance": 45
   },
   "response": {
     "burst_window_seconds": 45,

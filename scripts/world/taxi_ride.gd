@@ -292,6 +292,8 @@ func _drop_arm() -> void:
 func _clear(at: Vector3) -> bool:
 	for node in get_tree().get_nodes_in_group("vehicle"):
 		var other := (node as Node3D).global_position
+		if node is SoleraMoto and (node as SoleraMoto).on_pavement():
+			continue
 		if node != car and Vector2(other.x - at.x, other.z - at.z).length() < rule("clear"):
 			return false
 	return true

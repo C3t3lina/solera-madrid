@@ -26,6 +26,10 @@
    "class": "sedan",
    "paint": "#15161A"
   },
+  "moto": {
+   "display_name": "Meseta Galga 500",
+   "class": "moto"
+  },
   "sanitarios": {
    "display_name": "Sanitarios de la Meseta",
    "class": "sedan",

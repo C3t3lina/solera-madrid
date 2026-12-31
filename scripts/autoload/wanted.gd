@@ -85,8 +85,13 @@ func police_count() -> int:
 	return int(counts[level])
 
 
+func police_cars() -> int:
+	var counts: Array = GameData.difficulty.get("wanted", {}).get("police_cars", [])
+	return int(counts[level]) if level >= 0 and level < counts.size() else 0
+
+
 func wants_police_car() -> bool:
-	return level >= int(GameData.num("wanted.police_car_min_level", 4))
+	return police_cars() > 0
 
 
 func _max_level() -> int:

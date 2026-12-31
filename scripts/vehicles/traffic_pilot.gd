@@ -33,6 +33,26 @@ func pace(position: Vector3, forward: Vector3, straight: float, corner: float, r
 	return corner if turning or bend else straight
 
 
+## Tope de velocidad de quien va con prisa: apura la recta y frena a tiempo para la esquina.
+func chase_pace(position: Vector3, forward: Vector3, straight: float, corner: float, slow_down: float) -> float:
+	if points.is_empty():
+		return straight
+	var here := points[index] - position
+	here.y = 0.0
+	var off := Vector3(forward.x, 0.0, forward.z).angle_to(here) if here.length() > 1.0 else 0.0
+	if off > 1.2:
+		return corner * 0.55
+	if off > 0.35:
+		return corner
+	if index + 1 >= points.size():
+		return straight
+	var next := points[index + 1] - points[index]
+	next.y = 0.0
+	if next.length() < 0.5 or here.length() < 0.5 or here.angle_to(next) < 0.3:
+		return straight
+	return minf(straight, sqrt(corner * corner + 2.0 * slow_down * maxf(0.0, here.length() - arrive_distance)))
+
+
 func command(position: Vector3, forward: Vector3) -> Dictionary:
 	advance(position)
 	if points.is_empty():

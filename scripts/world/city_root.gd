@@ -1,6 +1,7 @@
 extends Node3D
 
 const CAR_SCENE := preload("res://scenes/vehicles/car.tscn")
+const MOTO_SCENE := preload("res://scenes/vehicles/moto.tscn")
 const PED_SCENE := preload("res://scenes/npcs/pedestrian.tscn")
 const POLITICIAN_SCENE := preload("res://scenes/npcs/politician.tscn")
 const PLAYER_SCENE := preload("res://scenes/player/player.tscn")
@@ -209,6 +210,15 @@ func _population() -> void:
 			add_child(car)
 			index += 1
 		x += 28.0
+	index = 0
+	for spot: Array in GameData.city.get("motos", []):
+		var moto := MOTO_SCENE.instantiate() as SoleraMoto
+		moto.role = "parked"
+		moto.paint = colors[index % colors.size()]
+		moto.position = Vector3(float(spot[0]), 0.6, float(spot[1]))
+		moto.rotation.y = deg_to_rad(float(spot[2]))
+		add_child(moto)
+		index += 1
 	for loop in CityLayout.loops(GameData.city):
 		var points: PackedVector3Array = loop.points
 		var count := int(GameData.dig(GameData.street_life, "traffic.cars_per_loop"))

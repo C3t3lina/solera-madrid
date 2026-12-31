@@ -1,7 +1,12 @@
 extends Node
 
 var officers: Array = []
-var patrol: SoleraCar = null
+var pursuits: Array[Pursuit] = []
+var _car_wait := 0.0
+var _last_at := Vector3.ZERO
+var _last_velocity := Vector3.ZERO
+var _look := 0.0
+var _car_sees := false
 var _replace_wait := 0.0
 const POLICE_SCENE := preload("res://scenes/npcs/police.tscn")
 const CAR_SCENE := preload("res://scenes/vehicles/car.tscn")
@@ -13,9 +18,10 @@ func _process(delta: float) -> void:
 	if player == null:
 		return
 	_match_count(player, delta)
-	_match_car(player)
 	var in_transit := str(player.get("mode")) == "transit"
-	var seen := _player_seen(player) and not in_transit
+	_look_from_cars(player, delta)
+	var seen := (_car_sees or _player_seen(player)) and not in_transit
+	_match_cars(player, seen, delta)
 	var district := CityLayout.district_at(GameData.city, player.global_position.x, player.global_position.z)
 	Wanted.note_place(str(district.get("id", "")), in_transit, seen, delta)
 
@@ -55,22 +61,127 @@ func _roster() -> Dictionary:
 	return response.roster()
 
 
-func _match_car(player: Node3D) -> void:
-	if not Wanted.wants_police_car():
-		if patrol != null and is_instance_valid(patrol) and patrol.driver == null:
-			patrol.queue_free()
-			patrol = null
+## Tantas patrullas como pida el nivel. La primera te sigue y las demás te cortan el paso.
+func _match_cars(player: Node3D, seen: bool, delta: float) -> void:
+	_car_wait = maxf(0.0, _car_wait - delta)
+	var graph := _graph()
+	if graph == null:
 		return
-	if patrol != null and is_instance_valid(patrol):
-		if patrol.driver == null and not patrol.wrecked:
-			patrol.pursue(player.global_position)
+	if seen or _last_at == Vector3.ZERO:
+		_last_at = player.global_position
+		_last_velocity = _velocity_of(player)
+	var before := pursuits.size()
+	pursuits = pursuits.filter(func(one: Pursuit) -> bool: return is_instance_valid(one.car) and not one.car.wrecked and one.car.driver == null)
+	if pursuits.size() < before:
+		_car_wait = GameData.num("pursuit.replace_seconds", 14.0)
+	var wanted_cars := Wanted.police_cars()
+	for i in range(pursuits.size() - 1, -1, -1):
+		var place := pursuits[i].car.global_position
+		if pursuits[i].is_lost() and (not _in_view(place) or place.distance_to(player.global_position) > GameData.num("pursuit.spawn_min", 45.0)):
+			pursuits[i].car.queue_free()
+			pursuits.remove_at(i)
+	for i in range(pursuits.size() - 1, -1, -1):
+		if i < wanted_cars:
+			continue
+		# Se acabó: apaga la sirena y se va cuando no la tienes delante.
+		var spare := pursuits[i].car
+		if spare.on_call:
+			spare.on_call = false
+			spare.park()
+		if spare.global_position.distance_to(player.global_position) > GameData.num("pursuit.leave_distance", 45.0):
+			spare.queue_free()
+			pursuits.remove_at(i)
+	if pursuits.size() < wanted_cars and _car_wait <= 0.0:
+		_send_car(player, graph)
+	var chase := {"at": _last_at, "velocity": _last_velocity, "seen": seen, "driving": str(player.get("mode")) == "driving"}
+	for i in mini(wanted_cars, pursuits.size()):
+		var one := pursuits[i]
+		one.car.on_call = true
+		one.task = "seguir" if i == 0 else "cortar"
+		one.tick(delta, graph, chase, pursuits.filter(func(other: Pursuit) -> bool: return other != one and other.post != Pursuit.NONE).map(func(other: Pursuit) -> Vector3: return other.post))
+
+
+func _send_car(player: Node3D, graph: RoadGraph) -> void:
+	var at := _car_point(player, graph)
+	if at == Vector3.INF:
 		return
-	patrol = CAR_SCENE.instantiate()
-	patrol.role = "police"
-	patrol.model_id = "guardia"
-	patrol.paint = Color(0.9, 0.9, 0.92)
-	patrol.position = _spawn_point(player) + Vector3(0, 0.8, 0)
-	get_parent().add_child(patrol)
+	var car := CAR_SCENE.instantiate() as SoleraCar
+	car.role = "police"
+	car.model_id = "guardia"
+	car.paint = Color(0.9, 0.9, 0.92)
+	car.position = at + Vector3(0, 0.5, 0)
+	# Nace mirando hacia donde va: la primera, a por ti; las demás, a su cruce.
+	var goal := _last_at
+	if not pursuits.is_empty():
+		var post := Pursuit.intercept(graph, at, _last_at, _last_velocity, [])
+		goal = post if post != Pursuit.NONE else goal
+	var way := Pursuit.route(graph, at, goal, Vector3.INF)
+	var ahead := way[0] - at
+	if Vector2(ahead.x, ahead.z).length() < 1.0 and way.size() > 1:
+		ahead = way[1] - at
+	car.rotation.y = atan2(-ahead.x, -ahead.z)
+	get_parent().add_child(car)
+	pursuits.append(Pursuit.new(car, "seguir"))
+	# De una en una, para que no aparezcan todas a la vez.
+	_car_wait = 2.5
+
+
+## Un punto de la calzada lejos, sin coches encima y, si puede ser, tapado por algún edificio.
+func _car_point(player: Node3D, graph: RoadGraph) -> Vector3:
+	var best := Vector3.INF
+	var best_score := -INF
+	for node in graph.nodes:
+		var gap := Vector2(node.x - player.global_position.x, node.z - player.global_position.z).length()
+		if gap < GameData.num("pursuit.spawn_min", 45.0) or gap > GameData.num("pursuit.spawn_max", 95.0):
+			continue
+		if get_tree().get_nodes_in_group("vehicle").any(func(other: Node) -> bool: return (other as Node3D).global_position.distance_to(node) < 8.0):
+			continue
+		var score := randf() * 20.0
+		if not _in_view(node):
+			score += 60.0
+		if score > best_score:
+			best_score = score
+			best = node
+	return best
+
+
+func _in_view(at: Vector3) -> bool:
+	var view := get_viewport().get_camera_3d()
+	if view == null or not view.is_position_in_frustum(at + Vector3.UP):
+		return false
+	return view.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(view.global_position, at + Vector3.UP, Layers.WORLD)).is_empty()
+
+
+func _look_from_cars(player: Node3D, delta: float) -> void:
+	_look -= delta
+	if _look > 0.0:
+		return
+	_look = 0.2
+	_car_sees = false
+	if Hilo.covers_player():
+		return
+	var reach := GameData.num("pursuit.sight_range", 60.0) * (0.4 if Hilo.blackout_active() else 1.0)
+	var chest := player.global_position + Vector3.UP * 1.1
+	if str(player.get("mode")) == "driving" and is_instance_valid(player.get("car")):
+		chest = player.car.global_position + Vector3.UP * 1.1
+	for one in pursuits:
+		if not is_instance_valid(one.car) or not one.car.on_call or one.car.global_position.distance_to(chest) > reach:
+			continue
+		var eyes := one.car.global_position + Vector3.UP * 1.3
+		if player.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(eyes, chest, Layers.WORLD)).is_empty():
+			_car_sees = true
+			return
+
+
+func _velocity_of(player: Node3D) -> Vector3:
+	if str(player.get("mode")) == "driving" and is_instance_valid(player.get("car")):
+		return player.car.linear_velocity
+	return player.velocity if player is CharacterBody3D else Vector3.ZERO
+
+
+func _graph() -> RoadGraph:
+	var city := get_tree().get_first_node_in_group("city")
+	return city.get_meta("road_graph") if city != null and city.has_meta("road_graph") else null
 
 
 func _spawn_point(player: Node3D) -> Vector3:

@@ -8,6 +8,16 @@ static func steer_radians(input: float, kmh: float, handbrake: bool, max_steer: 
 	return clampf(input, -1.0, 1.0) * max_steer * speed_scale * slide
 
 
+## En moto el giro lo limita lo que puedes tumbar: `hold` es la aceleración lateral que aguantan las ruedas.
+static func bike_steer(input: float, speed: float, base: float, max_steer: float, hold: float) -> float:
+	return clampf(input, -1.0, 1.0) * minf(max_steer, atan(base * hold / maxf(speed * speed, 1.0)))
+
+
+## Cuánto se tumba la moto para compensar el giro.
+static func bike_lean(speed: float, yaw_rate: float) -> float:
+	return clampf(atan(speed * yaw_rate / 9.8), -0.82, 0.82)
+
+
 static func brake_lights(brake_input: float, handbrake: bool) -> bool:
 	return handbrake or brake_input > 0.12
 

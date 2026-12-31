@@ -58,14 +58,26 @@ func nearest(point: Vector3) -> int:
 	return best
 
 
-func path(start: Vector3, goal: Vector3) -> PackedVector3Array:
+## Con `avoid`, busca un camino que no pase a menos de `gap` metros de ese punto, si lo hay.
+func path(start: Vector3, goal: Vector3, avoid: Vector3 = Vector3.INF, gap: float = 0.0) -> PackedVector3Array:
 	var out := PackedVector3Array()
 	if nodes.is_empty():
 		out.append(goal)
 		return out
 	var from_id := nearest(start)
 	var to_id := nearest(goal)
-	for id in _astar(from_id, to_id):
+	var ids: Array = []
+	if avoid != Vector3.INF:
+		var shut := {}
+		for i in nodes.size():
+			if i != from_id and i != to_id and nodes[i].distance_to(avoid) < gap:
+				shut[i] = true
+		ids = _astar(from_id, to_id, shut)
+		if ids.size() == 1 and from_id != to_id:
+			ids = []
+	if ids.is_empty():
+		ids = _astar(from_id, to_id)
+	for id in ids:
 		out.append(nodes[id])
 	out.append(goal)
 	return out
@@ -87,7 +99,7 @@ func _link(a: int, b: int) -> void:
 		edges[b].append(a)
 
 
-func _astar(from_id: int, to_id: int) -> Array:
+func _astar(from_id: int, to_id: int, shut: Dictionary = {}) -> Array:
 	var frontier: Array = [from_id]
 	var came := Dictionary()
 	var score := Dictionary()
@@ -107,6 +119,8 @@ func _astar(from_id: int, to_id: int) -> Array:
 		frontier.erase(current)
 		var neighbors: Array = edges[current]
 		for neighbor in neighbors:
+			if shut.has(neighbor):
+				continue
 			var step := float(score.get(current, INF)) + nodes[current].distance_to(nodes[int(neighbor)])
 			if step < float(score.get(neighbor, INF)):
 				came[neighbor] = current

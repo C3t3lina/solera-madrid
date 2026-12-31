@@ -10,6 +10,13 @@ var _people_wait := 0.0
 var _blocked := false
 var _queued := 0.0
 var ai_active := false
+## Segundos que le quedan dando marcha atrás.
+var backing := 0.0
+## La patrulla está de servicio: suena la sirena aunque esté parada cortando la calle.
+var on_call := false
+var _u_turn := 0.0
+## Media anchura y media longitud de la carrocería.
+var half_size := Vector2(0.95, 2.25)
 ## Tope de velocidad del piloto en m/s. Lo baja quien necesita pararse en un sitio.
 var cruise := INF
 var wrecked := false
@@ -27,7 +34,7 @@ func _ready() -> void:
 		add_to_group("mission_vehicle")
 	collision_layer = Layers.VEHICLE
 	collision_mask = Layers.WORLD | Layers.VEHICLE | Layers.CHARACTER | Layers.PLAYER
-	mass = GameData.num("vehicle.mass", 1400.0)
+	mass = tune("mass", 1400.0)
 	contact_monitor = true
 	max_contacts_reported = 8
 	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
@@ -41,6 +48,11 @@ func _ready() -> void:
 	_build_camera()
 
 
+## Cifra de manejo. La moto tiene las suyas en "moto" de difficulty.json.
+func tune(key: String, fallback: float) -> float:
+	return GameData.num("vehicle." + key, fallback)
+
+
 func can_enter(actor: Node3D) -> bool:
 	if driver != null or wrecked:
 		return false
@@ -50,7 +62,7 @@ func can_enter(actor: Node3D) -> bool:
 ## Metros hasta la chapa, no hasta el centro: junto al morro también estás al lado.
 func gap_to(at: Vector3) -> float:
 	var here := to_local(at)
-	return Vector2(maxf(0.0, absf(here.x) - 0.95), maxf(0.0, absf(here.z) - 2.25)).length()
+	return Vector2(maxf(0.0, absf(here.x) - half_size.x), maxf(0.0, absf(here.z) - half_size.y)).length()
 
 
 func enter(actor: Node) -> bool:
@@ -65,7 +77,7 @@ func enter(actor: Node) -> bool:
 
 
 func leave() -> Vector3:
-	var door := global_position + global_transform.basis.x * 1.9 + Vector3(0, 0.2, 0)
+	var door := global_position + global_transform.basis.x * (half_size.x + 0.95) + Vector3(0, 0.2, 0)
 	driver = null
 	engine_force = 0.0
 	brake = 6.0
@@ -87,19 +99,19 @@ func activate_ai(points: PackedVector3Array, start_index: int = 0) -> void:
 func park() -> void:
 	ai_active = false
 	engine_force = 0.0
-	brake = GameData.num("vehicle.brake_force", 16.0)
+	brake = tune("brake_force", 16.0)
 
 
-func pursue(target: Vector3) -> void:
+## Persecución: ruta por las calles, por la derecha.
+func follow_route(points: PackedVector3Array) -> void:
 	if pilot == null:
 		pilot = TrafficPilot.new()
-	var ahead := global_position.lerp(target, 0.65)
-	ahead.y = global_position.y
-	var pts := PackedVector3Array()
-	pts.append(ahead)
-	pilot.set_points(pts)
+		pilot.offset = -1.6
+		pilot.arrive_distance = 6.0
+	pilot.set_points(points)
 	ai_active = true
 	can_sleep = false
+	sleeping = false
 
 
 func _physics_process(delta: float) -> void:
@@ -117,16 +129,35 @@ func _physics_process(delta: float) -> void:
 		return
 	if driver != null:
 		_drive_player()
+	elif ai_active and backing > 0.0:
+		backing -= delta
+		_apply_drive(-clampf(pilot.command(global_position, -global_transform.basis.z).steering * 2.0, -1.0, 1.0) if pilot != null else 0.0, -0.55, 0.0, false)
 	elif ai_active and pilot != null:
 		var forward := -global_transform.basis.z
 		var cmd := pilot.command(global_position, forward)
+		if role == "police" and not pilot.points.is_empty():
+			# El objetivo queda detrás: volante a tope para dar la vuelta dentro de la calle.
+			var to := pilot.points[pilot.index] - global_position
+			if forward.dot(to) < 0.0 and to.length() < 13.0 and pilot.index + 1 < pilot.points.size():
+				# Se ha pasado el punto por poco: al siguiente, sin dar vueltas en redondo.
+				pilot.index += 1
+			elif forward.dot(to) < 0.0:
+				cmd["steering"] = 1.0 if forward.cross(to).y > 0.0 else -1.0
+				# Y si no cabe, maniobra: un poco adelante, un poco atrás.
+				_u_turn += delta
+				if _u_turn > 1.5 and linear_velocity.length() < 6.0:
+					_u_turn = 0.0
+					backing = 1.3
+			else:
+				_u_turn = 0.0
 		_people_wait -= delta
 		if _people_wait <= 0.0:
 			_people_wait = 0.2
 			_people = _people_near()
 		var phase := TrafficRules.phase(float(Time.get_ticks_msec()) / 1000.0)
 		var signals: Array = GameData.city.get("signals", [])
-		if TrafficRules.holds_for_light(global_position, forward, phase, signals) or TrafficRules.person_ahead(global_position, forward, _people):
+		# Con la sirena puesta no se para en rojo, pero sí por la gente.
+		if role != "police" and TrafficRules.holds_for_light(global_position, forward, phase, signals) or TrafficRules.person_ahead(global_position, forward, _people):
 			cmd["throttle"] = 0.0
 			cmd["brake"] = 1.0
 		var speed := linear_velocity.length()
@@ -134,12 +165,14 @@ func _physics_process(delta: float) -> void:
 		if role == "traffic":
 			var rules: Dictionary = GameData.street_life.get("traffic", {})
 			limit = minf(cruise, pilot.pace(global_position, forward, float(rules.cruise), float(rules.corner), float(rules.corner_distance)))
+		elif role == "police":
+			limit = minf(cruise, pilot.chase_pace(global_position, forward, GameData.num("pursuit.cruise", 23.0), GameData.num("pursuit.corner", 8.5), GameData.num("pursuit.slow_down", 5.0)))
 		if role in ["traffic", "service"] and _queue(forward, speed, delta):
 			cmd["throttle"] = 0.0
 			cmd["brake"] = 1.0
 		if speed > limit:
 			cmd["throttle"] = 0.0
-			cmd["brake"] = maxf(float(cmd.brake), clampf((speed - limit) * 0.5, 0.0, 1.0))
+			cmd["brake"] = maxf(float(cmd.brake), clampf((speed - limit) * 0.5, 0.0, 2.2 if role == "police" else 1.0))
 		_apply_drive(float(cmd.steering), float(cmd.throttle), float(cmd.brake), false)
 	else:
 		engine_force = 0.0
@@ -193,17 +226,21 @@ func _update_audio() -> void:
 		engine_audio.volume_db = -5.0 if driver != null else -18.0
 		engine_audio.pitch_scale = clampf(0.8 + kmh / 85.0, 0.75, 2.2)
 	if siren_audio:
-		var active := role == "police" and (ai_active or driver != null)
+		var active := role == "police" and (ai_active or on_call or driver != null)
 		siren_audio.volume_db = -2.0 if active else -80.0
 	var speed := linear_velocity.length()
 	if driver != null and _prev_speed - speed > GameData.num("vehicle.crash_speed_threshold", 9.0):
 		var impact := _prev_speed - speed
 		hull -= impact * 3.0
-		if driver.has_method("apply_damage"):
-			driver.apply_damage((impact - GameData.num("vehicle.crash_speed_threshold", 9.0)) * GameData.num("vehicle.crash_damage_factor", 5.0))
+		_crash(impact)
 		if hull <= 0.0:
 			_wreck()
 	_prev_speed = speed
+
+
+func _crash(impact: float) -> void:
+	if driver.has_method("apply_damage"):
+		driver.apply_damage((impact - GameData.num("vehicle.crash_speed_threshold", 9.0)) * GameData.num("vehicle.crash_damage_factor", 5.0))
 
 
 func _drive_player() -> void:
@@ -223,19 +260,23 @@ func _drive_player() -> void:
 
 func _apply_drive(steer_input: float, throttle: float, brake_input: float, handbrake: bool) -> void:
 	var kmh := linear_velocity.length() * 3.6
-	var top := GameData.num("vehicle.top_speed_kmh", 104.0)
-	steering = DriveFeel.steer_radians(steer_input, kmh, handbrake, GameData.num("vehicle.max_steer", 0.52))
+	var top := tune("top_speed_kmh", 104.0)
+	steering = _steer(steer_input, kmh, handbrake)
 	# En Godot el motor positivo empuja hacia +Z. El morro del coche mira a -Z.
 	if throttle >= 0.0 and kmh >= top:
 		engine_force = 0.0
 	else:
-		engine_force = -throttle * GameData.num("vehicle.engine_force", 4300.0)
-	brake = brake_input * GameData.num("vehicle.brake_force", 16.0)
+		engine_force = -throttle * tune("engine_force", 4300.0)
+	brake = brake_input * tune("brake_force", 16.0)
 	if handbrake:
-		brake = maxf(brake, GameData.num("vehicle.handbrake_force", 28.0))
+		brake = maxf(brake, tune("handbrake_force", 28.0))
 	_set_grip(handbrake)
 	_set_brake_lights(DriveFeel.brake_lights(brake_input, handbrake))
 	_pull_camera(kmh)
+
+
+func _steer(input: float, kmh: float, handbrake: bool) -> float:
+	return DriveFeel.steer_radians(input, kmh, handbrake, tune("max_steer", 0.52))
 
 
 func _ram_characters() -> void:
@@ -380,6 +421,7 @@ func _build_lights() -> void:
 		spot.light_color = Color(1.0, 0.95, 0.82)
 		spot.shadow_enabled = false
 		spot.light_energy = 0.0
+		spot.light_specular = 0.25 # Con el suelo mojado quemaba la imagen.
 		spot.visible = false
 		spot.set_meta("night_energy", 6.0)
 		spot.add_to_group("night_light")

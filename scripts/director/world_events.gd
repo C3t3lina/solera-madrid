@@ -73,6 +73,8 @@ func run(id: String, params: Dictionary) -> bool:
 		"guardia":
 			var threat := get_tree().get_first_node_in_group("threat") as Threat
 			return threat != null and threat.come_here(player.global_position)
+		"moto":
+			return _park_car(player, true)
 		"coche":
 			return _park_car(player)
 		"dinero":
@@ -131,15 +133,15 @@ func _process(delta: float) -> void:
 
 
 ## Deja un coche libre junto al bordillo más cercano.
-func _park_car(player: Node3D) -> bool:
+func _park_car(player: Node3D, bike: bool = false) -> bool:
 	var plan := TaxiRide.plan(player.global_position, GameData.city, 20.0, 70.0, true)
 	if plan.is_empty():
 		return false
 	for shift: float in [0.0, 7.0, -7.0, 14.0, -14.0]:
 		var at: Vector3 = plan.base + plan.heading * (float(plan.here) + shift) + plan.kerb * float(plan.side)
-		if get_tree().get_nodes_in_group("vehicle").any(func(node: Node) -> bool: return (node as Node3D).global_position.distance_to(at) < 6.0):
+		if get_tree().get_nodes_in_group("vehicle").any(func(node: Node) -> bool: return not (node is SoleraMoto and node.on_pavement()) and (node as Node3D).global_position.distance_to(at) < 6.0):
 			continue
-		var car := (load("res://scenes/vehicles/car.tscn") as PackedScene).instantiate() as SoleraCar
+		var car := (load("res://scenes/vehicles/%s.tscn" % ("moto" if bike else "car")) as PackedScene).instantiate() as SoleraCar
 		car.model_id = "berlina"
 		car.role = "gift"
 		car.paint = Color.from_hsv(randf(), 0.5, 0.6)

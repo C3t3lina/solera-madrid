@@ -94,6 +94,10 @@ func _physics_process(delta: float) -> void:
 	if mode == "driving":
 		if car == null or not is_instance_valid(car):
 			force_exit()
+		if car != null:
+			# Tu sitio es el del coche: la Guardia, los testigos y el mapa te buscan donde vas.
+			global_position = car.global_position
+			velocity = car.linear_velocity
 		if Input.is_action_just_pressed("interact"):
 			_exit_car(false)
 		return
@@ -416,7 +420,7 @@ func interact_hint() -> String:
 		return "E  Subir al taxi"
 	var beside := _car_beside()
 	if beside != null and _is_mine(beside):
-		return "E  Subir al coche"
+		return "E  Subir a la moto" if _car_beside() is SoleraMoto else "E  Subir al coche"
 	if _nearest_pet() != null:
 		return "E  " + GameData.t("pet")
 	var waiting := _nearest_talk(2.4)
@@ -448,7 +452,7 @@ func interact_hint() -> String:
 	if _near_marker("piso", 3.4):
 		return "E  Descansar"
 	if beside != null and not _someone_waits():
-		return "E  Robar el coche"
+		return "E  Robar la moto" if _car_beside() is SoleraMoto else "E  Robar el coche"
 	var person := _nearest_talk(2.4)
 	if person != null:
 		Bonds.focus_id = str(person.get("character_id"))
@@ -586,6 +590,7 @@ func _exit_car(bailed: bool) -> void:
 	var speed := car.linear_velocity.length()
 	var door := car.leave()
 	global_position = door
+	velocity = Vector3.ZERO
 	car = null
 	mode = "foot"
 	visible = true
@@ -853,10 +858,15 @@ func _build_body() -> void:
 	shape.shape = capsule
 	shape.position = Vector3(0, 0.85, 0)
 	add_child(shape)
-	var palette := {"outfit": "men_casual2", "shirt": "#c46b4a", "pants": "#2a2e38", "suit": "#c46b4a", "skin": "#d7a27a", "hair": "#241810"}
-	var body := Humanoid.build(CharacterModels.dress(palette, "player"), 1.78)
+	var body := build_double()
 	add_child(body)
 	Humanoid.play_locomotion(body, 0.0, false)
+
+
+## Un cuerpo igual que el tuyo, con la ropa que lleves. Lo usa la moto para que se te vea encima.
+func build_double() -> Node3D:
+	var palette := {"suit": "#1d3558"} if _wearing == "police" else {"outfit": "men_casual2", "shirt": "#c46b4a", "pants": "#2a2e38", "suit": "#c46b4a", "skin": "#d7a27a", "hair": "#241810"}
+	return Humanoid.build(CharacterModels.dress(palette, _wearing), 1.78)
 
 
 ## Cambia de ropa: el uniforme de la Guardia o la de calle.
@@ -869,8 +879,7 @@ func wear(cast_role: String) -> void:
 	if old != null:
 		remove_child(old)
 		old.queue_free()
-	var palette := {"suit": "#1d3558"} if cast_role == "police" else {"outfit": "men_casual2", "shirt": "#c46b4a", "pants": "#2a2e38", "suit": "#c46b4a", "skin": "#d7a27a", "hair": "#241810"}
-	var body := Humanoid.build(CharacterModels.dress(palette, cast_role), 1.78)
+	var body := build_double()
 	add_child(body)
 	body.rotation.y = turn
 	Humanoid.play_locomotion(body, 0.0, false)

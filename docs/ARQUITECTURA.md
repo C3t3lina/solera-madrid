@@ -262,6 +262,23 @@ Las mallas son diseño propio y salen de `tools/make_vehicles.py` (numpy y Pillo
 - Al cargar partida el tiempo empieza despejado.
 - Capturas: `tools/capture_fase18.tscn -- <carpeta> <preset> [vista]`.
 
+## Motos
+
+- `SoleraMoto` hereda de `SoleraCar`: entrar, robar, choques, testigos y sonido funcionan igual. Sus cifras están en `moto` de `data/difficulty.json`; lo que no aparece ahí sale de `vehicle`.
+- Por dentro lleva cuatro ruedas muy juntas y un par que la mantiene en pie. Lo que se tumba en las curvas es la malla (`MotoModel.lean`).
+- `MotoModel` hace la moto entera por código, sin archivos de otros. `RidePose` coloca encima a quien conduce: cadera, manos, pies y casco.
+- Dónde hay motos aparcadas: `motos` en `data/city_layout.json` (`[x, z, grados]`). En la acera no quitan sitio a taxis ni a coches pedidos. A HILO se le puede pedir «dame una moto».
+- Al conducir, la posición del jugador es la del vehículo. Antes se quedaba donde subió y la Guardia lo buscaba allí.
+
+## Persecuciones
+
+- `Wanted.police_cars()` dice cuántas patrullas salen (`wanted.police_cars`, una cifra por nivel).
+- `Pursuit` lleva cada patrulla. La primera sigue; las demás buscan con `intercept()` un cruce por delante y van rodeando la manzana (`RoadGraph.path` con `avoid`). Al llegar cruzan el coche y esperan.
+- Si nadie te ve, van a donde se te vio por última vez y registran los cruces de alrededor. No saben dónde estás.
+- Con sirena no paran en los semáforos, pero sí ante la gente. Si vas a pie se quedan a unos metros y te detienen los agentes.
+- Atascadas dan marcha atrás; si no salen, el director las cambia por otra. Ajustes en `pursuit` de `data/difficulty.json`.
+- Capturas: `tools/capture_moto.tscn` y `tools/capture_fase19.tscn`.
+
 ## Árboles
 
 - `TreeKit` planta plátanos, olivos y encinas. Cada forma tiene versión de cerca (`_n`) y de lejos (`_f`), que cambian por distancia.
