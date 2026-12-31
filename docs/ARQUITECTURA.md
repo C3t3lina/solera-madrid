@@ -320,6 +320,13 @@ Las mallas son diseño propio y salen de `tools/make_vehicles.py` (numpy y Pillo
 - En cada perfil, `cloud_steps` es la finura de las nubes (0 las quita), `lamp_shadows` cuántas luces cercanas dan sombra y `detail` la calidad de sombras y luz indirecta.
 - La celda de SDFGI es de 0,2 m. Con 0,55 m, el pie de los muros y las caras en sombra salían negros.
 
+## El campo
+
+- `scripts/world/meadow.gd` pone la hierba, el matorral, las piedras y las lomas de fuera del mapa.
+- La hierba va en tres anillos de parcelas que siguen a la cámara. `meadow` en cada perfil de gráficos es la densidad; en Bajo y móvil no hay.
+- Dónde crece lo dice `assets/textures/ground/prado.png`. Si cambia el trazado de la ciudad, hay que rehacerlo: `godot --headless --path . -s tools/bake_ground_mask.gd`.
+- Las lomas son decorado: el suelo que se pisa acaba en el borde del mapa.
+
 ## Golpes
 
 - `SoleraCar._integrate_forces()` mira si el vehículo pierde velocidad de golpe con algo tocando la carrocería y llama a `take_hit()`. Rozar a una persona o los bajos no cuenta.

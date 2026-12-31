@@ -7,6 +7,7 @@ func run(tree: SceneTree) -> Array:
 	_music(out)
 	_vehicles(tree, out)
 	_pavement(out)
+	_meadow(tree, out)
 	await _buildings(tree, out)
 	return out
 
@@ -129,3 +130,35 @@ func _pavement(out: Array) -> void:
 	var planted := Lawn.new().plant(yard, Rect2(0, 0, 30, 30), 0.0, 2.0, null, 1)
 	_check(out, "hierba_plantada", planted > 1500 and yard.get_child_count() == 9, "%d %d" % [planted, yard.get_child_count()])
 	yard.free()
+
+
+## Hierba en el campo y nunca en la calle, la plaza ni el zoco. Si falla, repetir tools/bake_ground_mask.gd.
+func _meadow(tree: SceneTree, out: Array) -> void:
+	var mats := MaterialLibrary.new()
+	mats.setup()
+	var meadow := Meadow.new()
+	meadow.setup(mats, TreeKit.new(mats.bark))
+	tree.root.add_child(meadow)
+	var stray: Array = []
+	for road: Dictionary in GameData.city.roads:
+		for i in range(1, road.points.size()):
+			var a := Vector2(road.points[i - 1][0], road.points[i - 1][1])
+			var b := Vector2(road.points[i][0], road.points[i][1])
+			for step in 20: # Sin el último punto: ahí acaba el asfalto y empieza el campo.
+				if meadow.open_at(a.lerp(b, step / 20.0)):
+					stray.append(road.id)
+	for spot: Vector2 in [Vector2(-30, 40), Vector2(150, 0), Vector2(165, 0), Vector2(-80, 263), Vector2(-80, 290), Vector2(-186, 20)]:
+		if meadow.open_at(spot):
+			stray.append(spot)
+	_check(out, "sin_hierba_en_la_calle", stray.is_empty(), str(stray))
+	_check(out, "hierba_en_el_campo", [Vector2(-230, 30), Vector2(-260, -180), Vector2(120, 260), Vector2(-240, 200)].all(func(at: Vector2) -> bool: return meadow.open_at(at)))
+	meadow._grow(0.35)
+	var wild := meadow.follow(Vector2i(floori(-240 / Meadow.CELL), floori(200 / Meadow.CELL)))
+	var town := meadow.follow(Vector2i(floori(-30 / Meadow.CELL), floori(40 / Meadow.CELL)))
+	_check(out, "la_hierba_sigue_a_la_camara", wild > 100 and town < wild / 3, "%d %d" % [wild, town])
+	meadow._grow(0.0)
+	_check(out, "en_bajo_no_hay_prado", meadow._rings.is_empty() and meadow._bushes.all(func(node: Node3D) -> bool: return not node.visible))
+	_check(out, "lomas_y_olivares", meadow.get_node_or_null("Lomas") != null and meadow.find_children("Olivar*", "MultiMeshInstance3D", true, false).size() > 8)
+	var bodies := meadow.find_children("*", "StaticBody3D", true, false)
+	_check(out, "piedras_que_se_notan", bodies.size() > 5 and bodies.all(func(body: StaticBody3D) -> bool: return body.collision_layer == Layers.TRUNK))
+	meadow.free()

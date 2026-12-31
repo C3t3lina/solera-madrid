@@ -43,7 +43,7 @@ func setup() -> void:
 	plaza.set_shader_parameter("puddles", 0.8)
 	grass = _pbr("res://assets/textures/grass", Color(0.28, 0.42, 0.22), 0.95)
 	lawn = _turf(0.12)
-	field = _turf(0.72)
+	field = _turf(0.52)
 	tuft = _tuft(Color(0.2, 0.3, 0.1), Color(0.42, 0.56, 0.22))
 	tuft_dry = _tuft(Color(0.36, 0.33, 0.18), Color(0.72, 0.64, 0.38))
 	bark = _pbr("res://assets/textures/bark", Color(0.35, 0.24, 0.16), 0.9)

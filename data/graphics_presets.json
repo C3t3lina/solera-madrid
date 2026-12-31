@@ -24,7 +24,8 @@
       "shadow_distance": 0,
       "cloud_steps": 0,
       "lamp_shadows": 0,
-      "detail": 0
+      "detail": 0,
+      "meadow": 0
     },
     "medio": {
       "label": "Medio",
@@ -48,7 +49,8 @@
       "shadow_distance": 70,
       "cloud_steps": 10,
       "lamp_shadows": 0,
-      "detail": 1
+      "detail": 1,
+      "meadow": 0.35
     },
     "alto": {
       "label": "Alto",
@@ -77,7 +79,8 @@
       "shadow_distance": 130,
       "cloud_steps": 18,
       "lamp_shadows": 0,
-      "detail": 2
+      "detail": 2,
+      "meadow": 0.7
     },
     "ultra": {
       "label": "Ultra",
@@ -106,7 +109,8 @@
       "shadow_distance": 180,
       "cloud_steps": 26,
       "lamp_shadows": 3,
-      "detail": 3
+      "detail": 3,
+      "meadow": 1.0
     },
     "cine": {
       "label": "Cine",
@@ -135,7 +139,8 @@
       "shadow_distance": 260,
       "cloud_steps": 44,
       "lamp_shadows": 8,
-      "detail": 4
+      "detail": 4,
+      "meadow": 1.6
     },
     "mobile": {
       "label": "Móvil",
@@ -158,7 +163,8 @@
       "shadow_distance": 55,
       "cloud_steps": 0,
       "lamp_shadows": 0,
-      "detail": 0
+      "detail": 0,
+      "meadow": 0
     }
   }
 }
