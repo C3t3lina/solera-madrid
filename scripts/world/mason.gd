@@ -22,6 +22,32 @@ func box(at: Vector3, size: Vector3, mat: Material, turn: float = 0.0) -> void:
 	_add(mesh, Transform3D(Basis(Vector3.UP, turn), at + Vector3.UP * size.y * 0.5), mat)
 
 
+## Barra entre dos puntos, de sección cuadrada.
+func bar(a: Vector3, b: Vector3, thick: float, mat: Material) -> void:
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3(thick, a.distance_to(b), thick)
+	_add(mesh, Transform3D(Basis(Quaternion(Vector3.UP, (b - a).normalized())), (a + b) * 0.5), mat)
+
+
+## Repite un módulo sin volver a levantarlo pieza a pieza: `make` recibe un Mason vacío.
+func repeat(make: Callable, poses: Array) -> void:
+	var module := Mason.new()
+	make.call(module)
+	for mat: Material in module._parts:
+		var mesh := (module._parts[mat] as SurfaceTool).commit()
+		for pose: Transform3D in poses:
+			_tool(mat).append_from(mesh, 0, pose)
+
+
+## Arco de dovelas alternas. `sweep` mayor que PI lo cierra en herradura.
+func striped_arch(center: Vector3, half: float, spring: float, thick: float, depth: float, one: Material, two: Material, sweep: float = PI, count: int = 13) -> void:
+	for i in count:
+		var a := PI * 0.5 - sweep * 0.5 + sweep * (i + 0.5) / count
+		var mesh := BoxMesh.new()
+		mesh.size = Vector3(thick, sweep * (half + thick * 0.5) / count * 1.03, depth)
+		_add(mesh, Transform3D(Basis(Vector3.BACK, a), center + Vector3(cos(a) * (half + thick * 0.5), spring + sin(a) * (half + thick * 0.5), 0)), one if i % 2 == 0 else two)
+
+
 func column(at: Vector3, bottom: float, top: float, height: float, mat: Material, sides: int = 16) -> void:
 	var mesh := CylinderMesh.new()
 	mesh.bottom_radius = bottom

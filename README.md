@@ -77,6 +77,7 @@ Stick izquierdo mover, stick derecho cámara, **A** saltar, **X** interactuar, *
 - Chubascos que llegan solos: el suelo se moja, se forman charcos, los coches agarran menos y se seca poco a poco.
 - Motos: aparcadas en la acera y circulando entre el tráfico, se tumban en las curvas, se te ve conduciendo con casco y un choque fuerte te tira.
 - Rincones de Madrid: Puerta de Alcalá, templo egipcio con estanque, Casa del Reloj con campanadas y fuegos, churrería y taxis blancos con franja roja.
+- Monumentos de toda España alrededor de la ciudad: acueducto y alcázar de Segovia, murallas de Ávila, Giralda, Torre del Oro, arcos de la Mezquita, Torre de Hércules, molinos que giran, hórreo y barraca, unidos por caminos entre olivos y cipreses.
 - Los golpes se ven: abolladuras donde pega, faros rotos, matrículas que se caen y humo cuando el motor está tocado.
 - Persecuciones con hasta tres patrullas: una te sigue y las otras rodean la manzana para cortarte el paso.
 - Rótulos de neón en las tiendas abiertas, que se encienden de noche y cuando la lluvia oscurece la tarde.

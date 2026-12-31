@@ -20,6 +20,7 @@ func build(parent: Node3D) -> void:
 	MadridKit.new(mats).build(parent, city)
 	_fountain(parent)
 	_trees(parent)
+	Countryside.new(mats).build(parent, city.get("countryside", {}), _grove())
 	_lamps(parent)
 	_markings(parent)
 	_signs(parent)

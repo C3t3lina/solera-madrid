@@ -47,6 +47,13 @@
     {"id": "dehesa", "species": "encina", "x": 4, "z": 128, "w": 168, "h": 74, "spacing": 16}
   ],
   "districts": [
+    {"id": "segovia", "name": "Rincón de Segovia", "shape": "rect", "x": 178, "z": -110, "w": 142, "h": 220},
+    {"id": "avila", "name": "Murallas de Ávila", "shape": "rect", "x": -160, "z": -225, "w": 300, "h": 48},
+    {"id": "andalucia", "name": "Rincón de Andalucía", "shape": "rect", "x": -260, "z": -75, "w": 94, "h": 150},
+    {"id": "asturias", "name": "Rincón de Asturias", "shape": "rect", "x": -260, "z": -140, "w": 94, "h": 64},
+    {"id": "huerta", "name": "Huerta de Valencia", "shape": "rect", "x": -260, "z": 76, "w": 90, "h": 70},
+    {"id": "galicia", "name": "Rincón de Galicia", "shape": "rect", "x": 180, "z": -240, "w": 120, "h": 110},
+    {"id": "mancha", "name": "Molinos de La Mancha", "shape": "rect", "x": 178, "z": 112, "w": 110, "h": 140},
     {"id": "glorieta", "name": "Glorieta del Arco", "shape": "circle", "center": [150, 0], "radius": 28},
     {"id": "plaza", "name": "Plaza del Mediodía", "shape": "rect", "x": -90, "z": 16, "w": 128, "h": 52},
     {"id": "parque", "name": "Parque de los Olivos", "shape": "rect", "x": -80, "z": -145, "w": 200, "h": 68},
@@ -97,10 +104,49 @@
     {"id": "plaza", "schedule": "peaton_centro", "points": [[-82, 24], [-8, 24], [-8, 58], [-82, 58]]},
     {"id": "casco", "schedule": "peaton_centro", "points": [[-146.2, 153.8], [-100, 153.8], [-100, 162], [-128, 162]]}
   ],
+  "countryside": {
+    "paths": [
+      {"width": 5, "points": [[-154, 0], [-194, 0]]},
+      {"width": 3.5, "points": [[-184, -100], [-186, -52], [-186, 0], [-186, 50], [-184, 110]]},
+      {"width": 5, "points": [[171, 0], [218, 0]]},
+      {"width": 3.5, "points": [[186, 0], [186, 90], [190, 168], [214, 196]]},
+      {"width": 3.5, "points": [[186, 0], [186, -120], [206, -166]]},
+      {"width": 4, "points": [[40, -134], [40, -150], [-10, -180], [-10, -218]]}
+    ],
+    "cypress": [
+      {"from": [-160, -5], "to": [-190, -5], "count": 6},
+      {"from": [-160, 5], "to": [-190, 5], "count": 6},
+      {"from": [181, 14], "to": [181, 86], "count": 10},
+      {"from": [181, -14], "to": [181, -86], "count": 10},
+      {"from": [-190, 66], "to": [-190, 98], "count": 5},
+      {"from": [-16, -205], "to": [-90, -205], "count": 9},
+      {"from": [-4, -205], "to": [70, -205], "count": 9}
+    ],
+    "groves": [
+      {"species": "olivo", "at": [-250, -90], "columns": 4, "rows": 5, "step": 11},
+      {"species": "olivo", "at": [-250, 70], "columns": 4, "rows": 5, "step": 11},
+      {"species": "encina", "at": [196, 78], "columns": 4, "rows": 3, "step": 15},
+      {"species": "olivo", "at": [196, -130], "columns": 5, "rows": 4, "step": 11},
+      {"species": "encina", "at": [-120, 215], "columns": 12, "rows": 2, "step": 18}
+    ]
+  },
   "landmarks": [
     {"kind": "puerta", "position": [150, 0.28, 0], "yaw": 90},
     {"kind": "templo", "position": [68, 0.05, -126], "yaw": 0, "grounds": [38, 13]},
-    {"kind": "reloj", "position": [22, 0.08, 43], "yaw": -90}
+    {"kind": "reloj", "position": [22, 0.08, 43], "yaw": -90},
+    {"kind": "acueducto", "title": "Acueducto de Segovia", "position": [204, 0, 0], "yaw": 90},
+    {"kind": "alcazar", "title": "Alcázar de Segovia", "position": [264, 0, 0], "yaw": -90},
+    {"kind": "muralla", "title": "Murallas de Ávila", "position": [-10, 0, -196], "yaw": 0},
+    {"kind": "giralda", "title": "Giralda de Sevilla", "position": [-206, 0, 0], "yaw": 90},
+    {"kind": "oro", "title": "Torre del Oro, Sevilla", "position": [-200, 0, -52], "yaw": 90},
+    {"kind": "mezquita", "title": "Arcos de la Mezquita de Córdoba", "position": [-204, 0, 50], "yaw": 90},
+    {"kind": "hercules", "title": "Torre de Hércules, A Coruña", "position": [226, 0, -186], "yaw": -40},
+    {"kind": "molino", "title": "Molinos de La Mancha", "position": [204, 0, 168], "yaw": -60},
+    {"kind": "molino", "position": [232, 0, 196], "yaw": -50},
+    {"kind": "molino", "position": [198, 0, 222], "yaw": -35},
+    {"kind": "molino", "position": [246, 0, 150], "yaw": -70},
+    {"kind": "horreo", "title": "Hórreo asturiano", "position": [-192, 0, -104], "yaw": 60},
+    {"kind": "barraca", "title": "Barraca valenciana", "position": [-194, 0, 112], "yaw": 100}
   ],
   "motos": [[-39.0, 12.3, -90], [-41.6, 12.3, -90], [-94.5, -12.3, 90], [16.5, -12.3, 90], [70.0, 12.3, -90], [72.6, 12.3, -90]],
   "signals": [

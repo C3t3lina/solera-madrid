@@ -98,6 +98,11 @@ func _bark_of(species: String) -> Material:
 	return _bark[species]
 
 
+## Hojas de una especie, para quien quiera hacer otra planta con ellas.
+func leaves_of(species: String) -> Material:
+	return _leaf_of(species)
+
+
 func _leaf_of(species: String) -> Material:
 	if not _leaves.has(species):
 		var mat := ShaderMaterial.new()

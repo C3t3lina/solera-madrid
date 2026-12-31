@@ -12,7 +12,7 @@ func run(tree: SceneTree) -> Array:
 	var marks := {}
 	for node in tree.get_nodes_in_group("landmark"):
 		marks[str(node.get_meta("kind"))] = node
-	_check(out, "estan_los_tres", marks.size() == 3 and marks.has("puerta") and marks.has("templo") and marks.has("reloj"), str(marks.keys()))
+	_check(out, "estan_los_tres", marks.has("puerta") and marks.has("templo") and marks.has("reloj"), str(marks.keys()))
 	var blocking: Array[String] = []
 	for kind: String in marks:
 		for body in (marks[kind] as Node).find_children("*", "StaticBody3D", true, false):

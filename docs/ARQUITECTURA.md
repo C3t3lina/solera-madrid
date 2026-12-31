@@ -278,6 +278,13 @@ Las mallas son diseño propio y salen de `tools/make_vehicles.py` (numpy y Pillo
 - La campana y el estampido se sintetizan; no hay archivos de audio nuevos.
 - Capturas: `tools/capture_fase21.tscn -- <carpeta> <preset> <vistas>`.
 
+## Toda España
+
+- `SpainKit` levanta los monumentos de fuera del casco. Añadir uno es escribir una función `_tipo` y ponerlo en `landmarks`; con `title` lleva atril y nombre. `Mason.repeat` hornea un módulo (arco, cubo, columna) y lo repite en una sola malla.
+- `Countryside` pone caminos, cipreses y arboledas a partir de `countryside`, en el mismo archivo.
+- `Sails` gira las aspas; van más deprisa cuando llueve.
+- Escala reducida y modelos propios de edificios antiguos. Tests en `tests/test_spain.gd`; capturas con `tools/capture_fase22.tscn`.
+
 ## Golpes
 
 - `SoleraCar._integrate_forces()` mira si el vehículo pierde velocidad de golpe con algo tocando la carrocería y llama a `take_hit()`. Rozar a una persona o los bajos no cuenta.

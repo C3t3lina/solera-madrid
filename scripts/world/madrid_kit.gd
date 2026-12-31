@@ -9,6 +9,7 @@ var _lime: StandardMaterial3D
 var _sand: StandardMaterial3D
 var _brick: StandardMaterial3D
 var _slate: StandardMaterial3D
+var _spain: SpainKit
 var _cream := HomeKit.paint(Color(0.86, 0.82, 0.72), 0.6)
 
 
@@ -37,6 +38,10 @@ func build(parent: Node3D, city: Dictionary) -> void:
 				_temple(root)
 			"reloj":
 				_clock_house(root)
+			_:
+				if _spain == null:
+					_spain = SpainKit.new(_mats)
+				_spain.raise(root, spot)
 
 
 ## Terreno que ocupan los monumentos: ahí no se plantan árboles ni hierba.
