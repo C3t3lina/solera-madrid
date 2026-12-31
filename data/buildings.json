@@ -29,6 +29,9 @@
  "shop_boards": ["#1F3A2E", "#5A1F1C", "#1D2C45", "#2A2622", "#7A5A22", "#3B3F42"],
  "awnings": [["#2F6B4A", "#E9E3D2"], ["#8E2F2A", "#EFE6D4"], ["#2C4A73", "#E8E6DE"], ["#B5802E", "#F0E8D6"]],
  "wood": ["#3B4A3A", "#5A3A26", "#2E3B4A", "#6B4A2E", "#33302C"],
+ "neon_chance": {"avenue": 0.7, "street": 0.6, "low": 0.35},
+ "neon_colors": ["#FF4A3D", "#FFB02E", "#38D6C8", "#4C8DFF", "#FF5FA8"],
+ "neon_chemist": "#2BE86B",
  "shop_chance": {"avenue": 1.0, "street": 0.3, "low": 0.16},
  "closed_chance": 0.16,
  "lit": {"home": 0.44, "office": 0.26, "shop": 0.8}

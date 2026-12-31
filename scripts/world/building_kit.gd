@@ -26,6 +26,7 @@ var _rails: Array[Transform3D] = []
 var _units: Array[Transform3D] = []
 var _aerials: Array[Transform3D] = []
 var _labels: Array[Label3D] = []
+var _neons: Array[Node3D] = []
 var _rng := RandomNumberGenerator.new()
 
 
@@ -50,6 +51,7 @@ func cottage(parent: Node3D, center: Vector3, size: Vector3) -> void:
 	_units.clear()
 	_aerials.clear()
 	_labels.clear()
+	_neons.clear()
 	_rng.seed = 11
 	var rect := Rect2(center.x - size.x * 0.5, center.z - size.z * 0.5, size.x, size.z)
 	var faces := _faces(rect.grow(0.02))
@@ -107,6 +109,7 @@ func _one(parent: Node3D, index: int, previous: String) -> String:
 	_units.clear()
 	_aerials.clear()
 	_labels.clear()
+	_neons.clear()
 	var look := {
 		"id": style_id, "style": style, "zone": zone, "floors": floors, "ground_h": ground_h, "floor_h": floor_h, "top": top, "seed": seed,
 		"wall": _tone(style.walls), "trim": _tone(style.trims), "ground": _tone(style.grounds), "wood": _tone(data.wood),
@@ -359,8 +362,32 @@ func _shop(face: Dictionary, hole: Rect2, look: Dictionary, height: float) -> vo
 	label.visibility_range_end = 75.0
 	label.transform = _pose(face, hole.get_center().x, hole.end.y + 0.38, 0.155)
 	_labels.append(label)
+	if not closed:
+		_neon(face, hole, label, int(look.seed) * 7 + int(hole.position.x * 3.0), str(look.zone))
 	if not closed and _rng.randf() < 0.45 and height > 3.6:
 		_awning(face, hole.position.x, hole.end.x, hole.end.y + 0.04, hole.end.y - 0.55, 0.05, 1.3, look.awning, 2)
+
+
+## Rótulo encendido. Sale de su propia semilla: no toca `_rng`, así que la ciudad no cambia.
+func _neon(face: Dictionary, hole: Rect2, label: Label3D, seed: int, zone: String) -> void:
+	var dice := RandomNumberGenerator.new()
+	dice.seed = seed
+	if dice.randf() > float((data.neon_chance as Dictionary).get(zone, 0.0)):
+		return
+	var colors: Array = data.neon_colors
+	var color := str(colors[dice.randi() % colors.size()])
+	var chemist := label.text.begins_with("FARMACIA")
+	if chemist:
+		color = str(data.neon_chemist)
+	NeonKit.tint(label, _color(color))
+	_neons.append(NeonKit.frame(_pose(face, hole.get_center().x, hole.end.y + 0.38, 0.17), Vector2(hole.size.x + 0.08, 0.56), color))
+	_neons.append(NeonKit.lamp(_pose(face, hole.get_center().x, hole.end.y + 0.1, 1.6).origin, _color(color)))
+	# Delante del vuelo de los balcones, colgado de dos brazos.
+	var side := _pose(face, hole.position.x, hole.end.y + 1.0, 1.05)
+	if chemist:
+		_neons.append(NeonKit.cross(side, color, _iron))
+	elif dice.randf() < 0.45 and zone != "low":
+		_neons.append(NeonKit.blade(side, label.text.get_slice(" ", 0), color, _iron))
 
 
 ## Toldo a rayas con faldón. "stripes" 1 es liso.
@@ -637,6 +664,8 @@ func _emit(home: Node3D) -> void:
 	_multi(home, _aerial_mesh, _aerials, _iron, float(data.detail_range))
 	for label in _labels:
 		home.add_child(label)
+	for neon in _neons:
+		home.add_child(neon)
 
 
 func _multi(parent: Node3D, mesh: Mesh, poses: Array[Transform3D], material: Material, reach: float, custom: Array[Color] = []) -> MultiMeshInstance3D:

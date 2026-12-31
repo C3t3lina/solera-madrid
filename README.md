@@ -74,6 +74,8 @@ Stick izquierdo mover, stick derecho cámara, **A** saltar, **X** interactuar, *
 - Guardar y cargar posición, dinero, búsqueda y encargos (`user://solera_save.json`), con versión de partida.
 - HUD y pausa en español: salud, aire, dinero, estrellas de búsqueda, velocidad, minimapa y reloj. Los controles completos están en el menú de pausa; al empezar solo sale un aviso breve abajo.
 - Ciclo de día y noche: el sol se mueve, el cielo cambia de color y de noche se encienden farolas, faros y solo algunas ventanas.
+- Chubascos que llegan solos: el suelo se moja, se forman charcos, los coches agarran menos y se seca poco a poco.
+- Rótulos de neón en las tiendas abiertas, que se encienden de noche y cuando la lluvia oscurece la tarde.
 - HILO, el móvil del protagonista: apuntar a un semáforo, una cámara, una caja de manzana, un pilón o un peatón. Cuesta carga y, si te ven, sube la búsqueda.
 - Hambre y energía, que bajan con el reloj. Con poca, se corre menos; a cero, te desmayas. E en el bar come (cuesta dinero) y E en el piso recupera energía.
 - Personajes y coches con modelos CC0 (Quaternius y Kenney), no cajas. Siguen siendo low-poly.

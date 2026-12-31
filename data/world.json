@@ -2,5 +2,13 @@
   "version": 1,
   "start_hour": 16.5,
   "minutes_per_real_second": 1.0,
-  "frozen": false
+  "frozen": false,
+  "weather": {
+    "dry_hours": [5.0, 12.0],
+    "rain_hours": [1.5, 4.0],
+    "strength": [0.35, 1.0],
+    "fade_seconds": 12,
+    "soak_seconds": 18,
+    "dry_seconds": 90
+  }
 }

@@ -42,7 +42,10 @@
     "bulb_emission": 5.0,
     "glow_threshold": 1.1,
     "fog_depth_day": 0.0008,
-    "fog_depth_night": 0.0035
+    "fog_depth_night": 0.0035,
+    "fog_rain": 0.004,
+    "neon": 3.4,
+    "neon_lamp": 2.6
   },
   "post": {
     "grain": 0.035,

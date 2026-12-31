@@ -35,6 +35,7 @@
     "brake_force": 16,
     "handbrake_force": 28,
     "max_steer": 0.52,
+    "wet_grip": 0.7,
     "top_speed_kmh": 104,
     "mass": 1420,
     "crash_damage_factor": 5.0,

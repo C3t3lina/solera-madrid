@@ -251,6 +251,17 @@ Las mallas son diseño propio y salen de `tools/make_vehicles.py` (numpy y Pillo
 - `Heist` son los golpes de noche del caco. Los comercios quedan cerrados (`closed`) o más caros (`dear`) hasta el día indicado.
 - Añadir una decisión es añadir una entrada en `dilemmas`. `tests/test_career.gd` comprueba que los efectos existan.
 
+## Lluvia, suelo mojado y neones
+
+- `Weather` (autoload) lleva los chubascos que llegan solos: `rain` es lo que llueve y `wet` lo mojado que está el suelo, los dos de 0 a 1. Tiempos y fuerza en `weather` de `data/world.json`.
+- La tormenta con rayos que se pide a HILO sigue en `WorldEvents`. Las dos comparten gotas, sonido y luz. Bajo techo no caen gotas.
+- `Weather` escribe los parámetros globales `wetness` y `rainfall`. Los leen `ground.gdshader` (asfalto, plaza y bordillo) y `pavement.gdshader` a través de `wet.gdshaderinc`, que pone los charcos y las ondas.
+- En Alto y Ultra el suelo mojado refleja la calle (SSR). En Bajo y Medio solo brillan las luces.
+- `vehicle.wet_grip` en `data/difficulty.json` es el agarre con el suelo empapado (1 = como en seco).
+- `NeonKit` pone marco, banderola, cruz de farmacia y luz a las tiendas abiertas. Cuántas y de qué color: `neon_chance`, `neon_colors` y `neon_chemist` en `data/buildings.json`. `DayNight` los enciende; el apagón de HILO los apaga.
+- Al cargar partida el tiempo empieza despejado.
+- Capturas: `tools/capture_fase18.tscn -- <carpeta> <preset> [vista]`.
+
 ## Árboles
 
 - `TreeKit` planta plátanos, olivos y encinas. Cada forma tiene versión de cerca (`_n`) y de lejos (`_f`), que cambian por distancia.

@@ -18,6 +18,7 @@ EventBus="*res://scripts/autoload/event_bus.gd"
 InputSetup="*res://scripts/autoload/input_setup.gd"
 GameData="*res://scripts/autoload/game_data.gd"
 GameClock="*res://scripts/autoload/game_clock.gd"
+Weather="*res://scripts/autoload/weather.gd"
 Economy="*res://scripts/autoload/economy.gd"
 Wanted="*res://scripts/autoload/wanted.gd"
 Hilo="*res://scripts/autoload/hilo.gd"
@@ -58,6 +59,17 @@ anti_aliasing/quality/use_debanding=true
 environment/defaults/default_environment="res://assets/env/default_env.tres"
 scaling_3d/mode=1
 scaling_3d/mode.mobile=0
+
+[shader_globals]
+
+wetness={
+"type": "float",
+"value": 0.0
+}
+rainfall={
+"type": "float",
+"value": 0.0
+}
 
 [layer_names]
 

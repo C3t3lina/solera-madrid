@@ -91,7 +91,7 @@ Entregas comprobables:
 
 - El reloj (`GameClock`) deja de estar congelado y mueve el sol, el HDRI o el cielo físico, y las farolas.
 - Los horarios de `schedules.json` vacían las aceras de noche. Prueba ya posible a nivel de datos; aquí se ve en la escena.
-- Lluvia simple: material húmedo en el asfalto y menos agarre, tunables en `difficulty.json`.
+- Hecho: lluvia con suelo mojado, charcos y menos agarre (`Weather`, `data/world.json` y `vehicle.wet_grip`).
 - Prueba: a las 23:00 un peatón de `peaton_centro` está en `idle_home` y la energía de la luz direccional es menor que a las 16:00.
 
 ## Fase 11 — Realismo gráfico

@@ -97,7 +97,7 @@
   "gather_count": {"paloma": 10, "gorrion": 8, "gato": 4, "perro_beagle": 3},
   "scatter_radius_m": 45.0, "scatter_seconds": 14.0,
   "hour_jump": [2.0, 6.0],
-  "rain_drops": 3200, "rain_dim": 0.45, "lightning_seconds": [7.0, 16.0],
+  "rain_drops": 3200, "rain_dim": 0.18, "rain_sky_day": 0.85, "rain_sky_night": 1.35, "lightning_seconds": [7.0, 16.0],
   "lights_flicker_seconds": 6.0,
   "job_radius_m": 7.0, "job_reward": 90, "job_time_limit": 0, "job_rush_seconds": 75
  },

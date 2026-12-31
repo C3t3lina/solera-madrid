@@ -4,13 +4,13 @@ extends RefCounted
 
 static var _made := {}  ## Texturas ya preparadas.
 
-var asphalt: StandardMaterial3D
+var asphalt: ShaderMaterial
 var brick: StandardMaterial3D
 var stucco: StandardMaterial3D
 var stone: StandardMaterial3D
 var sidewalk: ShaderMaterial
-var kerb: StandardMaterial3D
-var plaza: StandardMaterial3D
+var kerb: ShaderMaterial
+var plaza: ShaderMaterial
 var grass: StandardMaterial3D
 var lawn: ShaderMaterial
 var field: ShaderMaterial
@@ -29,15 +29,18 @@ var lane: StandardMaterial3D
 var water: StandardMaterial3D
 
 func setup() -> void:
-	asphalt = _pbr("res://assets/textures/asphalt", Color(0.22, 0.22, 0.23), 0.92)
+	asphalt = _ground("res://assets/textures/asphalt", Color(0.22, 0.22, 0.23))
 	brick = _pbr("res://assets/textures/brick", Color(0.72, 0.4, 0.3), 0.86)
 	stucco = _pbr("res://assets/textures/stucco", Color(0.83, 0.68, 0.48), 0.9)
 	stone = _pbr("res://assets/textures/stone", Color(0.62, 0.6, 0.56), 0.9)
 	sidewalk = paving(Color.WHITE)
-	kerb = _flat(Color.WHITE, 0.82)
-	kerb.albedo_texture = _tex("res://assets/textures/pavement/kerb.jpg")
-	kerb.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-	plaza = _pbr("res://assets/textures/plaza", Color(0.53, 0.49, 0.43), 0.84)
+	kerb = _ground("", Color.WHITE)
+	kerb.set_shader_parameter("skin", _tex("res://assets/textures/pavement/kerb.jpg"))
+	kerb.set_shader_parameter("repeat", 1.0)
+	kerb.set_shader_parameter("polish", 0.82)
+	kerb.set_shader_parameter("puddles", 0.0)
+	plaza = _ground("res://assets/textures/plaza", Color(0.53, 0.49, 0.43))
+	plaza.set_shader_parameter("puddles", 0.8)
 	grass = _pbr("res://assets/textures/grass", Color(0.28, 0.42, 0.22), 0.95)
 	lawn = _turf(0.12)
 	field = _turf(0.72)
@@ -110,6 +113,18 @@ func _tuft(low: Color, high: Color) -> ShaderMaterial:
 	mat.shader = load("res://shaders/tuft.gdshader")
 	mat.set_shader_parameter("root_tone", low)
 	mat.set_shader_parameter("tip_tone", high)
+	return mat
+
+
+## Suelo que se moja con la lluvia. Sin textura queda el color de reserva.
+func _ground(folder: String, fallback: Color) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://shaders/ground.gdshader")
+	var skin := _tex("%s/color.jpg" % folder)
+	mat.set_shader_parameter("skin", skin)
+	mat.set_shader_parameter("tint", fallback if skin == null and folder != "" else Color.WHITE)
+	mat.set_shader_parameter("relief", _tex("%s/normal.jpg" % folder))
+	mat.set_shader_parameter("rough", _tex("%s/roughness.jpg" % folder))
 	return mat
 
 

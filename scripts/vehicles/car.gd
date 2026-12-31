@@ -233,7 +233,7 @@ func _apply_drive(steer_input: float, throttle: float, brake_input: float, handb
 	brake = brake_input * GameData.num("vehicle.brake_force", 16.0)
 	if handbrake:
 		brake = maxf(brake, GameData.num("vehicle.handbrake_force", 28.0))
-	_set_rear_grip(handbrake)
+	_set_grip(handbrake)
 	_set_brake_lights(DriveFeel.brake_lights(brake_input, handbrake))
 	_pull_camera(kmh)
 
@@ -454,13 +454,14 @@ func _wheel(x: float, y: float, z: float, steers: bool, show_mesh: bool) -> void
 	add_child(wheel)
 
 
-func _set_rear_grip(handbrake: bool) -> void:
-	for node in get_tree().get_nodes_in_group("rear_wheel"):
-		if node.get_parent() != self or not node is VehicleWheel3D:
+## El freno de mano suelta solo las ruedas de atrás; el suelo mojado, las cuatro.
+func _set_grip(handbrake: bool) -> void:
+	for node in get_children():
+		if not node is VehicleWheel3D:
 			continue
 		var wheel := node as VehicleWheel3D
-		var base := float(wheel.get_meta("base_slip", 2.6))
-		wheel.wheel_friction_slip = DriveFeel.rear_slip(handbrake, base)
+		var base := float(wheel.get_meta("base_slip", 2.6)) * Weather.grip()
+		wheel.wheel_friction_slip = DriveFeel.rear_slip(handbrake and wheel.is_in_group("rear_wheel"), base)
 
 
 func _set_brake_lights(on: bool) -> void:

@@ -9,6 +9,10 @@ var arrived := 0
 var pins: Array[Dictionary] = []
 var _rain: GPUParticles3D
 var _rain_sound: AudioStreamPlayer
+## Hay techo encima de la cámara: piso, andén o túnel.
+var _covered := false
+var _look_up := 0.0
+var _drops: StandardMaterial3D
 var _thunder: AudioStreamPlayer
 var _bolt_wait := 0.0
 var _bolt := 0.0
@@ -51,9 +55,12 @@ func run(id: String, params: Dictionary) -> bool:
 	match id:
 		"tormenta":
 			rain_left = 0.0 if str(params.get("value", "")) == "stop" else float(params.get("seconds", 60.0))
+			if rain_left <= 0.0:
+				Weather.clear_up()
 			return true
 		"sol":
 			rain_left = 0.0
+			Weather.clear_up()
 			if GameClock.hour < 10.5 or GameClock.hour > 16.5:
 				GameClock.set_hour(12.0)
 			return true
@@ -110,6 +117,7 @@ func run(id: String, params: Dictionary) -> bool:
 ## Al cargar partida el tiempo vuelve a estar despejado.
 func clear() -> void:
 	rain_left = 0.0
+	Weather.clear()
 	_flicker = 0.0
 	_end_shadow()
 	_end_meteor()
@@ -219,7 +227,10 @@ func _free_spot(player: Node3D, ring: float, spread: float = PI) -> Vector3:
 func _weather(delta: float) -> void:
 	rain_left = maxf(0.0, rain_left - delta)
 	_bolt = maxf(0.0, _bolt - delta * 3.5)
-	var raining := rain_left > 0.0
+	var storm := minf(rain_left / 4.0, 1.0)
+	Weather.tick(delta, storm)
+	var level := maxf(storm, Weather.rain)
+	var raining := level > 0.02
 	if raining and _rain == null:
 		_build_rain()
 	if _rain == null:
@@ -232,24 +243,39 @@ func _weather(delta: float) -> void:
 	var view := get_viewport().get_camera_3d()
 	if view != null:
 		_rain.global_position = view.global_position + Vector3.UP * 7.0
+		_check_roof(view, delta)
+	_rain.visible = not _covered
+	# Las gotas no tienen luz propia: de noche apenas se ven.
+	_drops.albedo_color.a = lerpf(0.4, 0.16, DayCycle.night_amount(GameClock.hour))
+	_rain.amount_ratio = lerpf(0.3, 1.0, level)
+	_rain_sound.volume_db = lerpf(-30.0, -20.0, level) - (12.0 if _covered else 0.0)
+	# Un chubasco corriente no trae rayos: son cosa de la tormenta pedida.
 	_bolt_wait -= delta
-	if _bolt_wait <= 0.0:
+	if _bolt_wait <= 0.0 and storm > 0.0:
 		var span: Array = GameData.dig(GameData.director, "effects.lightning_seconds")
 		_bolt_wait = randf_range(float(span[0]), float(span[1]))
 		_bolt = 1.0
 		_thunder.play()
 	# La entrada y la salida son graduales: nada de encender y apagar el cielo.
-	var dim := lerpf(1.0, _num("rain_dim"), minf(rain_left / 4.0, 1.0))
+	var dim := lerpf(1.0, _num("rain_dim"), level)
 	var sun := get_tree().get_first_node_in_group("sun") as DirectionalLight3D
 	if sun != null:
 		sun.light_energy = sun.light_energy * dim + _bolt * 1.6
 	var world := get_tree().get_first_node_in_group("world_environment") as WorldEnvironment
 	if world != null:
-		world.environment.background_energy_multiplier = world.environment.background_energy_multiplier * dim + _bolt * 0.8
-	var bank := get_tree().get_first_node_in_group("light_bank")
-	if bank != null and bank.get_meta("asphalt", null) is StandardMaterial3D:
-		var asphalt := bank.get_meta("asphalt") as StandardMaterial3D
-		asphalt.roughness = minf(asphalt.roughness, 0.32)
+		# De noche las nubes devuelven la luz de la ciudad: el cielo aclara en vez de apagarse.
+		var sky := lerpf(1.0, lerpf(_num("rain_sky_day"), _num("rain_sky_night"), DayCycle.night_amount(GameClock.hour)), level)
+		world.environment.background_energy_multiplier = world.environment.background_energy_multiplier * sky + _bolt * 0.8
+
+
+## Bajo techo no caen gotas y la lluvia suena apagada.
+func _check_roof(view: Camera3D, delta: float) -> void:
+	_look_up -= delta
+	if _look_up > 0.0:
+		return
+	_look_up = 0.25
+	var eye := view.global_position
+	_covered = not get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(eye, eye + Vector3.UP * 60.0, Layers.WORLD)).is_empty()
 
 
 func _build_rain() -> void:
@@ -269,11 +295,12 @@ func _build_rain() -> void:
 	fall.gravity = Vector3.ZERO
 	_rain.process_material = fall
 	var drop := QuadMesh.new()
-	drop.size = Vector2(0.022, 0.75)
+	drop.size = Vector2(0.011, 0.6)
 	var water := StandardMaterial3D.new()
 	water.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	water.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	water.albedo_color = Color(0.72, 0.8, 0.9, 0.5)
+	water.albedo_color = Color(0.72, 0.8, 0.9, 0.4)
+	_drops = water
 	water.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
 	# Las gotas pegadas a la cámara se desvanecen: si no, parecen barrotes.
 	water.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA

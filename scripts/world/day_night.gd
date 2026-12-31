@@ -11,6 +11,8 @@ func _apply(hour: float) -> void:
 		sun.rotation = DayCycle.sun_rotation(hour)
 		sun.light_color = DayCycle.sun_color(hour)
 		sun.light_energy = DayCycle.sun_energy(hour)
+		# Tras las nubes no hay disco solar que se refleje en los charcos.
+		sun.light_specular = lerpf(1.0, 0.1, Weather.rain)
 	var moon := get_tree().get_first_node_in_group("moon") as DirectionalLight3D
 	var night := DayCycle.night_amount(hour)
 	if moon:
@@ -48,9 +50,9 @@ func _apply(hour: float) -> void:
 		_tint_sky(env, hour, night)
 		if env.volumetric_fog_enabled:
 			var base := float(env.get_meta("fog_density_base", env.volumetric_fog_density))
-			env.volumetric_fog_density = base * lerpf(0.35, 1.35, night)
+			env.volumetric_fog_density = base * (lerpf(0.35, 1.35, night) + Weather.rain * 0.9)
 			# De noche la niebla deja de ser polvo cálido y toma el azul del cielo.
-			env.volumetric_fog_albedo = Color(0.74, 0.68, 0.58).lerp(Color(0.5, 0.55, 0.7), night)
+			env.volumetric_fog_albedo = Color(0.74, 0.68, 0.58).lerp(_cloud_tone(0.0), Weather.rain).lerp(Color(0.5, 0.55, 0.7), night)
 		_depth_fog(env, night)
 	_windows_and_road(night)
 	var bulb := get_tree().get_first_node_in_group("lamp_bulb") as MeshInstance3D
@@ -74,10 +76,10 @@ func _depth_fog(env: Environment, night: float) -> void:
 	env.fog_enabled = not env.volumetric_fog_enabled
 	if not env.fog_enabled:
 		return
-	env.fog_density = lerpf(VisualStyle.num("light.fog_depth_day"), VisualStyle.num("light.fog_depth_night"), night)
-	env.fog_light_color = Color(0.74, 0.7, 0.62).lerp(VisualStyle.color("night").lightened(0.08), night)
+	env.fog_density = lerpf(VisualStyle.num("light.fog_depth_day"), VisualStyle.num("light.fog_depth_night"), night) + VisualStyle.num("light.fog_rain", 0.004) * Weather.rain
+	env.fog_light_color = Color(0.74, 0.7, 0.62).lerp(_cloud_tone(0.0), Weather.rain).lerp(VisualStyle.color("night").lightened(0.08), night)
 	env.fog_light_energy = 1.0
-	env.fog_sky_affect = 0.0
+	env.fog_sky_affect = 0.35 * Weather.rain * (1.0 - night)
 
 
 func _tint_sky(env: Environment, hour: float, night: float) -> void:
@@ -96,9 +98,19 @@ func _tint_sky(env: Environment, hour: float, night: float) -> void:
 	var night_horizon := VisualStyle.color("night").lightened(0.05)
 	var top := day_top.lerp(dusk_top, low).lerp(night_top, night)
 	var horizon := day_horizon.lerp(dusk_horizon, low).lerp(night_horizon, night)
+	# Con lluvia, el cielo se cierra: gris y casi igual de arriba abajo.
+	var cloud := Weather.rain * 0.85
+	var grey := _cloud_tone(night)
+	top = top.lerp(grey, cloud)
+	horizon = horizon.lerp(grey.lightened(0.08 * (1.0 - night)), cloud)
 	sky_mat.sky_top_color = top
 	sky_mat.sky_horizon_color = horizon
 	sky_mat.ground_horizon_color = horizon.lerp(Color(0.12, 0.1, 0.08), 0.45)
+
+
+## Gris de nubes: plomizo de día y con un poco de farola de noche.
+func _cloud_tone(night: float) -> Color:
+	return Color(0.55, 0.57, 0.6).lerp(Color(0.045, 0.045, 0.062), night)
 
 
 func _windows_and_road(night: float) -> void:
@@ -112,8 +124,10 @@ func _windows_and_road(night: float) -> void:
 	if glass != null:
 		glass.set_shader_parameter("night", glow)
 	var asphalt = bank.get_meta("asphalt", null)
-	if asphalt is StandardMaterial3D:
-		(asphalt as StandardMaterial3D).roughness = lerpf(1.0, 0.32, night)
+	if asphalt is ShaderMaterial:
+		(asphalt as ShaderMaterial).set_shader_parameter("polish", lerpf(1.0, 0.5, night))
+	# Los rótulos también se encienden cuando la lluvia oscurece la tarde.
+	NeonKit.light(get_tree(), 0.0 if _blackout() else maxf(night, Weather.rain * 0.7))
 
 
 func _blackout() -> bool:
