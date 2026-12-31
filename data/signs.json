@@ -12,7 +12,13 @@
     "ÓPTICA MESETA",
     "FRUTERÍA LA ALBERCA",
     "BAR LOS OLIVOS",
-    "PELUQUERÍA SOLERA"
+    "PELUQUERÍA SOLERA",
+    "TABERNA LA CHULAPA",
+    "CHOCOLATERÍA CASTIZA",
+    "BOCATAS DE CALAMARES",
+    "MANTONES Y ABANICOS",
+    "GUITARRAS LAVAPIÉS",
+    "VERMUTERÍA CHAMBERÍ"
   ],
   "signs": [
     {"text": "CAFÉ DEL MEDIODÍA", "x": -58, "y": 3.4, "z": -17.2},

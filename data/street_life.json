@@ -63,10 +63,17 @@
       ["Me han subido el alquiler.", "¿Otra vez?", "Dicen que ahora incluye las vistas."],
       ["Estoy aprendiendo a tocar la guitarra.", "Ya. Vivo debajo.", "¿Y qué tal?", "Vas mejorando los silencios."],
       ["¿Quedamos el sábado en la Dehesa?", "Si llevas tú la tortilla.", "Con cebolla.", "Entonces voy."],
-      ["He dejado el café.", "¿Desde cuándo?", "Desde esta mañana. No me hables muy alto."]
+      ["He dejado el café.", "¿Desde cuándo?", "Desde esta mañana. No me hables muy alto."],
+      ["¿Un vermut?", "Si es de grifo y hay aceituna, sí.", "Hay aceituna.", "Pues andando."],
+      ["¿Bocata de calamares?", "A estas horas siempre es buena hora.", "Con limón y sin prisa."],
+      ["He quedado debajo del reloj.", "Como todo Madrid.", "Por eso llevo media hora sin encontrarla."],
+      ["Mira la Puerta de Alcalá, qué limpia está.", "La habrán lavado para las fotos."],
+      ["¿Has ido a ver el atardecer al templo?", "Fui. Había más móviles que sol."],
+      ["Baja la chaqueta, que refresca.", "En la capital siempre hay que llevar una rebequita."]
     ],
     "noche": [
       ["Se ha quedado buena noche.", "Para pasear, no para madrugar."],
+      ["¿Chocolate con churros?", "¿A las tantas?", "Es cuando mejor sientan."],
       ["¿Tú también sin sueño?", "He bajado a que me diera el aire.", "Pues aquí estamos los dos."],
       ["Qué bien se oye la fuente a estas horas.", "Lástima que solo la oigamos nosotros."]
     ],

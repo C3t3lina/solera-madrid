@@ -193,6 +193,16 @@ static func stall(parent: Node3D, at: Vector3, kind: String, color: Color) -> vo
 				tube(stand, Vector3(x, 0.72, -0.85), 0.17, 0.17, 0.06, paint(Color(0.5, 0.2, 0.16), 0.6))
 				tube(stand, Vector3(x, 0.36, -0.85), 0.02, 0.02, 0.7, iron)
 				tube(stand, Vector3(x, 0.04, -0.85), 0.17, 0.15, 0.03, iron)
+		"churros":
+			var dough := paint(Color(0.8, 0.5, 0.2), 0.75)
+			box(stand, Vector3(-0.65, 1.06, -0.05), Vector3(0.75, 0.3, 0.5), paint(Color(0.75, 0.76, 0.78), 0.2, 0.9))
+			tube(stand, Vector3(-0.65, 1.22, -0.05), 0.24, 0.24, 0.03, paint(Color(0.45, 0.28, 0.08), 0.1))
+			for i in 9:
+				box(stand, Vector3(0.05 + float(i % 3) * 0.09, 0.95 + float(i / 3) * 0.04, 0.02 * float(i % 2)), Vector3(0.035, 0.035, 0.3), dough, Vector3(0, float(i * 5 % 7) * 0.12 - 0.35, 0))
+			for i in 4:
+				var cup := Vector3(0.55 + float(i % 2) * 0.18, 0.96, -0.12 + float(i / 2) * 0.2)
+				tube(stand, cup, 0.05, 0.06, 0.09, paint(Color(0.95, 0.94, 0.9), 0.15))
+				tube(stand, cup + Vector3.UP * 0.041, 0.05, 0.05, 0.012, paint(Color(0.16, 0.07, 0.03), 0.2))
 		"archivo":
 			for i in 9:
 				var height := 0.05 + float(i * 7 % 4) * 0.012

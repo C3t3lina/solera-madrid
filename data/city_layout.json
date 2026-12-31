@@ -68,6 +68,7 @@
     {"id": "bar", "position": [-24, 0.2, -12]},
     {"id": "piso", "position": [-36, 0.2, 20]},
     {"id": "enseres", "position": [-40, 0.2, 16]},
+    {"id": "churros", "position": [2, 0.2, 31]},
     {"id": "turno", "position": [-52, 0.2, -14]},
     {"id": "favor", "position": [16, 0.2, 14]},
     {"id": "vecina", "position": [-28, 0.2, 30], "character_id": "vecina_teja"},
@@ -95,6 +96,11 @@
     {"id": "acera_norte", "schedule": "peaton_centro", "points": [[96, -14.2], [-120, -14.2]]},
     {"id": "plaza", "schedule": "peaton_centro", "points": [[-82, 24], [-8, 24], [-8, 58], [-82, 58]]},
     {"id": "casco", "schedule": "peaton_centro", "points": [[-146.2, 153.8], [-100, 153.8], [-100, 162], [-128, 162]]}
+  ],
+  "landmarks": [
+    {"kind": "puerta", "position": [150, 0.28, 0], "yaw": 90},
+    {"kind": "templo", "position": [68, 0.05, -126], "yaw": 0, "grounds": [38, 13]},
+    {"kind": "reloj", "position": [22, 0.08, 43], "yaw": -90}
   ],
   "motos": [[-39.0, 12.3, -90], [-41.6, 12.3, -90], [-94.5, -12.3, 90], [16.5, -12.3, 90], [70.0, 12.3, -90], [72.6, 12.3, -90]],
   "signals": [

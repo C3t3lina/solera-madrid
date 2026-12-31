@@ -308,6 +308,7 @@ func _flat() -> void:
 	_use(home + Vector3(1.55, 0.0, -1.45), "aseo", Vector3(0.55, 0.72, 0.42), Color(0.72, 0.74, 0.7))
 	_stall(CityLayout.marker_position(GameData.city, "turno"), "Archivo", "archivo", Color(0.16, 0.34, 0.3))
 	_stall(CityLayout.marker_position(GameData.city, "bar"), "Bar", "bar", Color(0.55, 0.18, 0.16))
+	_stall(CityLayout.marker_position(GameData.city, "churros"), "Churrería", "churros", Color(0.72, 0.16, 0.14))
 	_stall(CityLayout.marker_position(GameData.city, "enseres"), "Enseres", "enseres", Color(0.62, 0.44, 0.16))
 
 

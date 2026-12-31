@@ -443,6 +443,8 @@ func interact_hint() -> String:
 				return "E  Lavabo"
 	if _near_marker("bar", 3.4):
 		return "E  Bar"
+	if _near_marker("churros", 3.0):
+		return "E  Chocolate con churros"
 	if _near_marker("enseres", 3.2):
 		return "E  Enseres"
 	if _near_marker("turno", 3.2):
@@ -659,6 +661,13 @@ func _try_needs() -> bool:
 	var piece := _nearest_home_use(2.15)
 	if piece != null:
 		return _use_home(str(piece.get_meta("accion", "")))
+	if _near_marker("churros", 3.0):
+		if Needs.eat():
+			EventBus.toast_requested.emit("Chocolate con churros. Te cambia la cara.")
+			GameFlow.story.note("comer")
+		else:
+			EventBus.toast_requested.emit("No te llega ni para media docena.")
+		return true
 	if _near_marker("bar", 3.4):
 		if Heist.turns_away("bar"):
 			return true

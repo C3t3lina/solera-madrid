@@ -17,7 +17,7 @@ func build(parent: Node3D) -> void:
 	_roundabout(parent)
 	_plaza_and_park(parent)
 	_buildings(parent)
-	_arch(parent)
+	MadridKit.new(mats).build(parent, city)
 	_fountain(parent)
 	_trees(parent)
 	_lamps(parent)
@@ -297,29 +297,6 @@ func _gadget(parent: Node3D, at: Vector3, kind: String, label: String) -> Node3D
 	return node
 
 
-func _arch(parent: Node3D) -> void:
-	var data: Dictionary = city.get("roundabout", {})
-	var center := Vector3(float(data.get("center", [150, 0])[0]), 0.0, float(data.get("center", [0, 0])[1]))
-	var root := Node3D.new()
-	root.position = center
-	parent.add_child(root)
-	_solid(root, Vector3(-3.5, 0, 0), Vector3(1.6, 7.6, 2.6), mats.stucco)
-	_solid(root, Vector3(3.5, 0, 0), Vector3(1.6, 7.6, 2.6), mats.stucco)
-	for i in 7:
-		var t := float(i) / 6.0
-		var angle := PI * t
-		var x := cos(angle) * 2.55
-		var y := sin(angle) * 2.35 + 5.15
-		var voussoir := MeshInstance3D.new()
-		voussoir.mesh = MeshFactory.box(Vector3(0.72, 0.55, 2.45), 1.5)
-		voussoir.position = Vector3(x, y, 0)
-		voussoir.rotation.z = angle - PI * 0.5
-		voussoir.material_override = mats.stucco
-		root.add_child(voussoir)
-	_visual(root, Vector3(0, 8.15, 0), Vector3(8.8, 0.9, 2.7), mats.painted, 2.0)
-	_visual(root, Vector3(0, 9.15, 0), Vector3(9.4, 1.15, 2.95), mats.stucco, 2.0)
-
-
 func _fountain(parent: Node3D) -> void:
 	var spot: Array = city.get("plaza", {}).get("fountain", [-30, 40])
 	var pos := Vector3(float(spot[0]), 0.0, float(spot[1]))
@@ -369,6 +346,7 @@ func _paint_park(parent: Node3D, park: Dictionary) -> void:
 	var wild := str(park.get("species", "olivo")) == "encina"
 	var lawn := Lawn.new()
 	var paths: Array[Rect2] = [Rect2(pos.x - 1.6, pos.z - size.z * 0.5, 3.2, size.z), Rect2(pos.x - size.x * 0.5, pos.z - 1.6, size.x, 3.2)]
+	paths.append_array(MadridKit.grounds(city))
 	for piece in pavement.outside_streets(Rect2(pos.x - size.x * 0.5, pos.z - size.z * 0.5, size.x, size.z)):
 		_patch(parent, piece, pos.y, size.y, mats.field if wild else mats.lawn, 6.0)
 		for green in Pavement.cut(piece, paths):
@@ -401,6 +379,7 @@ func _trees_in(parent: Node3D, park: Dictionary) -> void:
 	var z1 := z0 + float(park.get("h", 10))
 	var step := float(park.get("spacing", 9.0))
 	var species := str(park.get("species", "olivo"))
+	var taken := MadridKit.grounds(city)
 	var count := 0
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(city.get("seed", 1))
@@ -411,7 +390,8 @@ func _trees_in(parent: Node3D, park: Dictionary) -> void:
 			if absf(x - (x0 + x1) * 0.5) > 3.0 and absf(z - (z0 + z1) * 0.5) > 3.0:
 				var jitter := Vector3(rng.randf_range(-1.2, 1.2), 0, rng.randf_range(-1.2, 1.2))
 				var at := Vector3(x, 0, z) + jitter
-				_grove().plant(parent, species, at, 100 + count)
+				if not taken.any(func(ground: Rect2) -> bool: return ground.grow(2.0).has_point(Vector2(at.x, at.z))):
+					_grove().plant(parent, species, at, 100 + count)
 				count += 1
 			z += step
 		x += step

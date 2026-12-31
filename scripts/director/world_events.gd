@@ -73,6 +73,16 @@ func run(id: String, params: Dictionary) -> bool:
 		"guardia":
 			var threat := get_tree().get_first_node_in_group("threat") as Threat
 			return threat != null and threat.come_here(player.global_position)
+		"campanadas":
+			var clock := get_tree().get_first_node_in_group("chimes") as Chimes
+			if clock == null or clock.busy():
+				return false
+			GameClock.set_hour(0.0)
+			clock.begin()
+			var town := get_tree().get_first_node_in_group("neighbors") as Neighbors
+			if town != null:
+				town.asked("fiesta")
+			return true
 		"moto":
 			return _park_car(player, true)
 		"coche":

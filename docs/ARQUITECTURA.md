@@ -270,6 +270,14 @@ Las mallas son diseño propio y salen de `tools/make_vehicles.py` (numpy y Pillo
 - Dónde hay motos aparcadas: `motos` en `data/city_layout.json` (`[x, z, grados]`). En la acera no quitan sitio a taxis ni a coches pedidos. A HILO se le puede pedir «dame una moto».
 - Al conducir, la posición del jugador es la del vehículo. Antes se quedaba donde subió y la Guardia lo buscaba allí.
 
+## Madrid
+
+- `MadridKit` levanta los monumentos de `landmarks` (`data/city_layout.json`): la Puerta de Alcalá en la glorieta, un templo al modo de Debod en el parque y la Casa del Reloj, inspirada en la vieja Casa de Correos. Están hechos por código con `Mason`, a escala reducida, a partir de edificios antiguos sin derechos vigentes. Nada sale de fotos ni de otros juegos.
+- `grounds` es el terreno donde no se plantan árboles ni hierba.
+- `Chimes` mueve las agujas con `GameClock` y da las horas. Con «que suenen las campanadas» HILO pone la medianoche, reúne a los vecinos y suelta doce campanadas y fuegos. El 31 de diciembre y el 1 de enero reales salen solas cada medianoche del juego.
+- La campana y el estampido se sintetizan; no hay archivos de audio nuevos.
+- Capturas: `tools/capture_fase21.tscn -- <carpeta> <preset> <vistas>`.
+
 ## Golpes
 
 - `SoleraCar._integrate_forces()` mira si el vehículo pierde velocidad de golpe con algo tocando la carrocería y llama a `take_hit()`. Rozar a una persona o los bajos no cuenta.
