@@ -9,7 +9,7 @@ const PER_FRAME := 2600
 var grid := AStarGrid2D.new()
 var ready := false
 var _origin := Vector2(-215, -112)
-var _size := Vector2i(417, 308)
+var _size := Vector2i(417, 424)
 
 
 func build(world: Node3D) -> void:

@@ -112,7 +112,8 @@ func _killer(tree: SceneTree, out: Array, crimes: Crimes, town: Neighbors, playe
 	_spread(town)
 	GameClock.set_hour(23.0)
 	var who := town.by_id(crimes.killer)
-	var prey := town.residents.filter(func(one: Resident) -> bool: return one != who)[0] as Resident
+	# El ladrón de la prueba anterior puede seguir en el suelo: no vale como presa.
+	var prey := town.residents.filter(func(one: Resident) -> bool: return one != who and crimes._free_to_act(one))[0] as Resident
 	who.body.global_position = Vector3(-120, 0.2, -14.2)
 	prey.body.global_position = Vector3(-104, 0.2, -14.2)
 	player.global_position = Vector3(40, 0.2, 60)

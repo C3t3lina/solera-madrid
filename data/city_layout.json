@@ -50,6 +50,7 @@
     {"id": "dehesa", "species": "encina", "x": 4, "z": 128, "w": 168, "h": 74, "spacing": 16}
   ],
   "districts": [
+    {"id": "marruecos", "name": "Rincón de Marruecos", "shape": "rect", "x": -130, "z": 238, "w": 100, "h": 80},
     {"id": "segovia", "name": "Rincón de Segovia", "shape": "rect", "x": 178, "z": -110, "w": 142, "h": 220},
     {"id": "avila", "name": "Murallas de Ávila", "shape": "rect", "x": -160, "z": -225, "w": 300, "h": 48},
     {"id": "andalucia", "name": "Rincón de Andalucía", "shape": "rect", "x": -260, "z": -75, "w": 94, "h": 150},
@@ -79,6 +80,7 @@
     {"id": "piso", "position": [-36, 0.2, 20]},
     {"id": "enseres", "position": [-40, 0.2, 16]},
     {"id": "churros", "position": [2, 0.2, 31]},
+    {"id": "te", "position": [-69.5, 0.2, 269]},
     {"id": "turno", "position": [-52, 0.2, -14]},
     {"id": "favor", "position": [16, 0.2, 14]},
     {"id": "vecina", "position": [-28, 0.2, 30], "character_id": "vecina_teja"},
@@ -116,9 +118,11 @@
       {"width": 5, "points": [[198, 0], [218, 0]]},
       {"width": 3.5, "points": [[190, 79], [190, 168], [214, 196]]},
       {"width": 3.5, "points": [[190, -79], [190, -120], [206, -166]]},
+      {"width": 5, "points": [[-80, 193], [-80, 251]]},
       {"width": 4, "points": [[40, -134], [40, -150], [-10, -180], [-10, -218]]}
     ],
-    "pads": [[-193, -26, 13, 17], [214, 34, 10, 17], [177, 158, 13, 13]],
+    "pads": [[-60, 236, 14, 8], [-193, -26, 13, 17], [214, 34, 10, 17], [177, 158, 13, 13]],
+    "palms": [[-86, 199], [-74, 199], [-86, 222], [-74, 222], [-90, 242], [-70, 242], [-101, 240], [-59, 241], [-96, 255], [-64, 255], [-96, 271], [-64, 271], [-103, 278], [-122, 258], [-124, 280], [-100, 290], [-58, 284], [-56, 297], [-88, 310], [-72, 309], [-80, 313], [-104, 304]],
     "cypress": [
       {"from": [-183, -5], "to": [-196, -5], "count": 4},
       {"from": [-183, 5], "to": [-196, 5], "count": 4},
@@ -133,13 +137,18 @@
       {"species": "olivo", "at": [-250, 70], "columns": 4, "rows": 5, "step": 11},
       {"species": "encina", "at": [200, 86], "columns": 4, "rows": 3, "step": 15},
       {"species": "olivo", "at": [196, -130], "columns": 5, "rows": 4, "step": 11},
-      {"species": "encina", "at": [-120, 215], "columns": 12, "rows": 2, "step": 18}
+      {"species": "encina", "at": [-166, 215], "columns": 4, "rows": 2, "step": 18},
+      {"species": "encina", "at": [-50, 215], "columns": 8, "rows": 2, "step": 18}
     ]
   },
   "landmarks": [
     {"kind": "puerta", "position": [150, 0.28, 0], "yaw": 90},
     {"kind": "templo", "position": [68, 0.05, -126], "yaw": 0, "grounds": [38, 13]},
     {"kind": "reloj", "position": [22, 0.08, 43], "yaw": -90},
+    {"kind": "bab", "title": "Puerta de medina, al estilo de Fez", "position": [-80, 0, 248], "yaw": 180},
+    {"kind": "zoco", "title": "El zoco", "position": [-80, 0, 263], "yaw": 0},
+    {"kind": "chauen", "title": "Calle azul, al estilo de Chauen", "position": [-80, 0, 276], "yaw": 0},
+    {"kind": "alminar", "title": "Alminar, al estilo de Marrakech", "position": [-112, 0, 268], "yaw": 90},
     {"kind": "acueducto", "title": "Acueducto de Segovia", "position": [204, 0, 0], "yaw": 90},
     {"kind": "alcazar", "title": "Alcázar de Segovia", "position": [264, 0, 0], "yaw": -90},
     {"kind": "muralla", "title": "Murallas de Ávila", "position": [-10, 0, -196], "yaw": 0},
@@ -155,6 +164,7 @@
     {"kind": "barraca", "title": "Barraca valenciana", "position": [-194, 0, 112], "yaw": 100}
   ],
   "parked": [
+    [-62, 236, 90, "petit_taxi", "#2F74B8"], [-57, 236, -90, "clasico", "#E9DFC4"],
     [-193, -31, 90, "clasico", "#7FB7A6"], [-193, -26.5, 90, "camioneta", "#8A2F22"], [-193, -22, -90, "cupe", "#C9A227"],
     [214, 29, 90, "clasico", "#D9CBA3"], [214, 33.5, -90, "todocamino", "#3F5A46"], [214, 38, 90, "compacto", "#B5472E"],
     [177, 155.5, 90, "camioneta", "#5F7382"], [177, 160.5, -90, "familiar", "#2F4B66"]

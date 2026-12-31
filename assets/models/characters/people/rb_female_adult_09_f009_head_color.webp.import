@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cgr0r0u62bgby"
-path="res://.godot/imported/rb_female_adult_09_f009_head_color.webp-d0b9625b1cf8f71c5de6d24febb91178.ctex"
+path.bptc="res://.godot/imported/rb_female_adult_09_f009_head_color.webp-d0b9625b1cf8f71c5de6d24febb91178.bptc.ctex"
+path.astc="res://.godot/imported/rb_female_adult_09_f009_head_color.webp-d0b9625b1cf8f71c5de6d24febb91178.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "e7dcd482b08a476c06084c07b53fb2ee"
@@ -14,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/characters/people/rb_female_adult_09_f009_head_color.webp"
-dest_files=["res://.godot/imported/rb_female_adult_09_f009_head_color.webp-d0b9625b1cf8f71c5de6d24febb91178.ctex"]
+dest_files=["res://.godot/imported/rb_female_adult_09_f009_head_color.webp-d0b9625b1cf8f71c5de6d24febb91178.bptc.ctex", "res://.godot/imported/rb_female_adult_09_f009_head_color.webp-d0b9625b1cf8f71c5de6d24febb91178.astc.ctex"]
 
 [params]
 

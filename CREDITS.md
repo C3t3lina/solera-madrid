@@ -78,7 +78,7 @@ El grito de los testigos lo sintetiza `scripts/world/scream_synth.gd` (código p
 
 | Archivos | Recurso | Autor | Fuente |
 |---|---|---|---|
-| `assets/models/characters/people/rb_*.glb` (28 personas) | Microsoft Rocketbox Avatar Library | Microsoft / Rocketbox Studios | https://github.com/microsoft/Microsoft-Rocketbox |
+| `assets/models/characters/people/rb_*.glb` (32 personas) | Microsoft Rocketbox Avatar Library | Microsoft / Rocketbox Studios | https://github.com/microsoft/Microsoft-Rocketbox |
 | `assets/models/animals/bird_sparrow_01.glb`, `dog_beagle_01.glb`, `dog_germanshepard_01.glb` | Microsoft Rocketbox Avatar Library | Microsoft / Rocketbox Studios | https://github.com/microsoft/Microsoft-Rocketbox |
 | `assets/models/characters/people/valid_*.glb` (4 personas) | VALID, a través de https://github.com/c-frame/valid-avatars-glb | Tiffany D. Do y otros | https://github.com/xrtlab/Validated-Avatar-Library-for-Inclusion-and-Diversity---VALID |
 

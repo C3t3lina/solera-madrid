@@ -13,7 +13,11 @@
     {"name": "Dolores", "model": "rb_chef_female_01", "trade": "cocinera", "walk": [[-82, 30], [-14, 30]], "start": 0.5, "about": "Cocino en el bar de la avenida. El secreto del cocido es empezar ayer.", "traits": {"generoso": 0.95, "sociable": 0.8}, "shift": [12, 16]},
     {"name": "Marcos", "model": "rb_male_adult_06", "trade": "repartidor", "walk": [[-120, 14.6], [-30, 14.6]], "start": 0.3, "about": "Reparto con la furgoneta de Pan y Churros. A las seis de la mañana esta ciudad es solo mía.", "traits": {"valiente": 0.7, "sociable": 0.7}, "shift": [0, 0]},
     {"name": "Yago", "model": "rb_male_adult_04", "trade": "músico", "walk": [[96, -14.6], [10, -14.6]], "start": 0.5, "about": "Toco el bajo en un grupo. Todavía no tenemos nombre. Ni conciertos. Pero ensayamos muchísimo.", "traits": {"sociable": 0.9, "nocturno": 1.0}, "shift": [0, 0]},
-    {"name": "Aitana", "model": "rb_female_adult_17", "trade": "estudiante de Derecho", "walk": [[-20, 50], [-74, 50]], "start": 0.4, "about": "Estudio Derecho y voy por la mitad de un tema que tiene noventa páginas. He bajado a respirar.", "traits": {"curioso": 0.8, "generoso": 0.6}, "shift": [0, 0]}
+    {"name": "Aitana", "model": "rb_female_adult_17", "trade": "estudiante de Derecho", "walk": [[-20, 50], [-74, 50]], "start": 0.4, "about": "Estudio Derecho y voy por la mitad de un tema que tiene noventa páginas. He bajado a respirar.", "traits": {"curioso": 0.8, "generoso": 0.6}, "shift": [0, 0]},
+    {"name": "Youssef", "model": "rb_male_adult_15", "trade": "tetero", "walk": [[-84, 258], [-84, 269]], "start": 0.4, "hello": "¡Salam! ¿Labas? Eso es hola y qué tal. Si te va bien, contestas: labas, hamdullah.", "about": "Sirvo el té. Se echa desde arriba para que haga espuma; si no hay espuma, no es té, es agua con prisa.", "traits": {"sociable": 1.0, "generoso": 0.9}, "shift": [0, 0]},
+    {"name": "Khadija", "model": "rb_female_adult_14", "trade": "dueña de un riad", "walk": [[-79, 279], [-79, 286.5]], "start": 0.4, "hello": "¡Marhba bik! Bienvenido. Aquí nadie se va sin sentarse un rato.", "about": "Tengo un riad de cuatro habitaciones. Vine a pasar un verano a Solera y ya ves, me traje la calle entera.", "traits": {"sociable": 0.85, "generoso": 1.0}, "shift": [0, 0]},
+    {"name": "Salma", "model": "rb_female_adult_08", "trade": "ceramista", "walk": [[-76, 258], [-76, 265]], "start": 0.5, "hello": "¡Ahlan! ¿Vienes a ver los azulejos? Acércate, que de lejos engañan.", "about": "Hago zellige. Cada pieza se corta a mano y se coloca boca abajo: hasta que no lo levantas, no sabes si te ha salido.", "traits": {"curioso": 0.95, "sociable": 0.6}, "shift": [0, 0]},
+    {"name": "Karim", "model": "rb_male_adult_08", "trade": "profesor de darija", "walk": [[-82.5, 236], [-82.5, 202]], "start": 0.4, "hello": "¡Salam! Hoy toca palabra nueva: shukran bezzaf. Muchas gracias.", "about": "Doy clases de darija. La gente llega pidiendo la gramática y se va sabiendo regatear. Lo segundo sirve más.", "traits": {"sociable": 0.9, "curioso": 0.8}, "shift": [0, 0]}
   ],
   "think_seconds": 0.8,
   "pulse_seconds": [9, 16],
@@ -37,13 +41,13 @@
   "rumor_share": 0.45,
   "wanted_seen": 26,
   "places": {
-    "visitar": [[-190, 3, -206, 0], [-190, -3, -206, 0], [-186, 8, -206, 0], [-189, -47, -200, -52], [-188, -57, -200, -52], [-187, 46, -204, 50], [-187, 54, -204, 50], [-198, 51.6, -206, 50], [-184, -96, -192, -104], [-183, 106, -194, 112], [178, 5, 150, 0], [196.6, 24, 204, 24], [196.6, 9, 264, 0], [196.6, -9, 264, 0], [196.6, -34, 204, -34], [187, 150, 204, 168], [189, 163, 204, 168]],
-    "comer": [[-25.0, -13.1], [-24.2, -13.1], [-23.4, -13.1], [-114, 153.6], [-110, 153.6], [-60, -16.6, 1], [-57, -16.6, 1], [-96, -16.6, 1], [20, -16.6, 1], [70, -16.6, 1], [73, -16.6, 1], [62, 16.6, 1], [-110, 16.6, 1], [-124, 153.6]],
+    "visitar": [[-83, 239, -80, 248], [-77, 239, -80, 248], [-83.5, 262, -80, 263], [-76.5, 266, -80, 263], [-104, 268, -112, 268], [-80, 278, -80, 290], [-89, 263, -91, 263], [-190, 3, -206, 0], [-190, -3, -206, 0], [-186, 8, -206, 0], [-189, -47, -200, -52], [-188, -57, -200, -52], [-187, 46, -204, 50], [-187, 54, -204, 50], [-198, 51.6, -206, 50], [-184, -96, -192, -104], [-183, 106, -194, 112], [178, 5, 150, 0], [196.6, 24, 204, 24], [196.6, 9, 264, 0], [196.6, -9, 264, 0], [196.6, -34, 204, -34], [187, 150, 204, 168], [189, 163, 204, 168]],
+    "comer": [[-25.0, -13.1], [-24.2, -13.1], [-23.4, -13.1], [-114, 153.6], [-110, 153.6], [-60, -16.6, 1], [-57, -16.6, 1], [-96, -16.6, 1], [20, -16.6, 1], [70, -16.6, 1], [73, -16.6, 1], [62, 16.6, 1], [-110, 16.6, 1], [-124, 153.6], [-71, 266.8], [-69.5, 266.6]],
     "musica": [[-32.0, 46.2], [-33.4, 47.0], [-36.2, 46.8], [-37.0, 45.0], [-31.4, 44.4]],
     "fiesta": [[-27, 46.5], [-26, 48.5], [-28.5, 49.5], [-30.5, 50.5], [-32.6, 50.2], [-24.6, 46.8], [-29.5, 47.4], [-31.4, 48.6], [-26.8, 50.8], [-34.2, 49.4]],
     "fuente": [[-30, 34.6], [-25.2, 38.6], [-35.4, 41.2], [-112, 156], [-118, 158]],
     "trabajar": [[-50.5, -15.6], [-70, -16.6], [-6, -16.6], [16, -16.6], [66, 16.6], [-104, 16.6], [-104, 152.6], [-140, 153.4], [-193.4, -53.7]],
-    "casa": [[-126, 16.4], [-116, 16.4], [-98, 16.4], [58, 16.4], [84, 16.4], [-124, -16.4], [-100, -16.4], [-40, -16.4], [4, -16.4], [62, -16.4], [-144, 154], [-132, 154], [-98, 154], [-146, 170], [-146, 186], [-188, 111.1]]
+    "casa": [[-126, 16.4], [-116, 16.4], [-98, 16.4], [58, 16.4], [84, 16.4], [-124, -16.4], [-100, -16.4], [-40, -16.4], [4, -16.4], [62, -16.4], [-144, 154], [-132, 154], [-98, 154], [-146, 170], [-146, 186], [-188, 111.1], [-82.6, 285], [-77.4, 285], [-82.6, 297], [-77.4, 297]]
   },
   "shifts": [[9, 12], [0, 0], [16, 19], [0, 0], [0, 0]],
   "acts": {

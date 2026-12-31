@@ -293,6 +293,13 @@ Las mallas son diseño propio y salen de `tools/make_vehicles.py` (numpy y Pillo
 - Las texturas de las personas van comprimidas para la gráfica (`compress/mode=2`). Al añadir una, hay que dejarla igual: sin comprimir ocupan cuatro veces más.
 - Carrocerías: `tools/make_vehicles.py`. `civil` reparte las del tráfico, `looks` les da rótulo y `paints`, color. Aparcados fijos en `parked`, dentro de `city_layout.json`.
 
+## Marruecos
+
+- `MoroccoKit` hereda de `SpainKit`: puerta (`bab`), zoco, calle azul (`chauen`) y alminar. El azulejo sale de `zellige()`, que dibuja una estrella de ocho puntas con tres colores.
+- `palms` en `countryside` planta palmeras. El té usa el marcador `te`.
+- `hello` en `newcomers` es la frase con la que saluda ese vecino si no está ocupado.
+- Capturas: `tools/capture_fase24.tscn`. Tests: `tests/test_morocco.gd`.
+
 ## Golpes
 
 - `SoleraCar._integrate_forces()` mira si el vehículo pierde velocidad de golpe con algo tocando la carrocería y llama a `take_hit()`. Rozar a una persona o los bajos no cuenta.

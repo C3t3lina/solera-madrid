@@ -36,6 +36,7 @@ func build(parent: Node3D, data: Dictionary, grove: TreeKit) -> void:
 		for i in count:
 			spots.append(a.lerp(b, float(i) / maxi(1, count - 1)))
 	_cypresses(parent, spots, grove)
+	_palms(parent, data.get("palms", []))
 	var turn := 900
 	for field: Dictionary in data.get("groves", []):
 		for x in int(field.columns):
@@ -121,3 +122,87 @@ func _cypress(leaves: Material) -> Mesh:
 			st.add_vertex(base + side * (corner.x * 2.0 - 1.0) + stem * corner.y)
 	st.set_material(leaves)
 	return st.commit(mesh)
+
+
+func _palms(parent: Node3D, spots: Array) -> void:
+	if spots.is_empty():
+		return
+	var multi := MultiMesh.new()
+	multi.transform_format = MultiMesh.TRANSFORM_3D
+	multi.mesh = _palm()
+	multi.instance_count = spots.size()
+	var body := StaticBody3D.new()
+	body.collision_layer = Layers.TRUNK
+	body.collision_mask = 0
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 33
+	for i in spots.size():
+		var at := Vector3(spots[i][0], 0, spots[i][1])
+		multi.set_instance_transform(i, Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.82, 1.2)), at))
+		var tube := CylinderShape3D.new()
+		tube.radius = 0.28
+		tube.height = 2.4
+		var shape := CollisionShape3D.new()
+		shape.shape = tube
+		shape.position = at + Vector3.UP * 1.2
+		body.add_child(shape)
+	var node := MultiMeshInstance3D.new()
+	node.name = "Palmeras"
+	node.multimesh = multi
+	parent.add_child(node)
+	parent.add_child(body)
+
+
+## Tronco anillado y palmas arqueadas con sus hojuelas.
+func _palm() -> Mesh:
+	var m := Mason.new()
+	var bark := HomeKit.paint(Color(0.36, 0.26, 0.17), 1.0)
+	var top := Vector3.ZERO
+	for i in 18:
+		top = Vector3(0.012 * i * i * 0.1, i * 0.4, 0)
+		m.column(top, 0.2 - i * 0.003, 0.25 - i * 0.004, 0.42, bark, 9)
+	top += Vector3.UP * 0.4
+	for i in 7:
+		m.ball(top + Vector3(cos(i * 0.9) * 0.26, -0.2 - (i % 3) * 0.1, sin(i * 0.9) * 0.26), Vector3(0.1, 0.14, 0.1), HomeKit.paint(Color(0.62, 0.32, 0.08), 0.8))
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	for f in 26:
+		var yaw := f * 2.399963
+		var lift := lerpf(1.15, -0.35, f / 25.0)
+		var out := Vector3(cos(yaw), 0, sin(yaw))
+		var side := Vector3.UP.cross(out)
+		var long := rng.randf_range(2.6, 3.2)
+		var tone := Color(0.17, 0.3, 0.09).lerp(Color(0.34, 0.36, 0.14), clampf(f / 25.0, 0.0, 1.0) * 0.7)
+		var spine := func(t: float) -> Vector3: return top + out * long * t * cos(lift * 0.6) + Vector3.UP * (sin(lift) * long * t - 1.5 * t * t)
+		for n in 24:
+			var t := (n + 1.5) / 25.0
+			var root: Vector3 = spine.call(t)
+			var along: Vector3 = (spine.call(t + 0.03) - root).normalized()
+			var reach := 0.62 * sin(PI * clampf(t * 0.92 + 0.06, 0.0, 1.0)) + 0.1
+			for s: float in [-1.0, 1.0]:
+				var tip := root + (side * s + along * 0.75 + Vector3.DOWN * 0.3).normalized() * reach
+				var up := (Vector3.UP + side * s * 0.4).normalized()
+				st.set_color(tone * rng.randf_range(0.8, 1.2))
+				for corner: Vector3 in [root - along * 0.035, tip, root + along * 0.05]:
+					st.set_normal(up)
+					st.add_vertex(corner)
+	var green := StandardMaterial3D.new()
+	green.vertex_color_use_as_albedo = true
+	green.vertex_color_is_srgb = true
+	green.roughness = 0.7
+	green.cull_mode = BaseMaterial3D.CULL_DISABLED
+	green.backlight_enabled = true
+	green.backlight = Color(0.16, 0.2, 0.05)
+	st.set_material(green)
+	var trunk := Node3D.new()
+	m.commit(trunk)
+	var mesh := st.commit()
+	for part: MeshInstance3D in trunk.get_children():
+		var extra := SurfaceTool.new()
+		extra.append_from(part.mesh, 0, Transform3D.IDENTITY)
+		extra.set_material(part.material_override)
+		extra.commit(mesh)
+	trunk.free()
+	return mesh

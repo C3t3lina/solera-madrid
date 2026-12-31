@@ -100,6 +100,7 @@ func settle(people: Array) -> void:
 func _become(one: Resident, persona: Dictionary) -> void:
 	one.trade = str(persona.trade)
 	one.about = str(persona.about)
+	one.hello = str(persona.get("hello", ""))
 	one.shift = persona.get("shift", [0, 0])
 	for title: String in persona.get("traits", {}):
 		one.traits[title] = float(persona.traits[title])
@@ -710,6 +711,7 @@ func replace(one: Resident) -> void:
 	one.bonds = {}
 	one.trade = ""
 	one.about = ""
+	one.hello = ""
 	for other in residents:
 		other.bonds.erase(one.id)
 	one.name = _new_name(one)
@@ -761,6 +763,8 @@ func beats_for(one: Resident) -> Array:
 			one.gift_day = GameFlow.story.day
 			opening = (rules().gifts as Array).pick_random()
 			Needs.hunger = minf(100.0, Needs.hunger + 25.0)
+	elif one.hello != "" and act in ["pasear", "visitar", "fuente"]:
+		opening = one.hello
 	var list: Array = []
 	var foe := by_id(one.rival())
 	if act == "pedir" and foe != null:

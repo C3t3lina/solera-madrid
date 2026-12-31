@@ -10,6 +10,7 @@ var _sand: StandardMaterial3D
 var _brick: StandardMaterial3D
 var _slate: StandardMaterial3D
 var _spain: SpainKit
+var _morocco: MoroccoKit
 var _cream := HomeKit.paint(Color(0.86, 0.82, 0.72), 0.6)
 
 
@@ -38,6 +39,10 @@ func build(parent: Node3D, city: Dictionary) -> void:
 				_temple(root)
 			"reloj":
 				_clock_house(root)
+			_ when str(spot.kind) in MoroccoKit.KINDS:
+				if _morocco == null:
+					_morocco = MoroccoKit.new(_mats)
+				_morocco.raise(root, spot)
 			_:
 				if _spain == null:
 					_spain = SpainKit.new(_mats)

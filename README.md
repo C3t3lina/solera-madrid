@@ -78,8 +78,9 @@ Stick izquierdo mover, stick derecho cámara, **A** saltar, **X** interactuar, *
 - Motos: aparcadas en la acera y circulando entre el tráfico, se tumban en las curvas, se te ve conduciendo con casco y un choque fuerte te tira.
 - Rincones de Madrid: Puerta de Alcalá, templo egipcio con estanque, Casa del Reloj con campanadas y fuegos, churrería y taxis blancos con franja roja.
 - Monumentos de toda España alrededor de la ciudad: acueducto y alcázar de Segovia, murallas de Ávila, Giralda, Torre del Oro, arcos de la Mezquita, Torre de Hércules, molinos que giran, hórreo y barraca, unidos por caminos entre olivos y cipreses.
-- Treinta y dos vecinos; doce de ellos con cara, oficio e historia propios, que pasean junto a los monumentos y te cuentan a qué se dedican.
+- Treinta y seis vecinos; dieciséis de ellos con cara, oficio e historia propios, que pasean junto a los monumentos y te cuentan a qué se dedican.
 - Diez aspectos de coche civil: entre ellos un clásico, un cupé, una camioneta, un reparto de churros y una autoescuela. El tráfico llega a la Giralda y al acueducto.
+- Rincón de Marruecos al sur: puerta de medina con azulejo, zoco, calle azul, alminar y palmeras, con té con hierbabuena y cuatro vecinos que te saludan en darija.
 - Los golpes se ven: abolladuras donde pega, faros rotos, matrículas que se caen y humo cuando el motor está tocado.
 - Persecuciones con hasta tres patrullas: una te sigue y las otras rodean la manzana para cortarte el paso.
 - Rótulos de neón en las tiendas abiertas, que se encienden de noche y cuando la lluvia oscurece la tarde.

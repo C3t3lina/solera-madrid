@@ -331,6 +331,7 @@ func _flat() -> void:
 	_stall(CityLayout.marker_position(GameData.city, "turno"), "Archivo", "archivo", Color(0.16, 0.34, 0.3))
 	_stall(CityLayout.marker_position(GameData.city, "bar"), "Bar", "bar", Color(0.55, 0.18, 0.16))
 	_stall(CityLayout.marker_position(GameData.city, "churros"), "Churrería", "churros", Color(0.72, 0.16, 0.14))
+	_stall(CityLayout.marker_position(GameData.city, "te"), "Té con hierbabuena", "te", Color(0.1, 0.42, 0.34))
 	_stall(CityLayout.marker_position(GameData.city, "enseres"), "Enseres", "enseres", Color(0.62, 0.44, 0.16))
 
 

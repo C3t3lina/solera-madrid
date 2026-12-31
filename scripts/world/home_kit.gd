@@ -203,6 +203,18 @@ static func stall(parent: Node3D, at: Vector3, kind: String, color: Color) -> vo
 				var cup := Vector3(0.55 + float(i % 2) * 0.18, 0.96, -0.12 + float(i / 2) * 0.2)
 				tube(stand, cup, 0.05, 0.06, 0.09, paint(Color(0.95, 0.94, 0.9), 0.15))
 				tube(stand, cup + Vector3.UP * 0.041, 0.05, 0.05, 0.012, paint(Color(0.16, 0.07, 0.03), 0.2))
+		"te":
+			var silver := paint(Color(0.82, 0.82, 0.84), 0.16, 1.0)
+			tube(stand, Vector3(-0.35, 0.94, -0.02), 0.34, 0.36, 0.03, silver)
+			tube(stand, Vector3(-0.45, 1.06, -0.05), 0.1, 0.07, 0.2, silver)
+			tube(stand, Vector3(-0.45, 1.21, -0.05), 0.07, 0.01, 0.12, silver)
+			box(stand, Vector3(-0.3, 1.1, -0.05), Vector3(0.16, 0.025, 0.025), silver, Vector3(0, 0, 0.7))
+			for i in 6:
+				var glass := Vector3(-0.24 + float(i % 3) * 0.12, 0.99, 0.08 + float(i / 3) * 0.1)
+				tube(stand, glass, 0.026, 0.034, 0.09, paint(Color(0.55, 0.42, 0.1), 0.05))
+				tube(stand, glass + Vector3.UP * 0.05, 0.03, 0.03, 0.012, paint(Color(0.2, 0.45, 0.15), 0.8))
+			for i in 14:
+				tube(stand, Vector3(0.5 + float(i % 5) * 0.09, 1.02 + float(i % 3) * 0.03, -0.12 + float(i / 5) * 0.12), 0.05, 0.02, 0.2, paint(Color(0.16, 0.42, 0.14), 0.9), Vector3(0.2, 0, 0.15))
 		"archivo":
 			for i in 9:
 				var height := 0.05 + float(i * 7 % 4) * 0.012
