@@ -26,7 +26,15 @@ func tune(key: String, fallback: float) -> float:
 
 ## Aparcada en la acera: no quita el sitio a un taxi ni a un coche.
 func on_pavement() -> bool:
-	return driver == null and not CityLayout.on_carriageway(GameData.city, global_position)
+	return driver == null and not ai_active and not CityLayout.on_carriageway(GameData.city, global_position)
+
+
+## Alguien del barrio al manillar, para el tráfico.
+func seat_someone(seed: int) -> void:
+	var palettes: Array = GameData.crowd.get("palettes", [])
+	if palettes.is_empty():
+		return
+	_mount(Humanoid.build(CharacterModels.dress(palettes[seed % palettes.size()], "civilian"), 1.74))
 
 
 func enter(actor: Node) -> bool:
@@ -45,6 +53,8 @@ func leave() -> Vector3:
 
 
 func _mount(body: Node3D) -> void:
+	if rider != null:
+		rider.queue_free()
 	rider = body
 	visual.lean.add_child(rider)
 	rider.rotation.y = PI # La gente mira a +Z y la moto a -Z.
@@ -73,7 +83,7 @@ func _show_motion(delta: float) -> void:
 	var goal := DriveFeel.bike_lean(speed, angular_velocity.y)
 	if absf(speed) < 1.0:
 		# Parada: pata de cabra, o recta con el pie en el suelo.
-		goal = 0.0 if driver != null else 0.15
+		goal = 0.0 if rider != null else 0.15
 	_lean = lerpf(_lean, goal, 1.0 - exp(-delta * 7.0))
 	_turn = lerpf(_turn, steering, 1.0 - exp(-delta * 12.0))
 	# Los vehículos no pisan la acera por física: aquí se levanta la malla para que no se hunda.
@@ -84,7 +94,7 @@ func _show_motion(delta: float) -> void:
 		var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 1.1, Layers.WALKWAY))
 		_kerb = 0.0 if hit.is_empty() else clampf(hit.position.y - global_position.y - 0.05, 0.0, 0.35)
 	visual.position.y = move_toward(visual.position.y, 0.05 + _kerb, delta * 1.6)
-	visual.move(speed / RADIUS * delta, _turn, _lean, driver == null and absf(speed) < 1.0)
+	visual.move(speed / RADIUS * delta, _turn, _lean, rider == null and absf(speed) < 1.0)
 
 
 func _steer(input: float, kmh: float, _handbrake: bool) -> float:
@@ -96,6 +106,10 @@ func _crash(impact: float) -> void:
 	super(impact)
 	if driver != null and driver.has_method("force_exit"):
 		driver.force_exit()
+
+
+func _shed_smoke() -> void:
+	damage.smoke(self, hull / _full_hull, Vector3(0, 0.6, -0.1))
 
 
 func _wreck() -> void:

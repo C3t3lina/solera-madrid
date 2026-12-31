@@ -3,6 +3,7 @@ extends Node
 var officers: Array = []
 var pursuits: Array[Pursuit] = []
 var _car_wait := 0.0
+var _wrecks: Array = []
 var _last_at := Vector3.ZERO
 var _last_velocity := Vector3.ZERO
 var _look := 0.0
@@ -70,6 +71,14 @@ func _match_cars(player: Node3D, seen: bool, delta: float) -> void:
 	if seen or _last_at == Vector3.ZERO:
 		_last_at = player.global_position
 		_last_velocity = _velocity_of(player)
+	for one in pursuits:
+		if is_instance_valid(one.car) and one.car.wrecked:
+			_wrecks.append(one.car)
+	_wrecks = _wrecks.filter(func(car: Variant) -> bool: return is_instance_valid(car))
+	for wreck: SoleraCar in _wrecks:
+		wreck.on_call = false
+		if wreck.global_position.distance_to(player.global_position) > 60.0 and not _in_view(wreck.global_position):
+			wreck.queue_free()
 	var before := pursuits.size()
 	pursuits = pursuits.filter(func(one: Pursuit) -> bool: return is_instance_valid(one.car) and not one.car.wrecked and one.car.driver == null)
 	if pursuits.size() < before:

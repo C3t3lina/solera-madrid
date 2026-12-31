@@ -41,6 +41,7 @@
   },
   "traffic": {
     "cars_per_loop": 3,
+    "motos_per_loop": 1,
     "cruise": 9.0,
     "corner": 4.2,
     "corner_distance": 13.0,

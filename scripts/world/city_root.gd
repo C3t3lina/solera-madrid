@@ -235,6 +235,18 @@ func _population() -> void:
 			car.activate_ai(points, int(place.next))
 			car.pilot.offset = 0.0
 		index += count
+		for n in int(GameData.dig(GameData.street_life, "traffic.motos_per_loop")):
+			# En los huecos que dejan los coches.
+			var place := CityLayout.along_loop(points, (float(n) + 0.85) / float(count))
+			var moto := MOTO_SCENE.instantiate() as SoleraMoto
+			moto.role = "traffic"
+			moto.paint = colors[(index + n) % colors.size()]
+			moto.position = place.at + Vector3(0, 0.35, 0)
+			moto.rotation.y = atan2(-place.heading.x, -place.heading.z)
+			add_child(moto)
+			moto.activate_ai(points, int(place.next))
+			moto.pilot.offset = 0.0
+			moto.seat_someone(index + n)
 	var palettes: Array = GameData.crowd.get("palettes", [])
 	var ped_i := 0
 	for route in GameData.city.get("ped_routes", []):

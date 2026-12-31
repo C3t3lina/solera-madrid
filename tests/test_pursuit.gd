@@ -40,6 +40,13 @@ func _plan(out: Array) -> void:
 	_check(out, "mas_nivel_mas_patrullas", cars == [0, 0, 0, 1, 2, 3], str(cars))
 
 
+## La glorieta también es calzada, aunque on_carriageway() solo mira las calles rectas.
+func _on_road(at: Vector3) -> bool:
+	var ring: Dictionary = GameData.city.roundabout
+	var gap := Vector2(at.x - float(ring.center[0]), at.z - float(ring.center[1])).length()
+	return CityLayout.on_carriageway(GameData.city, at) or gap > float(ring.inner) and gap < float(ring.outer)
+
+
 func _length(from: Vector3, way: PackedVector3Array) -> float:
 	var total := 0.0
 	for point in way:
@@ -94,7 +101,7 @@ func _chase(tree: SceneTree, out: Array) -> void:
 			blocked = blocked or one.task == "cortar" and one.state == "corte"
 			if i % 15 == 0:
 				samples += 1
-				off_road += 0 if CityLayout.on_carriageway(GameData.city, one.car.global_position) else 1
+				off_road += 0 if _on_road(one.car.global_position) else 1
 	_check(out, "salen_tres_patrullas", most == 3, str(most))
 	_check(out, "te_alcanzan", reached < 14.0, str(reached))
 	_check(out, "alguna_corta_la_calle", blocked)
@@ -106,3 +113,10 @@ func _chase(tree: SceneTree, out: Array) -> void:
 	city.queue_free()
 	await tree.process_frame
 	Engine.remove_meta("solera_capture")
+	# Lo que venga después empieza de cero, sin modo libre ni búsqueda.
+	GameFlow.story.reset()
+	Wanted.reset()
+	Economy.reset()
+	Needs.reset()
+	Bonds.reset()
+	MissionManager.reset()

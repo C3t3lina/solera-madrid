@@ -16,24 +16,18 @@ uniform vec2 axles = vec2(-1.38, 1.28);
 uniform float arch = 0.41;
 uniform float hub = 0.34;
 uniform float inner = 0.6;
+#include "res://shaders/dents.gdshaderinc"
 
 varying vec3 local;
 varying vec3 local_normal;
-
-float hash(vec2 p) {
-	return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
-}
-
-float noise(vec2 p) {
-	vec2 i = floor(p);
-	vec2 f = fract(p);
-	f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
-}
+varying float bent;
 
 void vertex() {
 	local = VERTEX;
 	local_normal = NORMAL;
+	float hurt;
+	VERTEX += dent_move(local, hurt);
+	bent = hurt;
 }
 
 void fragment() {
@@ -81,6 +75,19 @@ void fragment() {
 	vec3 lens = mix(vec3(0.62, 0.66, 0.7), vec3(0.95), noise(local.xy * 40.0) * 0.6);
 	vec3 red = vec3(0.36, 0.012, 0.012);
 
+	// Pintura saltada, cristal astillado y faros sin luz donde ha pegado.
+	float scrape = smoothstep(0.62, 1.0, bent * (0.55 + 0.75 * noise(local.zy * 23.0 + local.xx * 17.0)));
+	float webs = step(0.88, noise(local.xz * 34.0 + local.yy * 51.0)) * smoothstep(0.1, 0.4, bent);
+	color = mix(color, vec3(0.23, 0.22, 0.21) * (0.6 + 0.6 * noise(local.zy * 60.0)), scrape * 0.75);
+	inside = mix(inside, vec3(0.55), webs * 0.8);
+	lens *= 1.0 - 0.75 * bent;
+	if (bent > 0.02) {
+		// Facetas de chapa doblada.
+		vec3 facet = normalize(cross(dFdx(VERTEX), dFdy(VERTEX)));
+		facet *= sign(dot(facet, NORMAL) + 0.0001);
+		NORMAL = normalize(mix(NORMAL, facet, clamp(bent * 1.6, 0.0, 0.9)));
+	}
+
 	vec3 base = color;
 	float metal = 0.0;
 	float rough = mix(0.42, 0.75, low);
@@ -96,12 +103,12 @@ void fragment() {
 	metal = mix(metal, 0.55, lamp);
 	base = mix(base, red, tail);
 	rough = mix(rough, 0.12, tail);
-	float lacquer = (1.0 - trim) * (1.0 - glass) * (1.0 - low) * (1.0 - line);
+	float lacquer = (1.0 - trim) * (1.0 - glass) * (1.0 - low) * (1.0 - line) * (1.0 - scrape);
 	ALBEDO = base;
 	METALLIC = metal + 0.22 * flake * lacquer * (1.0 - max(chrome, max(lamp, tail)));
 	ROUGHNESS = rough;
 	SPECULAR = mix(0.5, 0.9, glass);
 	CLEARCOAT = lacquer;
 	CLEARCOAT_ROUGHNESS = 0.06;
-	EMISSION = vec3(1.0, 0.95, 0.85) * lamp * headlight * 5.0 + vec3(1.0, 0.03, 0.02) * tail * (0.35 * headlight + brake * 3.5) + vec3(0.95, 0.9, 0.75) * glass * cabin_light * 0.55;
+	EMISSION = vec3(1.0, 0.95, 0.85) * lamp * headlight * 5.0 * (1.0 - smoothstep(0.25, 0.5, bent)) + vec3(1.0, 0.03, 0.02) * tail * (0.35 * headlight + brake * 3.5) * (1.0 - smoothstep(0.25, 0.5, bent)) + vec3(0.95, 0.9, 0.75) * glass * cabin_light * 0.55;
 }

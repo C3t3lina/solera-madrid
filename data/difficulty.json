@@ -46,6 +46,10 @@
     "hit_ped_damage": 30,
     "vehicle_health": 140
   },
+  "damage": {
+    "min_hit": 1.8,
+    "per_speed": 3.4
+  },
   "moto": {
     "mass": 250,
     "engine_force": 860,

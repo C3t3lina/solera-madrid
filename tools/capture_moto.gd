@@ -51,6 +51,28 @@ func _ready() -> void:
 	await _shot(camera, Vector3(0.2, 1.5, -4.0), folder + "/moto_5.png")
 	camera.fov = 18.0
 	await _shot(camera, Vector3(2.4, 1.9, -2.4), folder + "/moto_6.png")
+	# Coches golpeados, con humo.
+	moto.queue_free()
+	player.queue_free()
+	camera.fov = 40.0
+	for i in 2:
+		var car := (load("res://scenes/vehicles/car.tscn") as PackedScene).instantiate() as SoleraCar
+		car.position = Vector3(i * 3.4 - 1.7, 0.5, 0)
+		car.model_id = "taxi" if i == 0 else "oficial_regional"
+		car.paint = Color(0.1, 0.2, 0.45)
+		add_child(car)
+		for _i in 60:
+			await get_tree().physics_frame
+		if i == 1:
+			car.take_hit(Vector3(-0.45, 0.65, -2.1), 9.0)
+			car.take_hit(Vector3(-0.95, 0.7, 0.3), 6.0)
+			car.take_hit(Vector3(0.5, 0.6, -2.1), 5.0)
+			car.hull = 18.0
+			car._shed_smoke()
+	for _i in 60:
+		await get_tree().process_frame
+	await _shot(camera, Vector3(-3.4, 1.9, -6.4), folder + "/golpes_1.png")
+	await _shot(camera, Vector3(-1.4, 1.5, -5.0), folder + "/golpes_2.png")
 	get_tree().quit()
 
 

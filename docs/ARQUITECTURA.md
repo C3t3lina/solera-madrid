@@ -270,6 +270,13 @@ Las mallas son diseño propio y salen de `tools/make_vehicles.py` (numpy y Pillo
 - Dónde hay motos aparcadas: `motos` en `data/city_layout.json` (`[x, z, grados]`). En la acera no quitan sitio a taxis ni a coches pedidos. A HILO se le puede pedir «dame una moto».
 - Al conducir, la posición del jugador es la del vehículo. Antes se quedaba donde subió y la Guardia lo buscaba allí.
 
+## Golpes
+
+- `SoleraCar._integrate_forces()` mira si el vehículo pierde velocidad de golpe con algo tocando la carrocería y llama a `take_hit()`. Rozar a una persona o los bajos no cuenta.
+- `CarDamage` guarda hasta seis abolladuras (sitio, hondura y sentido) y el humo. `dents.gdshaderinc` hunde y arruga la malla; `vehicle.gdshader` salta la pintura, astilla el cristal y apaga el faro de ese lado.
+- Con el motor tocado el vehículo empuja menos. El tráfico se abolla pero no se queda muerto en la calle; una patrulla sí se puede inutilizar chocando con ella.
+- Ajustes en `damage` de `data/difficulty.json`. Las motos circulan según `traffic.motos_per_loop` de `data/street_life.json`.
+
 ## Persecuciones
 
 - `Wanted.police_cars()` dice cuántas patrullas salen (`wanted.police_cars`, una cifra por nivel).

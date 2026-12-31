@@ -19,6 +19,9 @@ var _step := 0
 var _screams: Dictionary = {}
 var _purr: AudioStreamWAV
 
+var _crash: AudioStreamWAV
+
+
 func _ready() -> void:
 	music.name = "Music"
 	add_child(music)
@@ -78,6 +81,37 @@ func play_scream(at: Vector3, woman: bool) -> void:
 
 
 ## Ronroneo sintetizado: ruido grave que late 25 veces por segundo, más flojo al tomar aire.
+## Chapa y cristal, hecho por código. `force` de 0 a 1.
+func play_crash(at: Vector3, force: float) -> void:
+	if _crash == null:
+		_crash = _make_crash()
+	_play_3d(_crash, at, lerpf(-16.0, 2.0, force))
+
+
+func _make_crash() -> AudioStreamWAV:
+	var rate := 22050
+	var data := PackedByteArray()
+	data.resize(rate * 2)
+	var noise := RandomNumberGenerator.new()
+	noise.seed = 7
+	var low := 0.0
+	for i in rate:
+		var t := float(i) / rate
+		var hiss := noise.randf_range(-1.0, 1.0)
+		low = lerpf(low, hiss, 0.12)
+		var thump := low * 2.6 * exp(-t * 13.0) + sin(TAU * 62.0 * t) * exp(-t * 16.0)
+		var ring := 0.0
+		for tone: float in [410.0, 683.0, 1130.0, 1874.0]:
+			ring += sin(TAU * tone * t) * exp(-t * (7.0 + tone * 0.006))
+		var glass := hiss * 0.5 * exp(-absf(t - 0.09) * 22.0) if noise.randf() < 0.35 else 0.0
+		data.encode_s16(i * 2, int(clampf(thump * 0.62 + ring * 0.09 + glass, -1.0, 1.0) * 30000.0))
+	var wave := AudioStreamWAV.new()
+	wave.format = AudioStreamWAV.FORMAT_16_BITS
+	wave.mix_rate = rate
+	wave.data = data
+	return wave
+
+
 func play_purr(at: Vector3) -> void:
 	if _purr == null:
 		var rate := 22050

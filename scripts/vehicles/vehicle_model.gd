@@ -60,7 +60,19 @@ static func _dress(root: Node3D, skin: Material) -> void:
 		var mesh := node as MeshInstance3D
 		for i in mesh.mesh.get_surface_count():
 			var id := mesh.mesh.surface_get_material(i).resource_name
+			if skin != null and id == "black":
+				mesh.set_surface_override_material(i, _dark(skin))
+				continue
 			mesh.set_surface_override_material(i, skin if id == "body" and skin != null else _plain(id))
+
+
+static func _dark(skin: Material) -> ShaderMaterial:
+	if skin.has_meta("dark"):
+		return skin.get_meta("dark")
+	var dark := ShaderMaterial.new()
+	dark.shader = load("res://shaders/vehicle_dark.gdshader")
+	skin.set_meta("dark", dark)
+	return dark
 
 
 static func _plain(id: String) -> StandardMaterial3D:

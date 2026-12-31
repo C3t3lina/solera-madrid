@@ -133,7 +133,7 @@ func _pets(tree: SceneTree, out: Array) -> void:
 ## Antes todos los coches acababan estrellados en el primer minuto.
 func _traffic(tree: SceneTree, out: Array) -> void:
 	(tree.get_first_node_in_group("player") as Node3D).global_position = Vector3(-30, 0.3, 24)
-	var cars: Array = tree.get_nodes_in_group("vehicle").filter(func(node: Node) -> bool: return node.get("role") == "traffic")
+	var cars: Array = tree.get_nodes_in_group("vehicle").filter(func(node: Node) -> bool: return node.get("role") == "traffic" and not node is SoleraMoto)
 	var before := {}
 	for car: Node3D in cars:
 		before[car] = car.global_position

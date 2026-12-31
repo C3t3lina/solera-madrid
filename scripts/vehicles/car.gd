@@ -15,6 +15,10 @@ var backing := 0.0
 ## La patrulla está de servicio: suena la sirena aunque esté parada cortando la calle.
 var on_call := false
 var _u_turn := 0.0
+var damage := CarDamage.new()
+var _last_velocity := Vector3.ZERO
+var _dent_wait := 0.0
+var _full_hull := 140.0
 ## Media anchura y media longitud de la carrocería.
 var half_size := Vector2(0.95, 2.25)
 ## Tope de velocidad del piloto en m/s. Lo baja quien necesita pararse en un sitio.
@@ -40,6 +44,7 @@ func _ready() -> void:
 	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
 	center_of_mass = Vector3(0, 0.28, 0.05)
 	hull = GameData.num("vehicle.vehicle_health", 140.0)
+	_full_hull = hull
 	can_sleep = role == "parked"
 	var used_model := _build_body()
 	_build_wheels(not used_model)
@@ -231,16 +236,66 @@ func _update_audio() -> void:
 	var speed := linear_velocity.length()
 	if driver != null and _prev_speed - speed > GameData.num("vehicle.crash_speed_threshold", 9.0):
 		var impact := _prev_speed - speed
-		hull -= impact * 3.0
 		_crash(impact)
-		if hull <= 0.0:
-			_wreck()
 	_prev_speed = speed
 
 
 func _crash(impact: float) -> void:
 	if driver.has_method("apply_damage"):
 		driver.apply_damage((impact - GameData.num("vehicle.crash_speed_threshold", 9.0)) * GameData.num("vehicle.crash_damage_factor", 5.0))
+
+
+## Cada tirón brusco con algo tocando la carrocería deja marca donde ha pegado.
+func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
+	var lost := (state.linear_velocity - _last_velocity).length()
+	_last_velocity = state.linear_velocity
+	_dent_wait -= state.step
+	if lost < GameData.num("damage.min_hit", 1.8) or _dent_wait > 0.0 or wrecked:
+		return
+	var at := Vector3.ZERO
+	var count := 0
+	var by_player := false
+	for i in state.get_contact_count():
+		var place := state.transform.affine_inverse() * state.get_contact_local_position(i)
+		# Los bajos rozando un bordillo no cuentan.
+		if place.y > 0.34 and not _is_person(state.get_contact_collider_object(i)):
+			at += place
+			var other := state.get_contact_collider_object(i) as SoleraCar
+			by_player = by_player or other != null and other.driver != null
+			count += 1
+	if count == 0:
+		return
+	_dent_wait = 0.25
+	take_hit.call_deferred(at / count, lost, by_player)
+
+
+func _is_person(what: Object) -> bool:
+	return what is Node and (what as Node).is_in_group("character")
+
+
+## `at` en ejes del vehículo; `force` en m/s perdidos de golpe.
+func take_hit(at: Vector3, force: float, by_player: bool = false) -> void:
+	damage.hit(at, force, half_size, skin)
+	for i in CarDamage.MAX_DENTS:
+		# Con un buen golpe se cae la matrícula de ese lado.
+		if damage.dents[i].w > 0.16 and damage.pushes[i].z != 0.0 and has_node("Body"):
+			for plate in $Body.get_children():
+				if plate.is_in_group("plate") and bool(plate.get_meta("front")) == (damage.pushes[i].z > 0.0):
+					plate.hide()
+	# Una patrulla aguanta sus propios roces: lo que la tumba es chocar contigo.
+	var share := 0.3 if role == "police" and driver == null and not by_player else 1.0
+	hull -= (force - 1.0) * GameData.num("damage.per_speed", 3.4) * share
+	if driver == null and role != "police":
+		# El tráfico sale abollado, pero no se queda muerto en medio de la calle.
+		hull = maxf(hull, _full_hull * 0.3)
+	_shed_smoke()
+	Sound.play_crash(global_position, clampf(force / 12.0, 0.15, 1.0))
+	if hull <= 0.0 and not wrecked:
+		_wreck()
+
+
+func _shed_smoke() -> void:
+	damage.smoke(self, hull / _full_hull, Vector3(0, 0.95, -half_size.y * 0.72))
 
 
 func _drive_player() -> void:
@@ -266,7 +321,8 @@ func _apply_drive(steer_input: float, throttle: float, brake_input: float, handb
 	if throttle >= 0.0 and kmh >= top:
 		engine_force = 0.0
 	else:
-		engine_force = -throttle * tune("engine_force", 4300.0)
+		# Un motor tocado empuja menos.
+		engine_force = -throttle * tune("engine_force", 4300.0) * lerpf(0.55, 1.0, clampf(hull / _full_hull * 1.6, 0.0, 1.0))
 	brake = brake_input * tune("brake_force", 16.0)
 	if handbrake:
 		brake = maxf(brake, tune("handbrake_force", 28.0))
@@ -394,6 +450,8 @@ func _plates(visual: Node3D, seed: int) -> void:
 		label.visibility_range_end = 25.0
 		plate.add_child(label)
 		visual.add_child(plate)
+		plate.set_meta("front", front)
+		plate.add_to_group("plate")
 
 
 func _build_hull() -> void:
