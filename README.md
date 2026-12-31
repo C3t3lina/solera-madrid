@@ -81,6 +81,7 @@ Stick izquierdo mover, stick derecho cámara, **A** saltar, **X** interactuar, *
 - Treinta y seis vecinos; dieciséis de ellos con cara, oficio e historia propios, que pasean junto a los monumentos y te cuentan a qué se dedican.
 - Diez aspectos de coche civil: entre ellos un clásico, un cupé, una camioneta, un reparto de churros y una autoescuela. El tráfico llega a la Giralda y al acueducto.
 - Rincón de Marruecos al sur: puerta de medina con azulejo, zoco, calle azul, alminar y palmeras, con té con hierbabuena y cuatro vecinos que te saludan en darija.
+- Personas con movimientos capturados de gente real: cada una con su reposo, su forma de andar y sus gestos; mueven los labios al hablar.
 - Los golpes se ven: abolladuras donde pega, faros rotos, matrículas que se caen y humo cuando el motor está tocado.
 - Persecuciones con hasta tres patrullas: una te sigue y las otras rodean la manzana para cortarte el paso.
 - Rótulos de neón en las tiendas abiertas, que se encienden de noche y cuando la lluvia oscurece la tarde.

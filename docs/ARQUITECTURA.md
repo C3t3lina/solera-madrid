@@ -80,6 +80,14 @@ Todas pasan por `Humanoid.build`, que devuelve un `NpcRealistic` (`scenes/npc/np
 - **Piel.** `SkinMaterials` aplica `skin_realistic.gdshader` a las superficies cuyo material contiene «skin», «face» o «eye».
 - **Multitud.** `CrowdLodManager` asigna el nivel: hasta 15 m, completo; hasta 40 m, sin blendshapes ni mirada; más lejos, simplificado. El perfil `mobile` es más estricto.
 
+### Movimiento capturado
+
+- `assets/models/characters/mocap/rocketbox.bin` guarda los clips de Rocketbox (MIT) que elige `tools/people/pack_mocap.py`. `AnimationBaker` los pasa a cada esqueleto; los cuerpos CC0 sueltos siguen con la biblioteca de Quaternius.
+- En `clips`, `mocap` es una lista: a cada persona le toca siempre el mismo de la lista. `speed` ajusta el ritmo a la velocidad del juego para que los pies no patinen. `source` queda de reserva.
+- `GestureA` y `GestureB` salen solos, de cerca y parado, cada `fidget` segundos.
+- `hair_realistic.gdshader` pinta mechones y pestañas; `skin_realistic.gdshader`, piel, poros y tejido.
+- Capturas: `tools/capture_fase25.tscn -- <carpeta> <caras|cuerpos|cerca|andando|corriendo|hablando>`.
+
 ### El reparto
 
 `data/character_models.json` tiene dos partes: `models`, una fila por persona con su licencia, y `cast`, qué personas hacen cada papel (`street`, `medic`, `police`, `player`...). `street_mobile` es la lista corta para iOS y Android.

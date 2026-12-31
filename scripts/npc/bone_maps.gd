@@ -34,6 +34,27 @@ const ROCKETBOX := {
 }
 
 
+## Dedos y puntera, para los movimientos capturados. Solo los que tenga el modelo.
+static func extras(map: Dictionary, skeleton: Skeleton3D) -> Dictionary:
+	var out: Dictionary = {}
+	for tail: String in ["_l", "_r"]:
+		var left := tail == "_l"
+		var fingers := ["thumb", "index", "middle", "ring", "pinky"]
+		for i in fingers.size():
+			for joint in 3:
+				var bone := ""
+				if map == ROCKETBOX:
+					bone = "Bip01 %s Finger%d%s" % ["L" if left else "R", i, "" if joint == 0 else str(joint)]
+				elif map == VALID:
+					bone = "%sHand%s%d" % ["Left" if left else "Right", str(fingers[i]).capitalize(), joint + 1]
+				if skeleton.find_bone(bone) >= 0:
+					out["%s_0%d%s" % [fingers[i], joint + 1, tail]] = bone
+		var toe := "Bip01 %s Toe0" % ("L" if left else "R") if map == ROCKETBOX else ("Left" if left else "Right") + "ToeBase"
+		if map in [ROCKETBOX, VALID] and skeleton.find_bone(toe) >= 0:
+			out["ball" + tail] = toe
+	return out
+
+
 ## Elige el mapa según los huesos que trae el modelo. Vacío si no es un cuerpo conocido.
 static func detect(skeleton: Skeleton3D) -> Dictionary:
 	for candidate: Dictionary in [HUMANOID, Humanoid.BONE_MAP, VALID, ROCKETBOX]:

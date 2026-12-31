@@ -28,6 +28,13 @@ var _blink_wait := 3.0
 var _speed := 0.0
 var _target_speed := 0.0
 var _debt := 0.0
+## Cuánto falta para el próximo gesto espontáneo: mirar alrededor, tocarse la cara, mover una pierna.
+var _fidget_wait := randf_range(4.0, 20.0)
+var _started := false
+## Boca abierta, sonrisa y cejas de ahora mismo.
+var _mouth := Vector3.ZERO
+var _voice := randf() * 10.0
+var _warmth := randf_range(0.06, 0.26)
 var _once_left := 0.0
 var _held := false
 var _skeleton: Skeleton3D
@@ -209,13 +216,39 @@ func _process(delta: float) -> void:
 	if _debt < _interval:
 		return
 	var settings := AnimationBaker.config()
+	if not _started:
+		# Cada cual empieza en un punto distinto de su reposo.
+		_started = true
+		tree.advance(randf() * 9.0)
+	_fidget(settings.get("fidget", {}))
 	_speed = move_toward(_speed, _target_speed, _debt * float(settings.get("speed_response", 14.0)))
 	_update_turn(settings.get("turn", {}))
 	tree.set("parameters/Move/blend_position", Vector2(_turn, _speed))
 	tree.advance(_debt)
 	if _has_blink and lod == 0:
 		_blink(settings.get("blink", {}))
+	if lod == 0 and not _faces.is_empty():
+		_speak()
 	_debt = 0.0
+
+
+## Solo de cerca y parado. En cuanto echa a andar o algo le llama la atención, lo deja.
+func _fidget(settings: Dictionary) -> void:
+	var still := _target_speed < 0.05 and _speed < 0.05
+	if state.begins_with("Gesture"):
+		if not still or lod > 0:
+			release()
+		return
+	if state != "Move" or not still or lod > 0 or _once_left > 0.0:
+		return
+	_fidget_wait -= _debt
+	if _fidget_wait > 0.0:
+		return
+	_fidget_wait = randf_range(float(settings.get("min_seconds", 9.0)), float(settings.get("max_seconds", 26.0)))
+	var next := "GestureA" if randf() < 0.55 else "GestureB"
+	var clip := str((AnimationBaker.config().states as Dictionary).get(next, ""))
+	if clip != "" and tree.has_animation(clip):
+		play_once(next, tree.get_animation(clip).length - 0.35)
 
 
 ## El giro se mide en el propio cuerpo: quien lo mueve no tiene que informar de nada.
@@ -225,6 +258,27 @@ func _update_turn(settings: Dictionary) -> void:
 	_last_yaw = yaw
 	var goal := clampf(rate / float(settings.get("full_rad_per_second", 2.4)), -1.0, 1.0)
 	_turn = lerpf(_turn, goal, 1.0 - exp(-_debt * float(settings.get("speed_response", 5.0))))
+
+
+## Labios y cejas al hablar, y una media sonrisa en reposo distinta en cada cual.
+func _speak() -> void:
+	if not state in ["Move", "Talk", "GestureA", "GestureB"]:
+		if _mouth != Vector3.ZERO and state != "Scream":
+			_mouth = Vector3.ZERO
+			for kind: String in ["scream", "smile", "brow"]:
+				set_expression(kind, 0.0)
+		return
+	var goal := Vector3(0.0, _warmth, 0.0)
+	if state == "Talk":
+		_voice += _debt
+		# Sílabas de cuatro a seis por segundo, con pausas entre frases.
+		var phrase := smoothstep(-0.25, 0.15, sin(_voice * 1.9 + _warmth * 20.0) + 0.45)
+		var syllable := absf(sin(_voice * 14.0)) * (0.55 + 0.45 * sin(_voice * 5.3 + 1.0))
+		goal = Vector3(clampf(syllable, 0.0, 1.0) * 0.34 * phrase, _warmth + 0.12, clampf(sin(_voice * 1.3) * 0.5, 0.0, 0.5))
+	_mouth = _mouth.lerp(goal, 1.0 - exp(-_debt * 22.0))
+	set_expression("scream", _mouth.x)
+	set_expression("smile", _mouth.y)
+	set_expression("brow", _mouth.z)
 
 
 func _blink(settings: Dictionary) -> void:

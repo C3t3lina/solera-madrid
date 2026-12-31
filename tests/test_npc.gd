@@ -198,6 +198,32 @@ func _cast(tree: SceneTree, out: Array) -> void:
 		for id: String in GameData.character_models.cast[role]:
 			known = known and ids.has(id)
 	_check(out, "papeles_con_modelo_existente", known)
+	# Movimientos capturados: cada persona con el suyo y los pies sin patinar.
+	var idles := {}
+	var slides: Array = []
+	for id: String in ids:
+		var body := Humanoid.build({"model": id}, 1.75) as NpcRealistic
+		tree.root.add_child(body)
+		var bones := body.skeleton()
+		var library := body.tree.get_animation_library("")
+		idles["%.3f" % library.get_animation("idle").length] = true
+		var walk := library.get_animation("walk")
+		var foot := bones.find_bone(str(BoneMaps.detect(bones).foot_l))
+		# Mientras el pie está atrás y abajo, debe retroceder a la velocidad de la marcha.
+		var fastest := 0.0
+		var last := INF
+		var span := walk.length / 24.0
+		for step in 25:
+			body.pose_at(1.35, span * step)
+			var z := (body.global_transform.affine_inverse() * bones.global_transform * bones.get_bone_global_pose(foot).origin).z
+			if last != INF:
+				fastest = maxf(fastest, (last - z) / span)
+			last = z
+		if fastest < 1.0 or fastest > 2.4:
+			slides.append("%s %.2f" % [id, fastest])
+		body.free()
+	_check(out, "cada_cual_con_su_reposo", idles.size() >= 8, str(idles.size()))
+	_check(out, "los_pies_no_patinan", slides.is_empty(), str(slides))
 	for id: String in ["rb_medical_female_03", "valid_black_f_2"]:
 		var body := Humanoid.build({"model": id}, 1.7) as NpcRealistic
 		tree.root.add_child(body)

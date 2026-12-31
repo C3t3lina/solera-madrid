@@ -141,9 +141,6 @@ func _converse(group: Dictionary, delta: float) -> bool:
 			_speak(group)
 			return true
 		return float(group.left) > 0.0
-	var speaker := group.people[int(group.turn) % 2].call("rig") as NpcRealistic
-	if speaker != null and speaker.lod == 0:
-		speaker.set_expression("scream", 0.22 * absf(sin(_now * 9.0)) * absf(sin(_now * 3.7)))
 	if float(group.left) > 0.0:
 		return true
 	return _speak(group)

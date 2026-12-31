@@ -6,11 +6,13 @@ extends RefCounted
 ## Altura del tobillo respecto a la de la cadera en un cuerpo adulto.
 const ANKLE_HEIGHT := 0.11
 ## Súbelo si cambia el cálculo: invalida lo horneado.
-const VERSION := 1
+const VERSION := 2
 const UPPER := ["spine_01", "spine_02", "spine_03", "neck_01", "Head", "clavicle_l", "upperarm_l", "lowerarm_l", "hand_l", "clavicle_r", "upperarm_r", "lowerarm_r", "hand_r"]
 
 static var _cache: Dictionary = {}
 static var _source: Dictionary = {}
+## Movimientos capturados de Rocketbox, por "m" y "f". Vacío si falta el archivo.
+static var _mocap: Dictionary = {}
 
 
 static func config() -> Dictionary:
@@ -19,11 +21,11 @@ static func config() -> Dictionary:
 
 ## Biblioteca para este esqueleto. Dos cuerpos con los mismos huesos comparten la misma.
 ## model_id permite usar la versión ya horneada (tools/bake_characters.gd) y no esperar al arrancar.
-static func library_for(skeleton: Skeleton3D, model_id: String = "") -> AnimationLibrary:
+static func library_for(skeleton: Skeleton3D, model_id: String = "", fresh: bool = false) -> AnimationLibrary:
 	var key: Variant = model_id if model_id != "" else _fingerprint(skeleton)
 	if _cache.has(key):
 		return _cache[key]
-	if model_id != "" and ResourceLoader.exists(baked_path(model_id)):
+	if not fresh and model_id != "" and ResourceLoader.exists(baked_path(model_id)):
 		var ready := load(baked_path(model_id)) as AnimationLibrary
 		if ready != null and str(ready.get_meta("recipe", "")) == recipe():
 			_cache[key] = ready
@@ -32,10 +34,20 @@ static func library_for(skeleton: Skeleton3D, model_id: String = "") -> Animatio
 	if map.is_empty() or not _load_source():
 		return null
 	var library := AnimationLibrary.new()
-	var target := _describe_target(skeleton, map)
+	var target := _describe_target(skeleton, map, _source)
+	# Las personas del reparto se mueven con capturas reales; los cuerpos sueltos, con la biblioteca CC0.
+	var captured: Dictionary = {}
+	if model_id != "" and _load_mocap():
+		var woman := str(CharacterModels.entry_for({"model": model_id}).get("presents", "")) == "woman"
+		captured = _describe_target(skeleton, map, _mocap["f" if woman else "m"], BoneMaps.extras(map, skeleton))
 	var clips: Dictionary = config().get("clips", {})
 	for clip_name: String in clips:
-		var animation := _bake(clips[clip_name], target)
+		var spec: Dictionary = clips[clip_name]
+		var animation: Animation = null
+		if spec.has("mocap") and not captured.is_empty():
+			animation = _bake_mocap(spec, captured, model_id)
+		elif spec.has("source"):
+			animation = _bake(spec, target)
 		if animation != null:
 			library.add_animation(clip_name, animation)
 	_cache[key] = library
@@ -123,12 +135,14 @@ static func _snap(axis: Vector3) -> Vector3:
 	return out
 
 
-static func _describe_target(skeleton: Skeleton3D, map: Dictionary) -> Dictionary:
+static func _describe_target(skeleton: Skeleton3D, map: Dictionary, origin: Dictionary, extras: Dictionary = {}) -> Dictionary:
 	var rest: Dictionary = {}
 	var bones: Array = []
 	var back: Dictionary = {}
-	for source: String in map:
-		back[map[source]] = source
+	var links := map.duplicate()
+	links.merge(extras)
+	for source: String in links:
+		back[links[source]] = source
 	for i in skeleton.get_bone_count():
 		var bone := skeleton.get_bone_name(i)
 		rest[bone] = skeleton.get_bone_global_rest(i)
@@ -145,28 +159,35 @@ static func _describe_target(skeleton: Skeleton3D, map: Dictionary) -> Dictionar
 		lowest = minf(lowest, (rest[bone.name] as Transform3D).origin.dot(up))
 	var lift := (hips - foot).dot(up) * ANKLE_HEIGHT if foot.dot(up) - lowest < 0.004 * (hips - foot).dot(up) else 0.0
 	foot += up * lift
-	var source_hips: Vector3 = (_source.rest["pelvis"] as Transform3D).origin
-	var source_foot: Vector3 = (_source.rest["foot_l"] as Transform3D).origin
-	var ratio := (hips - foot).dot(up) / (source_hips - source_foot).dot((_source.frame as Basis).y)
+	var source_hips: Vector3 = (origin.rest["pelvis"] as Transform3D).origin
+	var source_foot: Vector3 = (origin.rest["foot_l"] as Transform3D).origin
+	var ratio := (hips - foot).dot(up) / (source_hips - source_foot).dot((origin.frame as Basis).y)
 	var head: Vector3 = (rest[map["Head"]] as Transform3D).origin
-	var source_head: Vector3 = (_source.rest["Head"] as Transform3D).origin
-	var metre := (head - foot).dot(up) / (source_head - source_foot).dot((_source.frame as Basis).y)
+	var source_head: Vector3 = (origin.rest["Head"] as Transform3D).origin
+	var metre := (head - foot).dot(up) / (source_head - source_foot).dot((origin.frame as Basis).y)
 	# Un modelo puede reposar con los brazos caídos (pose en A). Se mide cuánto le falta para la T.
 	var straighten: Dictionary = {}
-	var change := frame * (_source.frame as Basis).inverse()
+	var change := frame * (origin.frame as Basis).inverse()
 	for side: String in ["_l", "_r"]:
 		for link: Array in [["upperarm", "lowerarm"], ["lowerarm", "hand"]]:
 			var a: String = link[0] + side
 			var b: String = link[1] + side
 			var mine := ((rest[map[b]] as Transform3D).origin - (rest[map[a]] as Transform3D).origin).normalized()
-			var theirs := (change * ((_source.rest[b] as Transform3D).origin - (_source.rest[a] as Transform3D).origin)).normalized()
+			var theirs := (change * ((origin.rest[b] as Transform3D).origin - (origin.rest[a] as Transform3D).origin)).normalized()
 			if mine.angle_to(theirs) > deg_to_rad(8.0):
 				straighten[map[a]] = Quaternion(mine, theirs)
+				if link[0] == "upperarm" and not extras.is_empty() and mine.angle_to(theirs) > deg_to_rad(25.0):
+					# Al bajar el brazo desde la pose en T, la clavícula acompaña. Si no, queda encogida de hombros.
+					straighten[map["clavicle" + side]] = Quaternion.IDENTITY.slerp(straighten[map[a]], 0.3)
 				if link[1] == "hand":
 					straighten[map[b]] = straighten[map[a]]
+					# Los dedos van con su mano.
+					for finger: String in extras:
+						if finger.ends_with(side) and not finger.begins_with("ball"):
+							straighten[extras[finger]] = straighten[map[a]]
 	return {
 		"straighten": straighten,
-		"skeleton": skeleton.name, "bones": bones, "rest": rest, "map": map, "frame": frame, "ratio": ratio,
+		"skeleton": skeleton.name, "bones": bones, "rest": rest, "map": map, "links": links, "origin": origin, "frame": frame, "ratio": ratio,
 		# Unidad de las manos de los datos: metros de un cuerpo de 1,75 m.
 		"metre": metre, "lift": lift, "hips": map["pelvis"],
 	}
@@ -195,6 +216,68 @@ static func _bake(spec: Dictionary, target: Dictionary) -> Animation:
 	return out
 
 
+## Un movimiento capturado. A cada persona le toca siempre el mismo de su lista, así no se mueven todas igual.
+static func _bake_mocap(spec: Dictionary, target: Dictionary, model_id: String) -> Animation:
+	var origin: Dictionary = target.origin
+	var pool: Array = (spec.mocap as Array).filter(func(title: String) -> bool: return origin.clips.has("%s_%s" % [origin.key, title]))
+	if pool.is_empty():
+		return null
+	var clip: Dictionary = origin.clips["%s_%s" % [origin.key, pool[absi((model_id + str(pool[0])).hash()) % pool.size()]]]
+	var loop := bool(spec.get("loop", false))
+	var frames := int(clip.frames)
+	var rate := 1.0
+	if spec.has("speed"):
+		# A la velocidad a la que se anda en el juego, para que los pies no patinen.
+		rate = float(spec.speed) / maxf(float(clip.speed) * float(target.metre), 0.1)
+	var span := float(frames if loop else frames - 1) / float(clip.fps)
+	var out := Animation.new()
+	out.length = span / rate
+	out.loop_mode = Animation.LOOP_LINEAR if loop else Animation.LOOP_NONE
+	# Las correcciones de postura eran para la biblioteca antigua: aquí solo se conserva la inclinación en curva.
+	var plain := {"bank": spec.get("bank", 0.0)}
+	var writers: Dictionary = {}
+	var steps := frames if loop else frames - 1
+	for step in steps + 1:
+		var pose := _mocap_pose(origin, clip, step % frames)
+		var ratio := float(step) / steps
+		_write_pose(out, writers, ratio * out.length, _target_pose(pose, target, plain, ratio), target)
+	return out
+
+
+static func _mocap_pose(origin: Dictionary, clip: Dictionary, frame: int) -> Dictionary:
+	var pose: Dictionary = {}
+	var data: PackedByteArray = origin.data
+	var names: Array = origin.names
+	var at := int(origin.start) + int(clip.at)
+	var hips := at + int(clip.frames) * names.size() * 8 + frame * 12
+	at += frame * names.size() * 8
+	for i in names.size():
+		var spot := at + i * 8
+		var turn := Quaternion(data.decode_s16(spot), data.decode_s16(spot + 2), data.decode_s16(spot + 4), data.decode_s16(spot + 6)).normalized()
+		pose[names[i]] = Transform3D(Basis(turn), Vector3.ZERO)
+	pose["pelvis"].origin = Vector3(data.decode_float(hips), data.decode_float(hips + 4), data.decode_float(hips + 8))
+	return pose
+
+
+## Lee tools/people/pack_mocap.py: cabecera JSON y poses globales por fotograma.
+static func _load_mocap() -> bool:
+	if not _mocap.is_empty():
+		return true
+	var path := str(config().get("mocap", ""))
+	if path == "" or not FileAccess.file_exists(path):
+		return false
+	var data := FileAccess.get_file_as_bytes(path)
+	var size := data.decode_u32(0)
+	var head: Dictionary = JSON.parse_string(data.slice(4, 4 + size).get_string_from_utf8())
+	for key: String in head.rest:
+		var rest: Dictionary = {}
+		for i in (head.bones as Array).size():
+			var v: Array = head.rest[key][i]
+			rest[head.bones[i]] = Transform3D(Basis(Quaternion(v[3], v[4], v[5], v[6]).normalized()), Vector3(v[0], v[1], v[2]))
+		_mocap[key] = {"key": key, "rest": rest, "frame": _body_frame(rest, {}), "names": head.bones, "clips": head.clips, "data": data, "start": 4 + size}
+	return true
+
+
 static func _source_pose(clip: Animation, tracks: Dictionary, time: float) -> Dictionary:
 	var pose: Dictionary = {}
 	for bone: Dictionary in _source.bones:
@@ -211,18 +294,18 @@ static func _source_pose(clip: Animation, tracks: Dictionary, time: float) -> Di
 
 ## Pose global del destino: giros por hueso y, después, posiciones por la cadena real.
 static func _target_pose(source: Dictionary, target: Dictionary, spec: Dictionary, ratio: float) -> Dictionary:
-	var change: Basis = (target.frame as Basis) * (_source.frame as Basis).inverse()
+	var change: Basis = (target.frame as Basis) * (target.origin.frame as Basis).inverse()
 	var turns: Dictionary = {}
-	for source_bone: String in target.map:
-		var bone: String = target.map[source_bone]
+	for source_bone: String in target.links:
+		var bone: String = target.links[source_bone]
 		if not target.rest.has(bone):
 			continue
-		var delta: Basis = (source[source_bone] as Transform3D).basis.orthonormalized() * (_source.rest[source_bone] as Transform3D).basis.orthonormalized().inverse()
+		var delta: Basis = (source[source_bone] as Transform3D).basis.orthonormalized() * (target.origin.rest[source_bone] as Transform3D).basis.orthonormalized().inverse()
 		var rest_basis: Basis = (target.rest[bone] as Transform3D).basis.orthonormalized()
 		var fix: Quaternion = target.straighten.get(bone, Quaternion.IDENTITY)
 		turns[bone] = (change * delta * change.inverse()).orthonormalized().get_rotation_quaternion() * fix * rest_basis.get_rotation_quaternion()
 	_lean(turns, target, spec)
-	var hips_shift: Vector3 = (source["pelvis"] as Transform3D).origin - (_source.rest["pelvis"] as Transform3D).origin
+	var hips_shift: Vector3 = (source["pelvis"] as Transform3D).origin - (target.origin.rest["pelvis"] as Transform3D).origin
 	var hips_at: Vector3 = (target.rest[target.hips] as Transform3D).origin + change * hips_shift * float(target.ratio)
 	var pose := _chain(turns, hips_at, target)
 	if spec.has("hands"):

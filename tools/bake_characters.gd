@@ -13,7 +13,7 @@ func _run() -> void:
 	for entry: Dictionary in data.character_models.models:
 		var model := (load(str(entry.path)) as PackedScene).instantiate()
 		var skeleton := model.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
-		var library: AnimationLibrary = baker.library_for(skeleton)
+		var library: AnimationLibrary = baker.library_for(skeleton, str(entry.id), true)
 		library.set_meta("recipe", baker.recipe())
 		var error := ResourceSaver.save(library, baker.baked_path(str(entry.id)), ResourceSaver.FLAG_COMPRESS)
 		print("HORNEADO %s %s" % [entry.id, error_string(error)])

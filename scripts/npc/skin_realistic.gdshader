@@ -21,26 +21,57 @@ uniform float translucency : hint_range(0.0, 1.0) = 0.25;
 uniform float auto_mask : hint_range(0.0, 1.0) = 0.0;
 uniform float cloth_roughness : hint_range(0.0, 1.0) = 0.85;
 varying float skin;
+varying float fuzz;
 
 group_uniforms Ojos;
 // 0 = piel, 1 = ojo: superficie húmeda, brillo pequeño e intenso y sin dispersión.
 uniform float eye_mode : hint_range(0.0, 1.0) = 0.0;
 
+float hash(vec2 p) {
+	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+float value(vec2 p) {
+	vec2 cell = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash(cell), hash(cell + vec2(1.0, 0.0)), f.x), mix(hash(cell + vec2(0.0, 1.0)), hash(cell + vec2(1.0, 1.0)), f.x), f.y);
+}
+
+// Trama fina: poros en la piel, tejido en la ropa. Solo de cerca; de lejos sería ruido.
+float grain(vec2 uv, float is_skin) {
+	float pores = value(uv * 620.0) * 0.6 + value(uv * 1250.0) * 0.4;
+	vec2 thread = uv * 900.0;
+	float weave = 0.5 + 0.25 * (sin(thread.x * 2.0) * sin(thread.y) + sin(thread.y * 2.0) * sin(thread.x));
+	return mix(weave, pores, is_skin);
+}
+
 void fragment() {
 	vec4 base = texture(albedo_tex, UV) * albedo_color;
-	ALBEDO = base.rgb;
 	float high = max(base.r, max(base.g, base.b));
 	float low = min(base.r, min(base.g, base.b));
 	float chroma = (high - low) / max(high, 0.001);
 	float warm = smoothstep(0.0, 0.05, base.r - base.g) * smoothstep(-0.01, 0.03, base.g - base.b);
 	float tone = warm * smoothstep(0.22, 0.36, chroma) * (1.0 - smoothstep(0.82, 0.94, chroma)) * smoothstep(0.035, 0.11, high);
 	skin = mix(1.0, tone, auto_mask);
-	float rough = mix(cloth_roughness, roughness, skin) * dot(texture(roughness_tex, UV), roughness_channel);
+	float close = (1.0 - smoothstep(1.2, 4.5, length(VERTEX))) * (1.0 - eye_mode);
+	float fine = close > 0.01 ? grain(UV, skin) : 0.5;
+	ALBEDO = base.rgb * mix(1.0, 0.93 + fine * 0.14, close);
+	// Pliegues y poros anchos oscurecen un poco: se leen en el propio relieve.
+	vec3 bump = texture(normal_tex, UV).xyz;
+	float cavity = clamp(length(bump.xy * 2.0 - 1.0), 0.0, 1.0);
+	AO = 1.0 - cavity * 0.4 * (1.0 - eye_mode);
+	AO_LIGHT_AFFECT = 0.25;
+	// La frente y la nariz brillan más que las mejillas; la ropa, casi nada.
+	float oily = roughness - 0.1 * smoothstep(0.35, 0.8, high) * skin + (fine - 0.5) * 0.22 * close;
+	float rough = mix(cloth_roughness, oily, skin) * dot(texture(roughness_tex, UV), roughness_channel);
 	ROUGHNESS = mix(clamp(rough, 0.08, 1.0), 0.07, eye_mode);
-	NORMAL_MAP = texture(normal_tex, UV).xyz;
+	NORMAL_MAP = bump;
 	NORMAL_MAP_DEPTH = normal_strength * (1.0 - eye_mode);
 	METALLIC = 0.0;
-	SPECULAR = mix(0.4, 0.6, eye_mode);
+	SPECULAR = mix(mix(0.3, 0.42, skin), 0.6, eye_mode);
+	// Pelusa del tejido: un borde suave que separa la ropa del fondo.
+	fuzz = (1.0 - skin) * (1.0 - eye_mode);
 }
 
 float lobe(float ndh, float alpha) {
@@ -61,6 +92,7 @@ void light() {
 	// Contraluz en orejas, nariz y dedos.
 	float back = pow(clamp(dot(VIEW, -normalize(LIGHT + NORMAL * 0.35)), 0.0, 1.0), 4.0);
 	diffuse += scatter_color * back * translucency * soft;
+	diffuse += fuzz * 0.16 * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0) * clamp(ndl + 0.3, 0.0, 1.0);
 	DIFFUSE_LIGHT += diffuse * ATTENUATION * LIGHT_COLOR / PI;
 
 	// Dos lóbulos: uno ancho de piel y otro fino de grasa. Evita el brillo único del plástico.

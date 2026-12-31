@@ -37,7 +37,8 @@ static func converted(base: BaseMaterial3D, auto: bool = false) -> ShaderMateria
 		out.set_shader_parameter("albedo_tex", base.albedo_texture)
 	if base.normal_enabled and base.normal_texture != null:
 		out.set_shader_parameter("normal_tex", base.normal_texture)
-		out.set_shader_parameter("normal_strength", base.normal_scale)
+		# Varios modelos traen el relieve a cero por la conversión: se quedaban lisos.
+		out.set_shader_parameter("normal_strength", base.normal_scale if base.normal_scale > 0.01 else 1.0)
 	if base.roughness_texture != null:
 		out.set_shader_parameter("roughness_tex", base.roughness_texture)
 		out.set_shader_parameter("roughness", base.roughness)
@@ -57,6 +58,18 @@ static func converted(base: BaseMaterial3D, auto: bool = false) -> ShaderMateria
 	return out
 
 
+## Mechones y pestañas: brillo alargado a lo largo del pelo y puntas que dejan pasar la luz.
+static func _hair(base: BaseMaterial3D) -> ShaderMaterial:
+	if not base.resource_name.contains("opacity") or base.albedo_texture == null:
+		return null
+	if not _cache.has(base):
+		var out := ShaderMaterial.new()
+		out.shader = preload("res://scripts/npc/hair_realistic.gdshader")
+		out.set_shader_parameter("albedo_tex", base.albedo_texture)
+		_cache[base] = out
+	return _cache[base]
+
+
 ## Lista de {mesh, surface, material} que el personaje enciende cerca y apaga lejos.
 static func collect(model: Node, auto: bool = false) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
@@ -72,6 +85,10 @@ static func collect(model: Node, auto: bool = false) -> Array[Dictionary]:
 				base.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 				base.alpha_scissor_threshold = 0.35
 				base.cull_mode = BaseMaterial3D.CULL_DISABLED
+				var hair := _hair(base)
+				if hair != null:
+					out.append({"mesh": mesh, "surface": surface, "material": hair})
+					continue
 			if skin != null:
 				out.append({"mesh": mesh, "surface": surface, "material": skin})
 	return out
