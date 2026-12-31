@@ -418,6 +418,7 @@ func _lamps(parent: Node3D) -> void:
 			bulb.position = pos + Vector3(0, 4.7, 0)
 			bulb.material_override = mats.lamp
 			bulb.add_to_group("lamp_bulb")
+			bulb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF # La luz va dentro.
 			parent.add_child(bulb)
 			var lamp := OmniLight3D.new()
 			lamp.position = bulb.position

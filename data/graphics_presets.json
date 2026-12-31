@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "default": "alto",
+  "default": "ultra",
   "presets": {
     "bajo": {
       "label": "Bajo",
@@ -21,7 +21,10 @@
       "fog_density": 0.0,
       "sdfgi": false,
       "sdfgi_cascades": 2,
-      "shadow_distance": 0
+      "shadow_distance": 0,
+      "cloud_steps": 0,
+      "lamp_shadows": 0,
+      "detail": 0
     },
     "medio": {
       "label": "Medio",
@@ -42,7 +45,10 @@
       "fog_density": 0.0,
       "sdfgi": false,
       "sdfgi_cascades": 2,
-      "shadow_distance": 70
+      "shadow_distance": 70,
+      "cloud_steps": 10,
+      "lamp_shadows": 0,
+      "detail": 1
     },
     "alto": {
       "label": "Alto",
@@ -68,7 +74,10 @@
       "sdfgi": true,
       "sdfgi_cascades": 3,
       "sdfgi_energy": 1.05,
-      "shadow_distance": 130
+      "shadow_distance": 130,
+      "cloud_steps": 18,
+      "lamp_shadows": 0,
+      "detail": 2
     },
     "ultra": {
       "label": "Ultra",
@@ -94,7 +103,39 @@
       "sdfgi": true,
       "sdfgi_cascades": 4,
       "sdfgi_energy": 1.15,
-      "shadow_distance": 180
+      "shadow_distance": 180,
+      "cloud_steps": 26,
+      "lamp_shadows": 3,
+      "detail": 3
+    },
+    "cine": {
+      "label": "Cine",
+      "scale": 1.0,
+      "fsr": "off",
+      "shadows": "cine",
+      "aa": "taa",
+      "ssao": true,
+      "ssil": true,
+      "ssr": true,
+      "glow": true,
+      "volumetric_fog": true,
+      "tonemap": "agx",
+      "exposure": 1.02,
+      "ssr_steps": 96,
+      "ssao_radius": 1.2,
+      "ssao_intensity": 0.72,
+      "ssil_radius": 4.0,
+      "ssil_intensity": 0.46,
+      "glow_intensity": 0.34,
+      "glow_bloom": 0.1,
+      "fog_density": 0.0032,
+      "sdfgi": true,
+      "sdfgi_cascades": 6,
+      "sdfgi_energy": 1.15,
+      "shadow_distance": 260,
+      "cloud_steps": 44,
+      "lamp_shadows": 8,
+      "detail": 4
     },
     "mobile": {
       "label": "Móvil",
@@ -114,7 +155,10 @@
       "fog_density": 0.0,
       "sdfgi": false,
       "sdfgi_cascades": 2,
-      "shadow_distance": 55
+      "shadow_distance": 55,
+      "cloud_steps": 0,
+      "lamp_shadows": 0,
+      "detail": 0
     }
   }
 }

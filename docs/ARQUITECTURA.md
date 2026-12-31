@@ -312,6 +312,14 @@ Las mallas son diseño propio y salen de `tools/make_vehicles.py` (numpy y Pillo
 - `hello` en `newcomers` es la frase con la que saluda ese vecino si no está ocupado.
 - Capturas: `tools/capture_fase24.tscn`. Tests: `tests/test_morocco.gd`.
 
+## Cielo y modo Cine
+
+- `shaders/sky.gdshader` pinta nubes con volumen a media resolución, hebras altas, sierra, sol, luna y estrellas. `day_night.gd` le pasa los colores, el viento y la lluvia.
+- `day_night.gd::cloud_cover` decide cuánto cielo se tapa: cambia cada día, sube por la tarde y con lluvia se cierra.
+- El ruido sale de `tools/make_sky_noise.py`. La sierra es dibujo del cielo: no se puede llegar a ella.
+- En cada perfil, `cloud_steps` es la finura de las nubes (0 las quita), `lamp_shadows` cuántas luces cercanas dan sombra y `detail` la calidad de sombras y luz indirecta.
+- La celda de SDFGI es de 0,2 m. Con 0,55 m, el pie de los muros y las caras en sombra salían negros.
+
 ## Golpes
 
 - `SoleraCar._integrate_forces()` mira si el vehículo pierde velocidad de golpe con algo tocando la carrocería y llama a `take_hit()`. Rozar a una persona o los bajos no cuenta.

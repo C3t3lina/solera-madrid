@@ -437,6 +437,8 @@ func _plates(visual: Node3D, seed: int) -> void:
 		var board := BoxMesh.new()
 		board.size = Vector3(0.5, 0.11, 0.02)
 		plate.mesh = board
+		plate.visibility_range_end = 60.0
+		plate.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		plate.material_override = white
 		plate.position = Vector3(0, 0.5 if front else 0.72, bounds.position.z + 0.0 if front else bounds.end.z + 0.0)
 		plate.rotation.y = PI if front else 0.0

@@ -122,12 +122,12 @@ func _build() -> void:
 	_vbox(graphics_panel).add_child(fsr_check)
 	_vbox(graphics_panel).add_child(_caption(GameData.t("shadows")))
 	shadow_button = OptionButton.new()
-	for key in [GameData.t("shadow_off"), GameData.t("shadow_med"), GameData.t("shadow_high"), GameData.t("shadow_ultra")]:
+	for key in [GameData.t("shadow_off"), GameData.t("shadow_med"), GameData.t("shadow_high"), GameData.t("shadow_ultra"), GameData.t("shadow_cine")]:
 		shadow_button.add_item(key)
 	shadow_button.item_selected.connect(func(i):
-		var values := ["off", "medio", "alto", "ultra"]
+		var values := ["off", "medio", "alto", "ultra", "cine"]
 		GraphicsSettings.set_override("shadows", values[i])
-		GraphicsSettings.set_override("shadow_distance", [0, 70, 130, 190][i])
+		GraphicsSettings.set_override("shadow_distance", [0, 70, 130, 190, 260][i])
 	)
 	_vbox(graphics_panel).add_child(shadow_button)
 	_vbox(graphics_panel).add_child(_caption(GameData.t("aa")))
@@ -174,7 +174,7 @@ func _sync_graphics_widgets() -> void:
 		preset_button.set_block_signals(false)
 	scale_slider.set_value_no_signal(float(current.get("scale", 1.0)))
 	fsr_check.set_pressed_no_signal(str(current.get("fsr", "off")) != "off")
-	var shadow_ids := ["off", "medio", "alto", "ultra"]
+	var shadow_ids := ["off", "medio", "alto", "ultra", "cine"]
 	var shadow_index := shadow_ids.find(str(current.get("shadows", "alto")))
 	if shadow_index >= 0:
 		shadow_button.set_block_signals(true)

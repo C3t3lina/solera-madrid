@@ -10,7 +10,7 @@ func run(_tree: SceneTree) -> Array:
 	out.append(TestUtil.check("nombres_solo_en_fichero", _names_only_in_character_file(), "un nombre propio aparece fuera de characters.json"))
 	out.append(TestUtil.check("ciudad_sin_marcas_ajenas", not _banned_in_city()))
 	var labels := GraphicsSettings.preset_labels()
-	out.append(TestUtil.check("presets_graficos", labels.size() == 4 and labels[0] == "Bajo" and labels[3] == "Ultra"))
+	out.append(TestUtil.check("presets_graficos", labels.size() == 5 and labels[0] == "Bajo" and labels[3] == "Ultra" and labels[4] == "Cine"))
 	var ultra := GraphicsSettings.resolve("ultra")
 	var bajo := GraphicsSettings.resolve("bajo")
 	out.append(TestUtil.check("ultra_mas_efectos_que_bajo", bool(ultra.get("ssao")) and bool(ultra.get("ssil")) and bool(ultra.get("ssr")) and bool(ultra.get("sdfgi")) and bool(ultra.get("glow")) and bool(ultra.get("volumetric_fog")) and str(ultra.get("aa")) == "taa" and not bool(bajo.get("ssao")) and not bool(bajo.get("ssil")) and not bool(bajo.get("sdfgi")) and not bool(bajo.get("volumetric_fog")) and str(bajo.get("aa")) == "off" and str(bajo.get("fsr")) == "fsr1"))

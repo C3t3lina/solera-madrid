@@ -69,6 +69,8 @@ static func wheel(right: bool, truck: bool = false) -> Node3D:
 static func _dress(root: Node3D, skin: Material) -> void:
 	for node in root.find_children("*", "MeshInstance3D", true, false):
 		var mesh := node as MeshInstance3D
+		# Una rueda a 150 metros no se distingue; un coche entero, a 380.
+		mesh.visibility_range_end = 380.0 if skin != null else 150.0
 		for i in mesh.mesh.get_surface_count():
 			var id := mesh.mesh.surface_get_material(i).resource_name
 			if skin != null and id == "black":

@@ -23,7 +23,7 @@
     "sun_energy": 1.3,
     "shadow_opacity": 0.94,
     "fill_day": 0.4,
-    "fill_day_gi": 0.2,
+    "fill_day_gi": 0.42,
     "fill_night": 0.03,
     "ambient_day": 0.62,
     "ambient_day_gi": 0.36,

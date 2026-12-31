@@ -5,11 +5,16 @@ extends Node
 
 const LOG := "res://build/rendimiento.csv"
 
+## A partir de aquí sobra potencia para pedir más calidad.
+const ROOMY := 100.0
+
 var low := 28.0
 var _samples: Array[float] = []
 var _since := 0.0
 var _started := 0.0
 var _slow := 0
+var _fast := 0
+var _told := false
 var _line := 0.0
 var _idle := 0.0
 
@@ -52,9 +57,16 @@ func note_second(fps: float) -> String:
 	if _samples.size() > 10:
 		_samples.pop_front()
 	_slow = _slow + 1 if fps < low else 0
+	_fast = _fast + 1 if fps >= ROOMY else 0
+	if _fast >= 40 and not _told:
+		_told = true
+		var better := higher_than(GraphicsSettings.preset_id)
+		if better != "":
+			EventBus.toast_requested.emit("Tu equipo va sobrado: puedes subir los gráficos a %s en Esc." % str(GraphicsSettings.resolve(better).get("label", better)))
 	if _slow < 10:
 		return ""
 	_slow = 0
+	_told = true # Si ha habido que bajar, no se propone subir.
 	var next := lower_than(GraphicsSettings.preset_id)
 	if next == "":
 		return ""
@@ -70,6 +82,12 @@ static func lower_than(id: String) -> String:
 	if at < 0:
 		return "bajo" if id == "custom" else ""
 	return str(ids[at - 1]) if at > 0 else ""
+
+
+static func higher_than(id: String) -> String:
+	var ids := GraphicsSettings.preset_ids()
+	var at := ids.find(id)
+	return str(ids[at + 1]) if at >= 0 and at < ids.size() - 1 else ""
 
 
 func average() -> float:

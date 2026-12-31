@@ -118,16 +118,13 @@ func _environment() -> void:
 	env.volumetric_fog_ambient_inject = 0.4
 	env.adjustment_enabled = false
 	var sky := Sky.new()
-	var procedural := ProceduralSkyMaterial.new()
-	procedural.sky_top_color = Color(0.18, 0.42, 0.78)
-	procedural.sky_horizon_color = Color(0.72, 0.8, 0.88)
-	procedural.sky_curve = 0.12
-	procedural.ground_bottom_color = Color(0.22, 0.18, 0.14)
-	procedural.ground_horizon_color = Color(0.55, 0.45, 0.34)
-	procedural.sun_angle_max = 28.0
-	procedural.sun_curve = 0.12
-	sky.sky_material = procedural
-	env.set_meta("procedural_sky", procedural)
+	sky.process_mode = Sky.PROCESS_MODE_REALTIME
+	sky.radiance_size = Sky.RADIANCE_SIZE_256
+	var heaven := ShaderMaterial.new()
+	heaven.shader = load("res://shaders/sky.gdshader")
+	heaven.set_shader_parameter("noise", load("res://assets/textures/sky/ruido.png"))
+	sky.sky_material = heaven
+	env.set_meta("heaven", heaven)
 	env.sky = sky
 	var world := WorldEnvironment.new()
 	world.name = "WorldEnvironment"

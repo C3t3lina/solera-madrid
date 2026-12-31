@@ -20,7 +20,7 @@ Los sistemas están separados y casi todo se ajusta en los archivos de `data/`. 
 2. Clona este repositorio.
 3. En Godot: **Importar** → elige `project.godot` → **Importar y editar**.
 4. Pulsa **F5** (o el botón de reproducir). La escena principal es `scenes/main/city.tscn`.
-5. El proyecto usa el renderizador **Forward+**, `allow_hidpi` y materiales PBR. En un Mac con pantalla Retina, empieza por el preset **Alto** del menú de pausa. **Ultra** es el máximo (escala nativa, SSAO, SSR, glow, niebla volumétrica, AgX) y puede bajar los fotogramas.
+5. El proyecto usa el renderizador **Forward+**, `allow_hidpi` y materiales PBR. En un Mac con pantalla Retina, empieza por el preset **Ultra** del menú de pausa. **Cine** es el máximo y puede bajar los fotogramas.
 
 ### Exportar a macOS
 
@@ -113,7 +113,7 @@ Cubren búsqueda, economía, encargos, guardado, waypoints, grafo de calles, dis
 
 ## Gráficos
 
-Menú de pausa → **Gráficos**: Bajo, Medio, Alto, Ultra, escala de resolución, FSR, sombras y antialiasing. El preset por defecto es Alto. Ultra enciende SSAO, SSIL, SSR, glow, niebla volumétrica y tono AgX a escala 1.
+Menú de pausa → **Gráficos**: Bajo, Medio, Alto, Ultra, Cine, escala de resolución, FSR, sombras y antialiasing. El preset por defecto es Ultra. Si sobra potencia, el juego lo dice; si va a tirones, baja un paso solo. Ultra enciende SSAO, SSIL, SSR, glow, niebla volumétrica y tono AgX a escala 1. Cine añade nubes más finas, sombras de sol y de ocho farolas, y luz indirecta a resolución completa.
 
 ## Datos, no código
 

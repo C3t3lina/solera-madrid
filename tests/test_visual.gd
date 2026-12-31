@@ -10,9 +10,37 @@ func run(tree: SceneTree) -> Array:
 	out.append(TestUtil.check("paleta_pedida", palette.get("tech") == "#00F0FF" and palette.get("danger") == "#FF003C" and palette.get("lamp") == "#D4A017" and palette.get("night") == "#0B1020", str(palette)))
 	out.append(TestUtil.check("glow_umbral_alto", is_equal_approx(VisualStyle.num("light.glow_threshold"), 1.1)))
 	out.append_array(_mobile())
+	out.append_array(_heaven())
 	out.append_array(_post(tree))
 	out.append_array(_card(tree))
 	out.append_array(_hud(tree))
+	return out
+
+
+## Cielo con nubes, modo Cine y aviso de que sobra potencia.
+func _heaven() -> Array:
+	var out: Array = []
+	var night_script: GDScript = load("res://scripts/world/day_night.gd")
+	var covers: Array = range(1, 15).map(func(day: int) -> float: return night_script.cloud_cover(day, 12.0, 0.0))
+	out.append(TestUtil.check("cada_dia_sus_nubes", covers.min() >= 0.2 and covers.max() <= 0.65 and covers.max() - covers.min() > 0.1, str(covers)))
+	out.append(TestUtil.check("con_lluvia_se_cierra", is_equal_approx(night_script.cloud_cover(3, 12.0, 1.0), 1.0)))
+	var cine := GraphicsSettings.resolve("cine")
+	var ultra := GraphicsSettings.resolve("ultra")
+	out.append(TestUtil.check("cine_supera_a_ultra", int(cine.cloud_steps) > int(ultra.cloud_steps) and int(cine.lamp_shadows) > int(ultra.lamp_shadows) and int(cine.sdfgi_cascades) > int(ultra.sdfgi_cascades) and int(cine.detail) > int(ultra.detail)))
+	out.append(TestUtil.check("movil_sin_nubes_caras", int(GraphicsSettings.resolve("mobile").cloud_steps) == 0))
+	out.append(TestUtil.check("cine_es_el_tope", Smoothness.higher_than("ultra") == "cine" and Smoothness.higher_than("cine") == "" and Smoothness.lower_than("cine") == "ultra"))
+	var told: Array = []
+	var listen := func(text: String) -> void: told.append(text)
+	EventBus.toast_requested.connect(listen)
+	var watch := Smoothness.new()
+	var before := GraphicsSettings.preset_id
+	GraphicsSettings.preset_id = "alto"
+	for _i in 100:
+		watch.note_second(120.0)
+	EventBus.toast_requested.disconnect(listen)
+	out.append(TestUtil.check("avisa_una_vez_si_sobra_potencia", told.size() == 1 and str(told[0]).contains("Ultra") and GraphicsSettings.preset_id == "alto", str(told)))
+	GraphicsSettings.preset_id = before
+	watch.free()
 	return out
 
 
