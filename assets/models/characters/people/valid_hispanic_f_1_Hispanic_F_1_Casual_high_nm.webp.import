@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bw1g6q8i1op0f"
-path="res://.godot/imported/valid_hispanic_f_1_Hispanic_F_1_Casual_high_nm.webp-099c97879218eb2c801f3c9c76f3d6cd.ctex"
+path.bptc="res://.godot/imported/valid_hispanic_f_1_Hispanic_F_1_Casual_high_nm.webp-099c97879218eb2c801f3c9c76f3d6cd.bptc.ctex"
+path.astc="res://.godot/imported/valid_hispanic_f_1_Hispanic_F_1_Casual_high_nm.webp-099c97879218eb2c801f3c9c76f3d6cd.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "85862824ae8c0672a981711cd978542b"
@@ -14,12 +16,12 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/characters/people/valid_hispanic_f_1_Hispanic_F_1_Casual_high_nm.webp"
-dest_files=["res://.godot/imported/valid_hispanic_f_1_Hispanic_F_1_Casual_high_nm.webp-099c97879218eb2c801f3c9c76f3d6cd.ctex"]
+dest_files=["res://.godot/imported/valid_hispanic_f_1_Hispanic_F_1_Casual_high_nm.webp-099c97879218eb2c801f3c9c76f3d6cd.bptc.ctex", "res://.godot/imported/valid_hispanic_f_1_Hispanic_F_1_Casual_high_nm.webp-099c97879218eb2c801f3c9c76f3d6cd.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

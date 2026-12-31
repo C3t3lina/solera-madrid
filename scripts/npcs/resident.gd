@@ -28,6 +28,9 @@ var away := false
 ## Lo que parece que hace mientras tanto.
 var cover := ""
 var gift_day := 0
+## A qué se dedica y qué cuenta de sí. Vacío en quien no tiene historia propia.
+var trade := ""
+var about := ""
 
 
 func bond(other: String) -> float:

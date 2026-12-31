@@ -25,6 +25,8 @@ func build(parent: Node3D, data: Dictionary, grove: TreeKit) -> void:
 				var back := Vector3(points[i - 1][0], 0.0, points[i - 1][1])
 				var run := here - back
 				m.box((here + back) * 0.5, Vector3(wide, 0.04, run.length()), earth, atan2(run.x, run.z))
+	for pad: Array in data.get("pads", []):
+		m.box(Vector3(pad[0], 0.0, pad[1]), Vector3(pad[2], 0.03, pad[3]), earth)
 	m.commit(parent)
 	var spots: Array[Vector3] = []
 	for row: Dictionary in data.get("cypress", []):

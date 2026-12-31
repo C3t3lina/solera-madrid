@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://kd2qivqc3p8h"
-path="res://.godot/imported/rb_female_adult_13_f019_body_normal.webp-a07bddee20c67b2c9b3217fb8fc02e3b.ctex"
+path.bptc="res://.godot/imported/rb_female_adult_13_f019_body_normal.webp-a07bddee20c67b2c9b3217fb8fc02e3b.bptc.ctex"
+path.astc="res://.godot/imported/rb_female_adult_13_f019_body_normal.webp-a07bddee20c67b2c9b3217fb8fc02e3b.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "2d4a1c9f847f840a930c6274476fc47d"
@@ -14,12 +16,12 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/characters/people/rb_female_adult_13_f019_body_normal.webp"
-dest_files=["res://.godot/imported/rb_female_adult_13_f019_body_normal.webp-a07bddee20c67b2c9b3217fb8fc02e3b.ctex"]
+dest_files=["res://.godot/imported/rb_female_adult_13_f019_body_normal.webp-a07bddee20c67b2c9b3217fb8fc02e3b.bptc.ctex", "res://.godot/imported/rb_female_adult_13_f019_body_normal.webp-a07bddee20c67b2c9b3217fb8fc02e3b.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

@@ -192,7 +192,7 @@ func _cast(tree: SceneTree, out: Array) -> void:
 		_check(out, "reparto_valido_" + id, CharacterModels.problem(entry) == "", CharacterModels.problem(entry))
 		var baked := load(AnimationBaker.baked_path(id)) as AnimationLibrary
 		_check(out, "reparto_horneado_al_dia_" + id, baked != null and str(baked.get_meta("recipe", "")) == AnimationBaker.recipe(), "ejecuta tools/bake_characters.gd")
-	_check(out, "veinte_personas", ids.size() == 20, str(ids.size()))
+	_check(out, "toda_la_gente", ids.size() == 20 + (GameData.neighbors.newcomers as Array).size(), str(ids.size()))
 	var known := true
 	for role: String in GameData.character_models.cast:
 		for id: String in GameData.character_models.cast[role]:

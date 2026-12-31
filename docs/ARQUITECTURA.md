@@ -285,6 +285,14 @@ Las mallas son diseño propio y salen de `tools/make_vehicles.py` (numpy y Pillo
 - `Sails` gira las aspas; van más deprisa cuando llueve.
 - Escala reducida y modelos propios de edificios antiguos. Tests en `tests/test_spain.gd`; capturas con `tools/capture_fase22.tscn`.
 
+## Vecinos y coches nuevos
+
+- `newcomers` en `data/neighbors.json`: nombre, modelo, oficio, paseo (`walk`), lo que cuenta de sí (`about`), carácter y turno. Van siempre detrás de los demás, porque el orden da la identidad en las partidas guardadas. En el móvil salen con los cuerpos de siempre, para no gastar memoria.
+- `places.visitar`: desde dónde se mira un monumento y hacia dónde (`[x, z, mira_x, mira_z]`).
+- Para traer más gente de Rocketbox: `tools/people/make_people.mjs`, fila en `character_models.json` y hornear.
+- Las texturas de las personas van comprimidas para la gráfica (`compress/mode=2`). Al añadir una, hay que dejarla igual: sin comprimir ocupan cuatro veces más.
+- Carrocerías: `tools/make_vehicles.py`. `civil` reparte las del tráfico, `looks` les da rótulo y `paints`, color. Aparcados fijos en `parked`, dentro de `city_layout.json`.
+
 ## Golpes
 
 - `SoleraCar._integrate_forces()` mira si el vehículo pierde velocidad de golpe con algo tocando la carrocería y llama a `take_hit()`. Rozar a una persona o los bajos no cuenta.

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bvwbdo5r7xccn"
-path="res://.godot/imported/valid_hispanic_m_1_Body_color_file.webp-7d971fbcc2dfb92556b824c2ba352ef9.ctex"
+path.bptc="res://.godot/imported/valid_hispanic_m_1_Body_color_file.webp-7d971fbcc2dfb92556b824c2ba352ef9.bptc.ctex"
+path.astc="res://.godot/imported/valid_hispanic_m_1_Body_color_file.webp-7d971fbcc2dfb92556b824c2ba352ef9.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "181b5000e2219ada6e55b1c335f254b2"
@@ -14,12 +16,12 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/characters/people/valid_hispanic_m_1_Body_color_file.webp"
-dest_files=["res://.godot/imported/valid_hispanic_m_1_Body_color_file.webp-7d971fbcc2dfb92556b824c2ba352ef9.ctex"]
+dest_files=["res://.godot/imported/valid_hispanic_m_1_Body_color_file.webp-7d971fbcc2dfb92556b824c2ba352ef9.bptc.ctex", "res://.godot/imported/valid_hispanic_m_1_Body_color_file.webp-7d971fbcc2dfb92556b824c2ba352ef9.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

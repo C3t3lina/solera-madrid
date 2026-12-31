@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Genera los vehículos propios de Solera: malla .glb y dos máscaras .png por modelo.
 
-Diseño original, sin marcas ni planos de coches reales. Uso: python3 tools/make_vehicles.py assets/models/vehicles
+Diseño original, sin marcas ni planos de coches reales. Uso: python3 tools/make_vehicles.py assets/models/vehicles [solo estos modelos]
 Necesita numpy y Pillow. La pintura, el cristal y las luces los pone shaders/vehicle.gdshader a partir de las máscaras:
   *_a.png  R cristal, G plástico negro, B juntas de chapa
   *_b.png  R faro, G piloto, B cromado
@@ -202,6 +202,9 @@ CARS = {
     "familiar": dict(z=(-2.2, 2.34), w=.9, top=[(-2.2, .7), (-1.9, .8), (-.95, .96), (0, .98), (1.5, 1.02), (2.34, 1.02)], base=(-1.02, 2.27), roof=(-.12, 1.85), high=1.47, belt=.94, back=.05),
     "todocamino": dict(z=(-2.15, 2.2), w=.93, top=[(-2.15, .9), (-1.95, 1.02), (-1.0, 1.13), (0, 1.14), (1.5, 1.18), (2.2, 1.17)], base=(-1.1, 2.12), roof=(-.3, 1.72), high=1.7, belt=1.1, back=.05, sill=.27),
     "furgoneta": dict(z=(-2.2, 2.45), w=.96, top=[(-2.2, .92), (-1.95, 1.08), (-1.5, 1.2), (0, 1.22), (2.45, 1.22)], base=(-1.72, 2.44), roof=(-.92, 2.38), high=2.12, belt=1.18, back=.02, sill=.26, van=True),
+    "clasico": dict(z=(-1.92, 1.84), w=.84, top=[(-1.92, .72), (-1.7, .86), (-1.0, .97), (0, .98), (1.2, 1.0), (1.6, .92), (1.84, .76)], base=(-.98, 1.36), roof=(-.42, .72), high=1.44, belt=.94, back=.05, old=True),
+    "cupe": dict(z=(-2.22, 2.12), w=.93, top=[(-2.22, .62), (-1.9, .72), (-1.0, .86), (0, .88), (1.3, .96), (1.8, .97), (2.12, .92)], base=(-.86, 1.86), roof=(.12, .72), high=1.27, belt=.86, back=.05, two=True),
+    "camioneta": dict(z=(-2.2, 2.4), w=.95, top=[(-2.2, .9), (-1.95, 1.02), (-1.0, 1.12), (0, 1.13), (2.4, 1.13)], base=(-1.12, .56), roof=(-.36, .4), high=1.72, belt=1.09, back=.05, sill=.28, two=True, bed=(.66, 2.3)),
 }
 
 
@@ -249,20 +252,24 @@ def car(name, c, out):
     U = lambda z: (z - z0) / (z1 - z0)
     V = lambda y: (y - sill) / (H - sill)
     doors = [(-1.0, .02), (.02, 1.02)] if not van else [(-1.12, -.1), (-.08, 1.0)]
+    if c.get("two") or c.get("old"):
+        doors = [(-.92, .3)] if not c.get("bed") else [(-1.0, .3)]
     for a, b in doors:
         art.line("seam", "side", [(U(a), 1), (U(a), V(.34)), (U(b), V(.34)), (U(b), 1)], 3.2, round_px=26)
         hx = b - .2
-        art.poly("chrome" if name in ("berlina", "familiar") else "trim", "side", [(U(hx - .09), V(.8)), (U(hx + .09), V(.8)), (U(hx + .09), V(.835)), (U(hx - .09), V(.835))], 210, 8)
+        art.poly("chrome" if name in ("berlina", "familiar", "clasico") else "trim", "side", [(U(hx - .09), V(.8)), (U(hx + .09), V(.8)), (U(hx + .09), V(.835)), (U(hx - .09), V(.835))], 210, 8)
         art.line("seam", "side", [(U(hx - .11), V(.785)), (U(hx + .11), V(.785))], 5, 120)
     art.poly("trim", "side", [(0, 0), (1, 0), (1, V(.26)), (0, V(.26))])
     art.line("seam", "side", [(U(FRONT) + .1, V(.3)), (U(REAR) - .1, V(.3))], 3, 150)
-    if name in ("todocamino", "furgoneta"):
+    if name in ("todocamino", "furgoneta", "camioneta"):
         art.poly("trim", "side", [(0, 0), (1, 0), (1, V(.38)), (0, V(.38))])
     art.line("seam", "side", [(U(FRONT - .52), V(.62)), (U(FRONT - .52), 0)], 2.6)
     art.line("seam", "side", [(U(REAR + .5), V(.66)), (U(REAR + .5), 0)], 2.6)
     art.line("seam", "side", [(U(1.42), V(.74)), (U(1.58), V(.74)), (U(1.58), V(.88)), (U(1.42), V(.88)), (U(1.42), V(.74))], 2.2, 200, 10)
-    art.poly("head", "side", [(0, V(.66)), (U(z0 + .42), V(.8)), (U(z0 + .3), V(.86)), (0, V(.86))], 255, 10)
-    art.poly("tail", "side", [(1, V(.66)), (U(z1 - .3), V(.76)), (U(z1 - .34), V(.92)), (1, V(.92))], 255, 10)
+    if not c.get("old"):
+        art.poly("head", "side", [(0, V(.66)), (U(z0 + .42), V(.8)), (U(z0 + .3), V(.86)), (0, V(.86))], 255, 10)
+    if not c.get("old"):
+        art.poly("tail", "side", [(1, V(.66)), (U(z1 - .3), V(.76)), (U(z1 - .34), V(.92)), (1, V(.92))], 255, 10)
     art.poly("tail", "side", [(U(FRONT + .47), V(.7)), (U(FRONT + .55), V(.7)), (U(FRONT + .55), V(.72)), (U(FRONT + .47), V(.72))], 150)
     # Lunas laterales, con pilares y marco.
     g0, g1 = .055, .945 if not van else .3
@@ -275,10 +282,12 @@ def car(name, c, out):
     else:
         art.poly("trim", "cabin", [(g0 - .02, .15), (g1 + .015, .15), (g1 - .005, .9), (g0 + .01, .9)], 255, 40)
         cut = [g0, .455, .485, .8, .815, g1] if name != "compacto" else [g0, .47, .5, .84, .855, g1]
+        if c.get("two") or c.get("old"):
+            cut = [g0, .58, .61, g1] if not c.get("bed") else [g0, .84, .86, g1]
         for a, b in zip(cut[::2], cut[1::2]):
             art.poly("glass", "cabin", [(a, .19), (b, .19), (b, .86), (a + (.01 if a == g0 else 0), .86)], 255, 22)
         art.line("seam", "cabin", [((cut[1] + cut[2]) / 2, 0), ((cut[1] + cut[2]) / 2, .95)], 3)
-        art.line("chrome", "cabin", [(g0 - .02, .145), (g1 + .015, .145)], 5, 220 if name in ("berlina", "familiar") else 0)
+        art.line("chrome", "cabin", [(g0 - .02, .145), (g1 + .015, .145)], 5, 220 if name in ("berlina", "familiar", "clasico") else 0)
         art.line("seam", "cabin", [(.02, .955), (.98, .955)], 3, 130)
     art.poly("trim", "wind", [(.05, .1), (.95, .1), (.93, .95), (.07, .95)], 255, 36)
     art.poly("glass", "wind", [(.07, .17), (.93, .17), (.91, .92), (.09, .92)], 255, 30)
@@ -299,25 +308,47 @@ def car(name, c, out):
     art.poly("trim", "top", [(hc + .004, .06), (hc + .06, .06), (hc + .06, .94), (hc + .004, .94)])
     for v in (.3, .7):
         art.line("seam", "top", [(ht + .02, v), (hc, v + (.06 if v < .5 else -.06))], 2.2, 70)
-    if name == "berlina":
+    if c.get("bed"):
+        # Caja: lona oscura con costuras y el portón marcado.
+        a, b = c["bed"]
+        art.poly("trim", "top", [(U(a), .09), (U(b), .09), (U(b), .91), (U(a), .91)], 255, 18)
+        for z in np.linspace(a, b, 5)[1:-1]:
+            art.line("seam", "top", [(U(z), .1), (U(z), .9)], 4)
+        art.line("seam", "side", [(U(.6), 1), (U(.6), V(.4))], 3.4)
+    if name in ("berlina", "clasico", "cupe"):
         art.line("seam", "top", [(1, .1), (U(b1 + .04), .1), (U(b1 + .04), .9), (1, .9)], 3.4, round_px=24)
     # Frente.
     tall = c["high"] > 1.6
     F = lambda y: (y - sill) / (H - sill)
+    old = c.get("old", False)
     for s in (0, 1):
         X = (lambda u: u) if s == 0 else (lambda u: 1 - u)
+        if old:
+            ring = lambda rx, ry: [(X(.17 + rx * np.cos(a)), F(.72) + ry * np.sin(a)) for a in np.linspace(0, 2 * np.pi, 28)[:-1]]
+            art.poly("chrome", "front", ring(.125, .165))
+            art.poly("head", "front", ring(.1, .132))
+            art.poly("chrome", "rear", [(X(.08), F(.6)), (X(.19), F(.6)), (X(.19), F(.82)), (X(.08), F(.82))], 255, 14)
+            art.poly("tail", "rear", [(X(.095), F(.62)), (X(.175), F(.62)), (X(.175), F(.8)), (X(.095), F(.8))], 255, 12)
+            continue
         art.poly("head", "front", [(X(-.01), F(.68)), (X(.24), F(.66)), (X(.3), F(.71)), (X(.27), F(.79)), (X(-.01), F(.88))], 255, 12)
         art.line("trim", "front", [(X(.0), F(.665)), (X(.25), F(.645)), (X(.315), F(.71))], 5)
         art.poly("trim", "front", [(X(.05), F(.34)), (X(.22), F(.34)), (X(.18), F(.5)), (X(.04), F(.5))], 255, 14)
         art.poly("head", "front", [(X(.09), F(.4)), (X(.15), F(.4)), (X(.14), F(.45)), (X(.09), F(.45))], 150, 8)
         art.poly("tail", "rear", [(X(-.01), F(.66)), (X(.2), F(.7)), (X(.27), F(.76)), (X(.27), F(.86)), (X(-.01), F(.93))], 255, 12)
         art.poly("trim", "rear", [(X(.05), F(.36)), (X(.13), F(.36)), (X(.13), F(.4)), (X(.05), F(.4))], 200, 6)
-    art.poly("trim", "front", [(.32, F(.6)), (.68, F(.6)), (.7, F(.77)), (.3, F(.77))], 255, 16)
-    for i in range(5):
-        y = F(.625 + i * .029)
-        art.line("chrome", "front", [(.325, y), (.675, y)], 2.4, 90)
-    art.line("chrome", "front", [(.3, F(.775)), (.7, F(.775))], 5, 230)
-    art.poly("trim", "front", [(.26, F(.3)), (.74, F(.3)), (.7, F(.47)), (.3, F(.47))], 255, 18)
+    if old:
+        for y, half in ((.7, .16), (.66, .13), (.62, .1)):
+            art.line("chrome", "front", [(.5 - half, F(y)), (.5 + half, F(y))], 6, 240)
+        for tile in ("front", "rear"):
+            art.poly("chrome", tile, [(.02, F(.41)), (.98, F(.41)), (.98, F(.5)), (.02, F(.5))], 255, 12)
+    else:
+        art.poly("trim", "front", [(.32, F(.6)), (.68, F(.6)), (.7, F(.77)), (.3, F(.77))], 255, 16)
+        for i in range(5):
+            y = F(.625 + i * .029)
+            art.line("chrome", "front", [(.325, y), (.675, y)], 2.4, 90)
+        art.line("chrome", "front", [(.3, F(.775)), (.7, F(.775))], 5, 230)
+    if not old:
+        art.poly("trim", "front", [(.26, F(.3)), (.74, F(.3)), (.7, F(.47)), (.3, F(.47))], 255, 18)
     art.poly("trim", "front", [(0, 0), (1, 0), (1, F(.27)), (0, F(.27))])
     art.poly("trim", "rear", [(0, 0), (1, 0), (1, F(.38)), (0, F(.38))])
     art.line("seam", "rear", [(.08, F(.56)), (.92, F(.56))], 3.4)
@@ -337,7 +368,7 @@ def car(name, c, out):
             m.lathe("black", [(s * .5, .02), (s * .5, .425), (s * (w * .965), .425)], 30, center=(0, .34, z), arc=1.75)
     m.box((-w * .84, sill - .03, z0 + .2), (w * .84, sill + .12, z1 - .2), .02, (2, 1, 2), lambda p: p, {}, "black")
     m.box((.4, .2, z1 - .22), (.5, .26, z1 - .03), .02, (1, 1, 1), lambda p: p, {}, "chrome")
-    if not van:
+    if not van and not c.get("old"):
         m.box((-.02, hi - .1, r1 - .2), (.02, hi + .015, r1 - .08), .015, (1, 1, 1), lambda p: p + np.stack([p[:, 0] * 0, p[:, 0] * 0, np.clip(p[:, 1] - hi, -1, 1) * .8], -1), {}, "black")
     return m.write(f"{out}/{name}.glb")
 
@@ -438,8 +469,13 @@ def wheel(path, r, width, spokes, truck=False):
 
 if __name__ == "__main__":
     out = sys.argv[1]
+    only = sys.argv[2:]
     for name, spec in CARS.items():
+        if only and name not in only:
+            continue
         print(name, car(name, spec, out))
+    if only:
+        sys.exit()
     print("autobus", bus(out))
     print("rueda", wheel(f"{out}/rueda.glb", .34, .23, 5))
     print("rueda_bus", wheel(f"{out}/rueda_bus.glb", .48, .3, 8, True))

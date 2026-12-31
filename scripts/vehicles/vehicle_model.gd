@@ -14,8 +14,19 @@ static func spec(model_id: String, role: String, seed: int) -> Dictionary:
 		return looks.get("guardia", {})
 	if looks.has(model_id):
 		return looks[model_id]
+	if model_id != "berlina" and ResourceLoader.exists("%s/%s.glb" % [FOLDER, model_id]):
+		return {"body": model_id}
 	var civil: Array = GameData.vehicles.get("civil", ["berlina"])
-	return {"body": str(civil[absi(seed) % civil.size()])}
+	var chosen := str(civil[absi(seed) % civil.size()])
+	return looks[chosen] if looks.has(chosen) else {"body": chosen}
+
+
+## Pinturas de la calle, de data/vehicles.json.
+static func paints() -> Array[Color]:
+	var out: Array[Color] = []
+	for code: String in GameData.vehicles.get("paints", ["#8C2E24"]):
+		out.append(Color(code))
+	return out
 
 
 ## Devuelve el nodo "Body" con su material de carrocería en el metadato "skin", o null si falta la malla.

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://hrw1o0ah32an"
-path="res://.godot/imported/valid_mena_m_1_MENA_M_1_Casual_high_nm.webp-fe153de69c6259cc7fd6f8fd385af053.ctex"
+path.bptc="res://.godot/imported/valid_mena_m_1_MENA_M_1_Casual_high_nm.webp-fe153de69c6259cc7fd6f8fd385af053.bptc.ctex"
+path.astc="res://.godot/imported/valid_mena_m_1_MENA_M_1_Casual_high_nm.webp-fe153de69c6259cc7fd6f8fd385af053.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "4f8f1f6ecb1561a64deb20cf6f961345"
@@ -14,12 +16,12 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/characters/people/valid_mena_m_1_MENA_M_1_Casual_high_nm.webp"
-dest_files=["res://.godot/imported/valid_mena_m_1_MENA_M_1_Casual_high_nm.webp-fe153de69c6259cc7fd6f8fd385af053.ctex"]
+dest_files=["res://.godot/imported/valid_mena_m_1_MENA_M_1_Casual_high_nm.webp-fe153de69c6259cc7fd6f8fd385af053.bptc.ctex", "res://.godot/imported/valid_mena_m_1_MENA_M_1_Casual_high_nm.webp-fe153de69c6259cc7fd6f8fd385af053.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

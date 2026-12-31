@@ -1,6 +1,20 @@
 {
   "version": 1,
   "note": "Vecinos con iniciativa. Cada uno puntúa lo que puede hacer y elige. {el} es el otro vecino; {yo}, quien habla. Los nombres están en characters.json.",
+  "newcomers": [
+    {"name": "Consuelo", "model": "rb_female_adult_04", "trade": "guía de monumentos", "walk": [[-178.5, -40], [-178.5, 40]], "start": 0.35, "about": "Enseño la Giralda y la Torre del Oro. Se sube por rampas, no por escaleras: dicen que era para ir a caballo.", "traits": {"sociable": 0.95, "curioso": 0.9}, "shift": [0, 0]},
+    {"name": "Fernando", "model": "rb_business_male_04", "trade": "maestro jubilado", "walk": [[-178.5, 30], [-178.5, -30]], "start": 0.9, "about": "Cuarenta años dando clase de Historia. Ahora vengo a la Mezquita a corregirles las fechas a los carteles.", "traits": {"curioso": 1.0, "generoso": 0.7}, "shift": [0, 0]},
+    {"name": "Paco", "model": "rb_gardener_male_01", "trade": "jardinero", "walk": [[-186, -60], [-186, 60]], "start": 0.2, "about": "Cuido estos cipreses y los olivos de ahí detrás. Un olivo no tiene prisa. Yo tampoco.", "traits": {"generoso": 0.9, "sociable": 0.5}, "shift": [9, 12]},
+    {"name": "Maite", "model": "rb_female_adult_09", "trade": "arquitecta", "walk": [[-178.5, 55], [-178.5, -10]], "start": 0.5, "about": "Restauro fachadas. La gente mira los arcos; yo miro las goteras.", "traits": {"curioso": 0.85, "generoso": 0.5}, "shift": [0, 0]},
+    {"name": "Nuria", "model": "rb_female_adult_05", "trade": "enfermera", "walk": [[196.5, -40], [196.5, 40]], "start": 0.3, "about": "Soy enfermera, del turno de noche. Vengo al acueducto a que me dé el sol, que se me olvida cómo es.", "traits": {"valiente": 0.95, "generoso": 0.95}, "shift": [0, 0]},
+    {"name": "Tomás", "model": "rb_male_adult_13", "trade": "relojero", "walk": [[196.5, 40], [196.5, -40]], "start": 0.4, "about": "Arreglo relojes. El de la plaza va bien gracias a mí, aunque el mérito se lo lleva el Ayuntamiento.", "traits": {"curioso": 0.7, "sociable": 0.4}, "shift": [0, 0]},
+    {"name": "Gonzalo", "model": "rb_male_adult_02", "trade": "librero", "walk": [[196.5, 10], [196.5, 58]], "start": 0.5, "about": "Tengo una librería pequeña. Hay días que entra más gente a preguntar por el metro que por un libro.", "traits": {"sociable": 0.6, "generoso": 0.75}, "shift": [0, 0]},
+    {"name": "Teresa", "model": "rb_female_adult_11", "trade": "profesora de baile", "walk": [[172, 14.6], [196.5, 14.6]], "start": 0.4, "about": "Doy clases de sevillanas a gente que jura que no sabe bailar. Todos saben. Les da vergüenza.", "traits": {"sociable": 1.0, "valiente": 0.7}, "shift": [0, 0]},
+    {"name": "Dolores", "model": "rb_chef_female_01", "trade": "cocinera", "walk": [[-82, 30], [-14, 30]], "start": 0.5, "about": "Cocino en el bar de la avenida. El secreto del cocido es empezar ayer.", "traits": {"generoso": 0.95, "sociable": 0.8}, "shift": [12, 16]},
+    {"name": "Marcos", "model": "rb_male_adult_06", "trade": "repartidor", "walk": [[-120, 14.6], [-30, 14.6]], "start": 0.3, "about": "Reparto con la furgoneta de Pan y Churros. A las seis de la mañana esta ciudad es solo mía.", "traits": {"valiente": 0.7, "sociable": 0.7}, "shift": [0, 0]},
+    {"name": "Yago", "model": "rb_male_adult_04", "trade": "músico", "walk": [[96, -14.6], [10, -14.6]], "start": 0.5, "about": "Toco el bajo en un grupo. Todavía no tenemos nombre. Ni conciertos. Pero ensayamos muchísimo.", "traits": {"sociable": 0.9, "nocturno": 1.0}, "shift": [0, 0]},
+    {"name": "Aitana", "model": "rb_female_adult_17", "trade": "estudiante de Derecho", "walk": [[-20, 50], [-74, 50]], "start": 0.4, "about": "Estudio Derecho y voy por la mitad de un tema que tiene noventa páginas. He bajado a respirar.", "traits": {"curioso": 0.8, "generoso": 0.6}, "shift": [0, 0]}
+  ],
   "think_seconds": 0.8,
   "pulse_seconds": [9, 16],
   "pulse_radius": 42,
@@ -23,15 +37,17 @@
   "rumor_share": 0.45,
   "wanted_seen": 26,
   "places": {
+    "visitar": [[-190, 3, -206, 0], [-190, -3, -206, 0], [-186, 8, -206, 0], [-189, -47, -200, -52], [-188, -57, -200, -52], [-187, 46, -204, 50], [-187, 54, -204, 50], [-198, 51.6, -206, 50], [-184, -96, -192, -104], [-183, 106, -194, 112], [178, 5, 150, 0], [196.6, 24, 204, 24], [196.6, 9, 264, 0], [196.6, -9, 264, 0], [196.6, -34, 204, -34], [187, 150, 204, 168], [189, 163, 204, 168]],
     "comer": [[-25.0, -13.1], [-24.2, -13.1], [-23.4, -13.1], [-114, 153.6], [-110, 153.6], [-60, -16.6, 1], [-57, -16.6, 1], [-96, -16.6, 1], [20, -16.6, 1], [70, -16.6, 1], [73, -16.6, 1], [62, 16.6, 1], [-110, 16.6, 1], [-124, 153.6]],
     "musica": [[-32.0, 46.2], [-33.4, 47.0], [-36.2, 46.8], [-37.0, 45.0], [-31.4, 44.4]],
     "fiesta": [[-27, 46.5], [-26, 48.5], [-28.5, 49.5], [-30.5, 50.5], [-32.6, 50.2], [-24.6, 46.8], [-29.5, 47.4], [-31.4, 48.6], [-26.8, 50.8], [-34.2, 49.4]],
     "fuente": [[-30, 34.6], [-25.2, 38.6], [-35.4, 41.2], [-112, 156], [-118, 158]],
-    "trabajar": [[-50.5, -15.6], [-70, -16.6], [-6, -16.6], [16, -16.6], [66, 16.6], [-104, 16.6], [-104, 152.6], [-140, 153.4]],
-    "casa": [[-126, 16.4], [-116, 16.4], [-98, 16.4], [58, 16.4], [84, 16.4], [-124, -16.4], [-100, -16.4], [-40, -16.4], [4, -16.4], [62, -16.4], [-144, 154], [-132, 154], [-98, 154], [-146, 170], [-146, 186]]
+    "trabajar": [[-50.5, -15.6], [-70, -16.6], [-6, -16.6], [16, -16.6], [66, 16.6], [-104, 16.6], [-104, 152.6], [-140, 153.4], [-193.4, -53.7]],
+    "casa": [[-126, 16.4], [-116, 16.4], [-98, 16.4], [58, 16.4], [84, 16.4], [-124, -16.4], [-100, -16.4], [-40, -16.4], [4, -16.4], [62, -16.4], [-144, 154], [-132, 154], [-98, 154], [-146, 170], [-146, 186], [-188, 111.1]]
   },
   "shifts": [[9, 12], [0, 0], [16, 19], [0, 0], [0, 0]],
   "acts": {
+    "visitar": {"base": 14, "seconds": 28, "doing": "mira un monumento", "why": "no se cansa de verlo", "say": "Estaba mirando esto. Lo tienes al lado de casa y no lo ves nunca."},
     "pasear": {"base": 26, "seconds": 4, "doing": "pasea", "why": "le apetece andar", "say": "Nada, estirando las piernas."},
     "comer": {"base": 0, "seconds": 26, "doing": "va a comer algo", "why": "tiene hambre", "say": "Iba a comer algo. Me rugen las tripas."},
     "trabajar": {"base": 0, "seconds": 9999, "doing": "va a trabajar", "why": "le toca turno", "say": "Voy a trabajar, no me entretengas mucho."},
@@ -83,6 +99,7 @@
     "recelo": "Pues mira, no te lo tomes a mal, pero me han dicho que {hecho}."
   },
   "murmurs": {
+    "visitar": ["¿Cómo subirían esas piedras?", "Lo he visto mil veces y sigue impresionando.", "Una foto y me voy.", "Con esta luz está precioso."],
     "hambre": ["Me comería una vaca.", "¿Qué hora es? Tengo un hambre..."],
     "sueno": ["Qué sueño tengo.", "Hoy me acuesto a las nueve."],
     "solo": ["Qué callado está esto hoy.", "A ver si me cruzo con alguien."],

@@ -179,13 +179,7 @@ func _animals() -> void:
 
 
 func _population() -> void:
-	var colors := [
-		Color(0.55, 0.18, 0.14),
-		Color(0.16, 0.22, 0.32),
-		Color(0.75, 0.7, 0.62),
-		Color(0.12, 0.12, 0.13),
-		Color(0.35, 0.28, 0.18),
-	]
+	var colors := VehicleModel.paints()
 	var mission_pos := CityLayout.marker_position(GameData.city, "mission_car")
 	var mission := CAR_SCENE.instantiate() as SoleraCar
 	mission.model_id = "oficial_regional"
@@ -210,6 +204,15 @@ func _population() -> void:
 			add_child(car)
 			index += 1
 		x += 28.0
+	# Coches de visita junto a los monumentos: [x, z, grados, modelo, color].
+	for spot: Array in GameData.city.get("parked", []):
+		var car := CAR_SCENE.instantiate() as SoleraCar
+		car.model_id = str(spot[3])
+		car.role = "parked"
+		car.paint = Color(str(spot[4]))
+		car.position = Vector3(float(spot[0]), 0.55, float(spot[1]))
+		car.rotation.y = deg_to_rad(float(spot[2]))
+		add_child(car)
 	index = 0
 	for spot: Array in GameData.city.get("motos", []):
 		var moto := MOTO_SCENE.instantiate() as SoleraMoto
@@ -275,6 +278,7 @@ func _population() -> void:
 			var eat := CityLayout.marker_position(GameData.city, "bar") + Vector3(float(ped_i) * 0.7, 0, 1.4)
 			ped.set_places(home, work, eat)
 			ped_i += 1
+	_newcomers()
 	for marker in GameData.city.get("markers", []):
 		if not marker.has("character_id"):
 			continue
@@ -283,6 +287,24 @@ func _population() -> void:
 		var pos: Array = marker.get("position", [0, 0, 0])
 		politician.position = Vector3(float(pos[0]), float(pos[1]), float(pos[2]))
 		add_child(politician)
+
+
+## Vecinos con cara, oficio y paseo propios. Van detrás de los demás: el orden da la identidad al guardar.
+func _newcomers() -> void:
+	for person: Dictionary in GameData.neighbors.get("newcomers", []):
+		var way := PackedVector3Array()
+		for pair: Array in person.walk:
+			way.append(Vector3(float(pair[0]), 0.1, float(pair[1])))
+		var ped := PED_SCENE.instantiate()
+		# En el móvil se reparten los cuerpos de siempre: no caben doce modelos más.
+		if not OS.has_feature("mobile"):
+			ped.palette = {"model": str(person.model)}
+			ped.set_meta("persona", person)
+		ped.position = way[0].lerp(way[1], float(person.get("start", 0.3))) + Vector3.UP * 0.1
+		add_child(ped)
+		ped.set_route(way)
+		ped.brain.index = 1
+		ped.set_places(way[0], way[way.size() - 1], CityLayout.marker_position(GameData.city, "bar"))
 
 
 func _process(_delta: float) -> void:

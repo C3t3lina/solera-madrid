@@ -67,8 +67,11 @@ func settle(people: Array) -> void:
 		one.woman = rig != null and rig.woman
 		var key := "woman" if one.woman else "man"
 		var pool: Array = names.get(key, ["Alguien"])
-		one.name = str(pool[int(used[key]) % pool.size()])
-		used[key] += 1
+		if body.has_meta("persona"):
+			one.name = str(body.get_meta("persona").name)
+		else:
+			one.name = str(pool[int(used[key]) % pool.size()])
+			used[key] += 1
 		one.home = _nearest(homes, body.global_position, i)
 		one.job = _nearest(jobs, body.global_position, i)
 		one.shift = (rules().shifts as Array)[i % (rules().shifts as Array).size()]
@@ -78,6 +81,8 @@ func settle(people: Array) -> void:
 		one.needs = {"hambre": rng.randf_range(10, 70), "sueno": rng.randf_range(5, 30), "compania": rng.randf_range(10, 75)}
 		one.mood = rng.randf_range(45, 75)
 		one.opinion = float(rules().opinion.start) + rng.randf_range(-8.0, 9.0)
+		if body.has_meta("persona"):
+			_become(one, body.get_meta("persona"))
 		residents.append(one)
 		_by_body[body.get_instance_id()] = one
 		body.set_meta("resident", one.id)
@@ -89,6 +94,15 @@ func settle(people: Array) -> void:
 				one.bonds[other.id] = value
 				other.bonds[one.id] = clampf(value + rng.randf_range(-12, 12), 0, 100)
 	_import(_pending)
+
+
+## Lo que trae de su casa quien tiene historia propia.
+func _become(one: Resident, persona: Dictionary) -> void:
+	one.trade = str(persona.trade)
+	one.about = str(persona.about)
+	one.shift = persona.get("shift", [0, 0])
+	for title: String in persona.get("traits", {}):
+		one.traits[title] = float(persona.traits[title])
 
 
 ## El sitio más cercano, repartiendo a los que viven juntos entre los tres primeros.
@@ -179,6 +193,9 @@ func options(one: Resident) -> Array[Dictionary]:
 		sleepy = maxf(0.0, sleepy) + 62.0
 	add.call("casa", sleepy, one.home)
 	add.call("fuente", (70.0 - one.mood) * 0.35, _place("fuente", me))
+	if hour >= 9.0 and hour < 21.5:
+		var sight := _sight(me)
+		add.call("visitar", float(one.traits.curioso) * 22.0, sight.get("at", Vector3.INF), "", {"mira": sight.get("mira", Vector3.INF)})
 	if hour >= 17.0 and hour < 23.0:
 		add.call("musica", 18.0 + one.mood * 0.14, _place("musica", me))
 	if party_left > 0.0:
@@ -278,6 +295,16 @@ func _place(kind: String, near: Vector3) -> Vector3:
 		if not taken and (best == Vector3.INF or at.distance_squared_to(near) < best.distance_squared_to(near)):
 			best = at
 	return best
+
+
+## Un monumento cercano que nadie tape: desde dónde verlo y hacia dónde mirar.
+func _sight(near: Vector3) -> Dictionary:
+	var close: Array[Dictionary] = []
+	for spot: Array in rules().places.visitar:
+		var at := Vector3(float(spot[0]), 0.1, float(spot[1]))
+		if at.distance_to(near) < 70.0 and not residents.any(func(one: Resident) -> bool: return one.plan.has("at") and (one.plan.at as Vector3).distance_to(at) < 0.5):
+			close.append({"at": at, "mira": Vector3(float(spot[2]), 0.1, float(spot[3]))})
+	return {} if close.is_empty() else close.pick_random()
 
 
 func _think(one: Resident) -> void:
@@ -480,6 +507,8 @@ func _settle_in(one: Resident, act: String) -> void:
 				one.body.visible = false
 				return
 			one.body.set("facing", one.body.global_position + Vector3(0, 0, 3))
+		"visitar":
+			one.body.set("facing", one.plan.get("mira", Vector3.INF))
 		"fuente":
 			one.body.set("facing", Vector3(-30, 0, 40) if one.body.global_position.z < 100.0 else Vector3(-114, 0, 153))
 
@@ -494,7 +523,7 @@ func _finish(one: Resident, act: String) -> void:
 		"comer":
 			one.needs.hambre = 6.0
 			one.mood = minf(100.0, one.mood + 7.0)
-		"musica", "fuente", "animal", "fiesta":
+		"musica", "fuente", "animal", "fiesta", "visitar":
 			one.mood = minf(100.0, one.mood + 10.0)
 			if act == "fiesta":
 				one.needs.compania = 0.0
@@ -503,7 +532,7 @@ func _finish(one: Resident, act: String) -> void:
 		"contigo":
 			one.opinion = maxf(0.0, one.opinion - 10.0)
 			tell("plantar", one)
-	_drop(one, {"ayudar": 90.0, "curiosear": 60.0, "musica": 80.0, "fuente": 70.0, "animal": 90.0, "denunciarte": 240.0, "fiesta": 15.0}.get(act, 20.0))
+	_drop(one, {"ayudar": 90.0, "curiosear": 60.0, "musica": 80.0, "fuente": 70.0, "visitar": 45.0, "animal": 90.0, "denunciarte": 240.0, "fiesta": 15.0}.get(act, 20.0))
 
 
 func _time_to_leave(one: Resident, act: String) -> bool:
@@ -679,6 +708,8 @@ func replace(one: Resident) -> void:
 	one.knows = []
 	one.opinion = float(rules().opinion.start)
 	one.bonds = {}
+	one.trade = ""
+	one.about = ""
 	for other in residents:
 		other.bonds.erase(one.id)
 	one.name = _new_name(one)
@@ -743,6 +774,8 @@ func beats_for(one: Resident) -> Array:
 	list.append({"say": "¿Tomamos algo en el bar?", "reply": "¡Venga! Te espero allí." if accepts(one) else "Hoy no puedo, de verdad. Otro día.", "do": "quedar" if accepts(one) else "", "mood": 3, "feel": "ilusion"})
 	if foe != null and list.size() < 4:
 		list.append({"say": "¿Por qué no hablas con %s?" % foe.name, "reply": "Tienes razón. Voy ahora, antes de que se me pase." if one.opinion >= 48.0 else "No te metas en eso, anda.", "do": "animar" if one.opinion >= 48.0 else "", "who": foe.id, "mood": 2, "feel": "ternura"})
+	elif list.size() < 4 and one.about != "":
+		list.append({"say": "¿A qué te dedicas?", "reply": one.about, "do": "preguntar", "mood": 3, "feel": "ternura"})
 	elif list.size() < 4 and _place("musica", one.body.global_position) != Vector3.INF:
 		list.append({"say": "Hay música junto a la fuente. Pásate.", "reply": "Pues mira, sí. Me hace falta." if one.opinion >= 45.0 else "Ya veré.", "do": "musica" if one.opinion >= 45.0 else "", "mood": 2, "feel": "alegria"})
 	return [{"text": opening, "options": list}]

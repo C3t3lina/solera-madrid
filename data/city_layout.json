@@ -6,9 +6,9 @@
   "ground": {"width": 640, "depth": 640},
   "roundabout": {"name": "Glorieta del Arco", "center": [150, 0], "outer": 22, "inner": 8},
   "roads": [
-    {"id": "gran_paseo", "name": "Avenida del Gran Paseo", "width": 22, "sidewalk": 5, "points": [[-155, 0], [128, 0]]},
-    {"id": "ronda_norte", "name": "Ronda de los Olivos", "width": 12, "sidewalk": 3, "points": [[-155, -70], [165, -70]]},
-    {"id": "ronda_sur", "name": "Ronda del Mediodía", "width": 12, "sidewalk": 3, "points": [[-155, 70], [165, 70]]},
+    {"id": "gran_paseo", "name": "Avenida del Gran Paseo", "width": 22, "sidewalk": 5, "points": [[-172, 0], [128, 0]]},
+    {"id": "ronda_norte", "name": "Ronda de los Olivos", "width": 12, "sidewalk": 3, "points": [[-177, -70], [195, -70]]},
+    {"id": "ronda_sur", "name": "Ronda del Mediodía", "width": 12, "sidewalk": 3, "points": [[-177, 70], [195, 70]]},
     {"id": "calle_duero", "name": "Calle del Duero", "width": 10, "sidewalk": 2.5, "points": [[-145, -135], [-145, 115]]},
     {"id": "calle_teja", "name": "Calle de la Teja", "width": 10, "sidewalk": 2.5, "points": [[-80, -135], [-80, 115]]},
     {"id": "calle_olivo", "name": "Calle del Olivo", "width": 10, "sidewalk": 2.5, "points": [[40, -135], [40, 115]]},
@@ -16,7 +16,10 @@
     {"id": "calle_teja_sur", "name": "Calle del Pozo", "width": 7, "sidewalk": 2.0, "points": [[-80, 115], [-80, 192]]},
     {"id": "calle_arcada", "name": "Calle de la Arcada", "width": 6, "sidewalk": 1.5, "points": [[-168, 150], [-48, 150]]},
     {"id": "calle_adobe", "name": "Calle del Adobe", "width": 6, "sidewalk": 1.5, "points": [[-150, 124], [-150, 196]]},
-    {"id": "paseo_dehesa", "name": "Paseo de la Dehesa", "width": 8, "sidewalk": 2.2, "points": [[-80, 176], [155, 176]]}
+    {"id": "paseo_dehesa", "name": "Paseo de la Dehesa", "width": 8, "sidewalk": 2.2, "points": [[-80, 176], [155, 176]]},
+    {"id": "paseo_giralda", "name": "Paseo de la Giralda", "width": 10, "sidewalk": 3, "points": [[-172, -76], [-172, 76]]},
+    {"id": "paseo_acueducto", "name": "Paseo del Acueducto", "width": 10, "sidewalk": 3, "points": [[190, -76], [190, 76]]},
+    {"id": "calle_alcala", "name": "Calle de la Puerta", "width": 12, "sidewalk": 3, "points": [[170, 0], [190, 0]]}
   ],
   "blocks": [
     {"id": "n1", "x": -132, "z": -58, "w": 42, "h": 40, "avenue": true},
@@ -96,7 +99,9 @@
   "traffic_loops": [
     {"id": "loop_este", "points": [[-70.6, 5.2], [100.6, 5.2], [105.4, 7.4], [107.6, 12.2], [107.6, 60.2], [105.4, 65.0], [100.6, 67.2], [-70.6, 67.2], [-75.4, 65.0], [-77.6, 60.2], [-77.6, 12.2], [-75.4, 7.4]]},
     {"id": "loop_oeste", "points": [[-135.6, -67.2], [30.6, -67.2], [35.4, -65.0], [37.6, -60.2], [37.6, -12.2], [35.4, -7.4], [30.6, -5.2], [-135.6, -5.2], [-140.4, -7.4], [-142.6, -12.2], [-142.6, -60.2], [-140.4, -65.0]]},
-    {"id": "loop_centro", "points": [[-70.6, -67.2], [100.6, -67.2], [105.4, -65.0], [107.6, -60.2], [107.6, -12.2], [105.4, -7.4], [100.6, -5.2], [-70.6, -5.2], [-75.4, -7.4], [-77.6, -12.2], [-77.6, -60.2], [-75.4, -65.0]]}
+    {"id": "loop_centro", "points": [[-70.6, -67.2], [100.6, -67.2], [105.4, -65.0], [107.6, -60.2], [107.6, -12.2], [105.4, -7.4], [100.6, -5.2], [-70.6, -5.2], [-75.4, -7.4], [-77.6, -12.2], [-77.6, -60.2], [-75.4, -65.0]]},
+    {"id": "loop_poniente", "points": [[-162.6, -67.2], [-154.4, -67.2], [-149.6, -65.0], [-147.4, -60.2], [-147.4, 60.2], [-149.6, 65.0], [-154.4, 67.2], [-162.6, 67.2], [-167.4, 65.0], [-169.6, 60.2], [-169.6, -60.2], [-167.4, -65.0]]},
+    {"id": "loop_levante", "points": [[119.6, -67.2], [180.4, -67.2], [185.2, -65.0], [187.4, -60.2], [187.4, 60.2], [185.2, 65.0], [180.4, 67.2], [119.6, 67.2], [114.8, 65.0], [112.6, 60.2], [112.6, -60.2], [114.8, -65.0]]}
   ],
   "ped_routes": [
     {"id": "acera_sur", "schedule": "peaton_centro", "points": [[-120, 14.2], [96, 14.2]]},
@@ -106,18 +111,19 @@
   ],
   "countryside": {
     "paths": [
-      {"width": 5, "points": [[-154, 0], [-194, 0]]},
+      {"width": 5, "points": [[-180, 0], [-194, 0]]},
       {"width": 3.5, "points": [[-184, -100], [-186, -52], [-186, 0], [-186, 50], [-184, 110]]},
-      {"width": 5, "points": [[171, 0], [218, 0]]},
-      {"width": 3.5, "points": [[186, 0], [186, 90], [190, 168], [214, 196]]},
-      {"width": 3.5, "points": [[186, 0], [186, -120], [206, -166]]},
+      {"width": 5, "points": [[198, 0], [218, 0]]},
+      {"width": 3.5, "points": [[190, 79], [190, 168], [214, 196]]},
+      {"width": 3.5, "points": [[190, -79], [190, -120], [206, -166]]},
       {"width": 4, "points": [[40, -134], [40, -150], [-10, -180], [-10, -218]]}
     ],
+    "pads": [[-193, -26, 13, 17], [214, 34, 10, 17], [177, 158, 13, 13]],
     "cypress": [
-      {"from": [-160, -5], "to": [-190, -5], "count": 6},
-      {"from": [-160, 5], "to": [-190, 5], "count": 6},
-      {"from": [181, 14], "to": [181, 86], "count": 10},
-      {"from": [181, -14], "to": [181, -86], "count": 10},
+      {"from": [-183, -5], "to": [-196, -5], "count": 4},
+      {"from": [-183, 5], "to": [-196, 5], "count": 4},
+      {"from": [179, 16], "to": [179, 58], "count": 7},
+      {"from": [179, -16], "to": [179, -58], "count": 7},
       {"from": [-190, 66], "to": [-190, 98], "count": 5},
       {"from": [-16, -205], "to": [-90, -205], "count": 9},
       {"from": [-4, -205], "to": [70, -205], "count": 9}
@@ -125,7 +131,7 @@
     "groves": [
       {"species": "olivo", "at": [-250, -90], "columns": 4, "rows": 5, "step": 11},
       {"species": "olivo", "at": [-250, 70], "columns": 4, "rows": 5, "step": 11},
-      {"species": "encina", "at": [196, 78], "columns": 4, "rows": 3, "step": 15},
+      {"species": "encina", "at": [200, 86], "columns": 4, "rows": 3, "step": 15},
       {"species": "olivo", "at": [196, -130], "columns": 5, "rows": 4, "step": 11},
       {"species": "encina", "at": [-120, 215], "columns": 12, "rows": 2, "step": 18}
     ]
@@ -147,6 +153,11 @@
     {"kind": "molino", "position": [246, 0, 150], "yaw": -70},
     {"kind": "horreo", "title": "Hórreo asturiano", "position": [-192, 0, -104], "yaw": 60},
     {"kind": "barraca", "title": "Barraca valenciana", "position": [-194, 0, 112], "yaw": 100}
+  ],
+  "parked": [
+    [-193, -31, 90, "clasico", "#7FB7A6"], [-193, -26.5, 90, "camioneta", "#8A2F22"], [-193, -22, -90, "cupe", "#C9A227"],
+    [214, 29, 90, "clasico", "#D9CBA3"], [214, 33.5, -90, "todocamino", "#3F5A46"], [214, 38, 90, "compacto", "#B5472E"],
+    [177, 155.5, 90, "camioneta", "#5F7382"], [177, 160.5, -90, "familiar", "#2F4B66"]
   ],
   "motos": [[-39.0, 12.3, -90], [-41.6, 12.3, -90], [-94.5, -12.3, 90], [16.5, -12.3, 90], [70.0, 12.3, -90], [72.6, 12.3, -90]],
   "signals": [

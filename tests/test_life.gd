@@ -149,7 +149,7 @@ func _traffic(tree: SceneTree, out: Array) -> void:
 			near = minf(near, Geometry3D.get_closest_point_to_segment(car.global_position, a, b).distance_to(car.global_position))
 		lost += 1 if near > 4.0 else 0
 		moving += 1 if car.global_position.distance_to(before[car]) > 25.0 else 0
-	_check(out, "el_trafico_circula", cars.size() == 9 and moving >= 7, "%d de %d" % [moving, cars.size()])
+	_check(out, "el_trafico_circula", cars.size() == 15 and moving >= 12, "%d de %d" % [moving, cars.size()])
 	_check(out, "nadie_se_sale_de_la_calzada", lost == 0, str(lost))
 	var blocked: Array = []
 	for line: Dictionary in GameData.transit.lines:
