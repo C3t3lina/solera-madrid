@@ -222,6 +222,32 @@ func _cast(tree: SceneTree, out: Array) -> void:
 		if fastest < 1.0 or fastest > 2.4:
 			slides.append("%s %.2f" % [id, fastest])
 		body.free()
+	# Ojos: se mueven solos, llegan antes que la cabeza y no se salen de la órbita.
+	var gazer := Humanoid.build({"model": "rb_male_adult_04"}, 1.77) as NpcRealistic
+	tree.root.add_child(gazer)
+	await _frames(tree, 2)
+	gazer.look.target = gazer.global_position + Vector3(2.0, 1.6, 2.0)
+	var lead := false
+	var most := 0.0
+	for _i in 30:
+		await tree.process_frame
+		gazer.skeleton().advance(0.03)
+		lead = lead or gazer.look._gaze.x > gazer.look.yaw
+		most = maxf(most, absf(gazer.look._gaze.x))
+	_check(out, "los_ojos_van_por_delante", gazer.look._eyes.size() == 2 and lead and most <= deg_to_rad(24.5), "%.2f" % most)
+	var face := ""
+	var layers := 0
+	for item: Dictionary in gazer._skins:
+		var texture := (item.material as ShaderMaterial).get_shader_parameter("albedo_tex") as Texture2D
+		if texture != null and texture.resource_path.contains("/faces/"):
+			face = "%d" % texture.get_width()
+			var pass_on: Material = item.material.next_pass
+			while pass_on != null:
+				layers += 1
+				pass_on = pass_on.next_pass
+	_check(out, "cara_a_doble_resolucion", face == "2048", face)
+	_check(out, "rizos_con_volumen", layers == 12, str(layers))
+	gazer.free()
 	_check(out, "cada_cual_con_su_reposo", idles.size() >= 8, str(idles.size()))
 	_check(out, "los_pies_no_patinan", slides.is_empty(), str(slides))
 	for id: String in ["rb_medical_female_03", "valid_black_f_2"]:

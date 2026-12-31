@@ -34,7 +34,12 @@ static func converted(base: BaseMaterial3D, auto: bool = false) -> ShaderMateria
 	out.shader = SHADER
 	out.set_shader_parameter("albedo_color", base.albedo_color)
 	if base.albedo_texture != null:
-		out.set_shader_parameter("albedo_tex", base.albedo_texture)
+		out.set_shader_parameter("albedo_tex", _face(base))
+	if base.resource_name.ends_with("_head"):
+		# En Rocketbox los dos ojos comparten un trozo fijo de la textura de la cabeza.
+		out.set_shader_parameter("eye_spot", Vector3(0.2635, 0.932, 0.058))
+	if base.resource_name == "m006_head":
+		_curls(out)
 	if base.normal_enabled and base.normal_texture != null:
 		out.set_shader_parameter("normal_tex", base.normal_texture)
 		# Varios modelos traen el relieve a cero por la conversión: se quedaban lisos.
@@ -58,10 +63,36 @@ static func converted(base: BaseMaterial3D, auto: bool = false) -> ShaderMateria
 	return out
 
 
+## La cara a doble resolución, si la hay. En el móvil se queda la normal.
+static func _face(base: BaseMaterial3D) -> Texture2D:
+	var path := "res://assets/models/characters/faces/%s.webp" % base.resource_name
+	if not OS.has_feature("mobile") and ResourceLoader.exists(path):
+		return load(path)
+	return base.albedo_texture
+
+
+## Pelo rizado con volumen: varias capas de rizo que crecen desde el cuero cabelludo, en vez de láminas.
+static func _curls(head: ShaderMaterial) -> void:
+	const LAYERS := 12
+	var last: ShaderMaterial = head
+	for i in LAYERS:
+		var layer := ShaderMaterial.new()
+		layer.shader = preload("res://scripts/npc/hair_curls.gdshader")
+		layer.set_shader_parameter("albedo_tex", head.get_shader_parameter("albedo_tex"))
+		layer.set_shader_parameter("height", float(i + 1) / LAYERS)
+		last.next_pass = layer
+		last = layer
+
+
 ## Mechones y pestañas: brillo alargado a lo largo del pelo y puntas que dejan pasar la luz.
 static func _hair(base: BaseMaterial3D) -> ShaderMaterial:
 	if not base.resource_name.contains("opacity") or base.albedo_texture == null:
 		return null
+	if base.resource_name == "m006_opacity":
+		# Sus láminas dejaban costuras rectas: lo sustituyen las capas de rizo.
+		var none := ShaderMaterial.new()
+		none.shader = preload("res://scripts/npc/hidden.gdshader")
+		return none
 	if not _cache.has(base):
 		var out := ShaderMaterial.new()
 		out.shader = preload("res://scripts/npc/hair_realistic.gdshader")

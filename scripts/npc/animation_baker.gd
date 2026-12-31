@@ -45,7 +45,7 @@ static func library_for(skeleton: Skeleton3D, model_id: String = "", fresh: bool
 		var spec: Dictionary = clips[clip_name]
 		var animation: Animation = null
 		if spec.has("mocap") and not captured.is_empty():
-			animation = _bake_mocap(spec, captured, model_id)
+			animation = _bake_mocap(spec, captured, model_id, target)
 		elif spec.has("source"):
 			animation = _bake(spec, target)
 		if animation != null:
@@ -217,7 +217,7 @@ static func _bake(spec: Dictionary, target: Dictionary) -> Animation:
 
 
 ## Un movimiento capturado. A cada persona le toca siempre el mismo de su lista, así no se mueven todas igual.
-static func _bake_mocap(spec: Dictionary, target: Dictionary, model_id: String) -> Animation:
+static func _bake_mocap(spec: Dictionary, target: Dictionary, model_id: String, plain_target: Dictionary) -> Animation:
 	var origin: Dictionary = target.origin
 	var pool: Array = (spec.mocap as Array).filter(func(title: String) -> bool: return origin.clips.has("%s_%s" % [origin.key, title]))
 	if pool.is_empty():
@@ -237,11 +237,30 @@ static func _bake_mocap(spec: Dictionary, target: Dictionary, model_id: String) 
 	var plain := {"bank": spec.get("bank", 0.0)}
 	var writers: Dictionary = {}
 	var steps := frames if loop else frames - 1
+	var seat := Vector3.ZERO
+	if bool(spec.get("seat", false)):
+		# Los asientos del juego están medidos con la postura antigua: se conserva dónde quedaba la cadera.
+		seat = _seat_shift(spec, target, plain_target, origin, clip)
 	for step in steps + 1:
 		var pose := _mocap_pose(origin, clip, step % frames)
+		pose["pelvis"].origin += seat
 		var ratio := float(step) / steps
 		_write_pose(out, writers, ratio * out.length, _target_pose(pose, target, plain, ratio), target)
 	return out
+
+
+## Cuánto hay que mover la cadera capturada para sentarse donde se sentaba la antigua.
+static func _seat_shift(spec: Dictionary, target: Dictionary, plain_target: Dictionary, origin: Dictionary, clip: Dictionary) -> Vector3:
+	var old := _source.animations.get(str(spec.get("source", "")), null) as Animation
+	if old == null:
+		return Vector3.ZERO
+	var tracks: Dictionary = {}
+	for i in old.get_track_count():
+		tracks["%s/%d" % [str(old.track_get_path(i)).get_slice(":", 1), old.track_get_type(i)]] = i
+	var old_shift: Vector3 = (plain_target.frame as Basis) * (_source.frame as Basis).inverse() * ((_source_pose(old, tracks, 0.0)["pelvis"] as Transform3D).origin - (_source.rest["pelvis"] as Transform3D).origin) * float(plain_target.ratio)
+	var change := (target.frame as Basis) * (origin.frame as Basis).inverse()
+	var new_shift: Vector3 = change * ((_mocap_pose(origin, clip, 0)["pelvis"] as Transform3D).origin - (origin.rest["pelvis"] as Transform3D).origin) * float(target.ratio)
+	return change.inverse() * (old_shift - new_shift) / float(target.ratio)
 
 
 static func _mocap_pose(origin: Dictionary, clip: Dictionary, frame: int) -> Dictionary:

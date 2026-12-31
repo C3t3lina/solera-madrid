@@ -84,6 +84,10 @@ Todas pasan por `Humanoid.build`, que devuelve un `NpcRealistic` (`scenes/npc/np
 
 - `assets/models/characters/mocap/rocketbox.bin` guarda los clips de Rocketbox (MIT) que elige `tools/people/pack_mocap.py`. `AnimationBaker` los pasa a cada esqueleto; los cuerpos CC0 sueltos siguen con la biblioteca de Quaternius.
 - En `clips`, `mocap` es una lista: a cada persona le toca siempre el mismo de la lista. `speed` ajusta el ritmo a la velocidad del juego para que los pies no patinen. `source` queda de reserva.
+- `seat` en un clip conserva la altura de cadera de la postura antigua: los asientos del juego están medidos con ella.
+- Ojos: `HeadLookModifier` gira los huesos de los ojos (`eyes` en el JSON). En Rocketbox los dos comparten un trozo fijo de la textura de la cabeza (`eye_spot`).
+- `characters/faces/` guarda la textura de cara a 2048; `SkinMaterials` la usa si existe y no es un móvil.
+- `hair_curls.gdshader` hace el pelo rizado por capas (`_curls`).
 - `GestureA` y `GestureB` salen solos, de cerca y parado, cada `fidget` segundos.
 - `hair_realistic.gdshader` pinta mechones y pestañas; `skin_realistic.gdshader`, piel, poros y tejido.
 - Capturas: `tools/capture_fase25.tscn -- <carpeta> <caras|cuerpos|cerca|andando|corriendo|hablando>`.

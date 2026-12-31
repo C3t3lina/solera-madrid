@@ -31,15 +31,18 @@ func _ready() -> void:
 	var row: Array[NpcRealistic] = []
 	for i in PEOPLE.size():
 		var body := Humanoid.build({"model": PEOPLE[i]}, 1.65 if PEOPLE[i].contains("female") else 1.77) as NpcRealistic
-		body.position = Vector3((i - 3.5) * (0.62 if not kind in ["cuerpos", "andando", "corriendo", "hablando"] else 0.95), 0, 0)
+		body.position = Vector3((i - 3.5) * (0.62 if not kind in ["cuerpos", "andando", "corriendo", "hablando", "sentados"] else 0.95), 0, 0)
 		add_child(body)
 		row.append(body)
 	var camera := Camera3D.new()
 	add_child(camera)
 	match kind:
-		"cuerpos", "andando", "corriendo", "hablando":
+		"cuerpos", "andando", "corriendo", "hablando", "sentados":
 			camera.fov = 25.0
 			camera.look_at_from_position(Vector3(0, 1.45, 7.6), Vector3(0, 0.92, 0))
+		"retrato":
+			camera.fov = 11.0
+			camera.look_at_from_position(Vector3(-0.93, 1.66, 2.9), Vector3(-0.93, 1.63, 0))
 		"cerca":
 			camera.fov = 22.0
 			camera.look_at_from_position(Vector3(-0.62, 1.62, 2.6), Vector3(-0.62, 1.58, 0))
@@ -47,6 +50,10 @@ func _ready() -> void:
 			camera.fov = 30.0
 			camera.look_at_from_position(Vector3(0, 1.62, 4.6), Vector3(0, 1.38, 0))
 	camera.make_current()
+	if kind == "sentados":
+		for i in row.size():
+			row[i].enter("Sit" if i % 2 == 0 else "Attend")
+			row[i].rotation.y = 0.5
 	if kind in ["andando", "corriendo", "hablando"]:
 		for i in row.size():
 			row[i].pose_at({"andando": 1.35, "corriendo": 4.6}.get(kind, 0.0), 0.13 * i)

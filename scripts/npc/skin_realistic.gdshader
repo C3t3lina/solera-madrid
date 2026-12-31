@@ -26,6 +26,9 @@ varying float fuzz;
 group_uniforms Ojos;
 // 0 = piel, 1 = ojo: superficie húmeda, brillo pequeño e intenso y sin dispersión.
 uniform float eye_mode : hint_range(0.0, 1.0) = 0.0;
+// Centro y radio del ojo dentro de la textura de la cabeza. Radio cero: no hay.
+uniform vec3 eye_spot = vec3(0.0);
+varying float eye;
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -47,31 +50,45 @@ float grain(vec2 uv, float is_skin) {
 }
 
 void fragment() {
-	vec4 base = texture(albedo_tex, UV) * albedo_color;
+	vec2 uv = UV;
+	eye = eye_mode;
+	float iris = 0.0;
+	float ring = 0.0;
+	if (eye_spot.z > 0.0) {
+		vec2 from = UV - eye_spot.xy;
+		float gap = length(from);
+		eye = max(eye, 1.0 - step(eye_spot.z, gap));
+		iris = 1.0 - smoothstep(0.0165, 0.0185, gap);
+		ring = smoothstep(0.012, 0.0172, gap) * (1.0 - smoothstep(0.0172, 0.0205, gap));
+		// La córnea desplaza el iris al mirarlo de lado: parece hundido, no pintado.
+		uv += vec2(dot(VIEW, TANGENT), -dot(VIEW, BINORMAL)) * 0.0035 * iris * eye;
+	}
+	vec4 base = texture(albedo_tex, uv) * albedo_color;
+	base.rgb *= mix(1.0, 1.55 - ring * 1.15, iris * eye) * mix(1.0, 1.0 - ring * 0.35, eye);
 	float high = max(base.r, max(base.g, base.b));
 	float low = min(base.r, min(base.g, base.b));
 	float chroma = (high - low) / max(high, 0.001);
 	float warm = smoothstep(0.0, 0.05, base.r - base.g) * smoothstep(-0.01, 0.03, base.g - base.b);
 	float tone = warm * smoothstep(0.22, 0.36, chroma) * (1.0 - smoothstep(0.82, 0.94, chroma)) * smoothstep(0.035, 0.11, high);
-	skin = mix(1.0, tone, auto_mask);
-	float close = (1.0 - smoothstep(1.2, 4.5, length(VERTEX))) * (1.0 - eye_mode);
+	skin = mix(1.0, tone, auto_mask) * (1.0 - eye);
+	float close = (1.0 - smoothstep(1.2, 4.5, length(VERTEX))) * (1.0 - eye);
 	float fine = close > 0.01 ? grain(UV, skin) : 0.5;
 	ALBEDO = base.rgb * mix(1.0, 0.93 + fine * 0.14, close);
 	// Pliegues y poros anchos oscurecen un poco: se leen en el propio relieve.
 	vec3 bump = texture(normal_tex, UV).xyz;
 	float cavity = clamp(length(bump.xy * 2.0 - 1.0), 0.0, 1.0);
-	AO = 1.0 - cavity * 0.4 * (1.0 - eye_mode);
+	AO = 1.0 - cavity * 0.4 * (1.0 - eye);
 	AO_LIGHT_AFFECT = 0.25;
 	// La frente y la nariz brillan más que las mejillas; la ropa, casi nada.
 	float oily = roughness - 0.1 * smoothstep(0.35, 0.8, high) * skin + (fine - 0.5) * 0.22 * close;
 	float rough = mix(cloth_roughness, oily, skin) * dot(texture(roughness_tex, UV), roughness_channel);
-	ROUGHNESS = mix(clamp(rough, 0.08, 1.0), 0.07, eye_mode);
+	ROUGHNESS = mix(clamp(rough, 0.08, 1.0), 0.09, eye);
 	NORMAL_MAP = bump;
-	NORMAL_MAP_DEPTH = normal_strength * (1.0 - eye_mode);
+	NORMAL_MAP_DEPTH = normal_strength * (1.0 - eye);
 	METALLIC = 0.0;
-	SPECULAR = mix(mix(0.3, 0.42, skin), 0.6, eye_mode);
+	SPECULAR = mix(mix(0.3, 0.42, skin), 0.75, eye);
 	// Pelusa del tejido: un borde suave que separa la ropa del fondo.
-	fuzz = (1.0 - skin) * (1.0 - eye_mode);
+	fuzz = (1.0 - skin) * (1.0 - eye);
 }
 
 float lobe(float ndh, float alpha) {
@@ -83,7 +100,7 @@ float lobe(float ndh, float alpha) {
 void light() {
 	float ndl = dot(NORMAL, LIGHT);
 	float lit = clamp(ndl, 0.0, 1.0);
-	float soft = sss_strength * (1.0 - eye_mode) * skin;
+	float soft = sss_strength * (1.0 - eye) * skin;
 
 	// Penumbra más ancha en rojo que en azul. Dividir por (1 + w)² conserva la energía.
 	vec3 w = scatter_color * soft * 0.55;
@@ -104,7 +121,9 @@ void light() {
 	float spec = mix(lobe(ndh, alpha), lobe(ndh, max(alpha * 0.45, 0.004)), 0.25);
 	float k = alpha * 0.5;
 	float visibility = 0.25 / ((lit * (1.0 - k) + k) * (ndv * (1.0 - k) + k));
-	float f0 = mix(0.028, 0.045, eye_mode);
+	float f0 = mix(0.028, 0.045, eye);
 	float fresnel = f0 + (1.0 - f0) * pow(1.0 - vdh, 5.0);
+	// Punto de luz de la córnea, algo más ancho que el del sol: sin él la mirada parece muerta.
+	spec += eye * pow(ndh, 260.0) * 6.0;
 	SPECULAR_LIGHT += vec3(spec * visibility * fresnel * lit) * ATTENUATION * LIGHT_COLOR * SPECULAR_AMOUNT;
 }

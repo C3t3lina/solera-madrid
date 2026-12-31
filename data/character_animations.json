@@ -25,8 +25,8 @@
     "gesture_b": {"mocap": ["idle_scratch_head_01", "idle_touch_face_01", "idle_shake_leg_01", "idle_shake_arms_01"], "source": "Armature|Idle", "stance": 8, "loop": false},
     "hit": {"source": "Armature|Hit_Chest", "loop": false},
     "death": {"source": "Armature|Death01", "loop": false},
-    "sit": {"source": "Armature|Sitting_Idle", "loop": true},
-    "attend": {"source": "Armature|Fixing_Kneeling", "loop": true},
+    "sit": {"mocap": ["sit_chair_idle_neutral_01", "sit_chair_idle_neutral_02", "sit_chair_idle_relaxed_01"], "seat": true, "source": "Armature|Sitting_Idle", "loop": true},
+    "attend": {"mocap": ["crouch_idle", "crouch_gestic"], "source": "Armature|Fixing_Kneeling", "loop": true},
     "scream": {
       "source": "Armature|Idle",
       "stance": 8,
@@ -98,6 +98,7 @@
   "speed_response": 14.0,
   "expressions": {"smile": ["AK_44_MouthSmileLeft", "AK_45_MouthSmileRight", "mouthSmileLeft", "mouthSmileRight", "RsmileClose_h", "LsmileClose_h"], "brow": ["AK_03_BrowInnerUp", "browInnerUp", "RbrowUp_h", "LbrowUp_h"], "scream": ["jawOpen", "JawOpen", "mouthOpen", "viseme_aa", "Shout_h", "AK_25_JawOpen"], "kiss": ["mouthPucker", "MouthPucker", "Kiss_h", "AK_38_MouthPucker"], "blink": ["eyeBlinkLeft", "eyeBlinkRight", "EyeBlinkLeft", "EyeBlinkRight", "blink", "ReyeClose_h", "LeyeClose_h", "AK_09_EyeBlinkLeft", "AK_10_EyeBlinkRight"]},
   "turn": {"full_rad_per_second": 2.4, "speed_response": 5.0},
+  "eyes": {"yaw_deg": 24, "pitch_deg": 14, "wander_deg": 7, "speed": 26.0},
   "look": {"yaw_deg": 68, "pitch_deg": 32, "give_up_deg": 115, "neck_share": 0.4, "speed": 5.0},
   "attention": {
     "player": {"radius": 5.0, "priority": 1.0, "seconds": 1.0},

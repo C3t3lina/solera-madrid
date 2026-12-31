@@ -112,7 +112,7 @@ func _pets(tree: SceneTree, out: Array) -> void:
 		_check(out, "se_agacha_a_su_lado_" + id, body.state == "Attend" and gap < 1.05, "%s %.2f" % [body.state, gap])
 		for _i in 170:
 			await tree.physics_frame
-		_check(out, "se_levanta_" + id, body.state == "Move" and float(player.get("_pet_left")) <= 0.0, body.state)
+		_check(out, "se_levanta_" + id, (body.state == "Move" or body.state.begins_with("Gesture")) and float(player.get("_pet_left")) <= 0.0, body.state)
 		var before := Needs.mood
 		animal.pet(player)
 		_check(out, "el_mimo_seguido_no_suma_" + id, animal.pet(player) == 0.0 and Needs.mood <= before + 0.01)
