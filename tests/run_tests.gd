@@ -118,6 +118,13 @@ func _run() -> void:
 		else:
 			failed += 1
 			print("FAIL %s :: %s" % [item.name, item.detail])
+	for item in await load("res://tests/test_society.gd").new().run(self):
+		if item.ok:
+			passed += 1
+			print("PASS %s" % item.name)
+		else:
+			failed += 1
+			print("FAIL %s :: %s" % [item.name, item.detail])
 	for item in await load("res://tests/test_morocco.gd").new().run(self):
 		if item.ok:
 			passed += 1

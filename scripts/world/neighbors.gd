@@ -6,6 +6,13 @@ extends Node
 signal happened(line: String)
 ## Para medir: de qué se ha hablado.
 signal talked(subject: String)
+## Lo mismo que el diario, pero con las personas: para quien lleva la cuenta de quién con quién.
+signal told(kind: String, one: Resident, other: Resident, third: Resident)
+## Un vecino deja su cuerpo (muere, se lo llevan) y otro lo ocupa.
+signal leaving(one: Resident)
+signal moved_in(one: Resident)
+## Quién te ha visto hacer algo, y a quién se lo hiciste.
+signal witnessed(deed: String, who: Array, victim: Resident)
 
 const FOLLOW := ["buscar", "disculparse", "mediar", "saludar", "pedir", "perseguir"]
 
@@ -111,6 +118,10 @@ func _nearest(list: Array, at: Vector3, offset: int) -> Vector3:
 	var spots := list.map(func(pair: Array) -> Vector3: return Vector3(float(pair[0]), 0.1, float(pair[1])))
 	spots.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.distance_squared_to(at) < b.distance_squared_to(at))
 	return spots[offset % mini(3, spots.size())]
+
+
+func society() -> Society:
+	return get_tree().get_first_node_in_group("society") as Society if is_inside_tree() else null
 
 
 func of(body: Node) -> Resident:
@@ -670,6 +681,7 @@ func _mediate(one: Resident, a: Resident) -> void:
 
 ## Apunta en el diario del barrio algo que ha pasado sin que nadie lo mande.
 func tell(kind: String, one: Resident, other: Resident = null, third: Resident = null) -> void:
+	told.emit(kind, one, other, third)
 	var line := str(rules().feed[kind]).replace("{yo}", one.name)
 	line = line.replace("{el}", other.name if other != null else "").replace("{otro}", third.name if third != null else "")
 	line = line.replace(" y I", " e I")
@@ -685,6 +697,8 @@ func tell(kind: String, one: Resident, other: Resident = null, third: Resident =
 
 func witness(deed: String, at: Vector3, victim: Node = null) -> void:
 	var rule: Dictionary = rules().deeds[deed]
+	var saw: Array = []
+	var hurt: Resident = null
 	for one in residents:
 		if one.indoors or not is_instance_valid(one.body):
 			continue
@@ -692,6 +706,10 @@ func witness(deed: String, at: Vector3, victim: Node = null) -> void:
 		if is_victim or one.body.global_position.distance_to(at) <= float(rule.radius):
 			one.opinion = clampf(one.opinion + float(rule.victim if is_victim else rule.seen), 0.0, 100.0)
 			one.learn(deed, true)
+			saw.append(one)
+			if is_victim:
+				hurt = one
+	witnessed.emit(deed, saw, hurt)
 
 
 func _on_casualty(victim: Node3D, by_player: bool) -> void:
@@ -700,12 +718,14 @@ func _on_casualty(victim: Node3D, by_player: bool) -> void:
 		witness("muerte", victim.global_position, victim)
 	var one := of(victim)
 	if one != null:
+		one.set_meta("fate", "muerte_jugador" if by_player else "muerte")
 		_drop(one, 0.0)
 		replace(one)
 
 
 ## Quien llega después es otra persona: nadie la conoce y ella no sabe nada.
 func replace(one: Resident) -> void:
+	leaving.emit(one)
 	one.knows = []
 	one.opinion = float(rules().opinion.start)
 	one.bonds = {}
@@ -715,6 +735,8 @@ func replace(one: Resident) -> void:
 	for other in residents:
 		other.bonds.erase(one.id)
 	one.name = _new_name(one)
+	one.remove_meta("fate")
+	moved_in.emit(one)
 
 
 ## Apunta una noticia que viene de otro sistema.
@@ -778,6 +800,9 @@ func beats_for(one: Resident) -> Array:
 	list.append({"say": "¿Tomamos algo en el bar?", "reply": "¡Venga! Te espero allí." if accepts(one) else "Hoy no puedo, de verdad. Otro día.", "do": "quedar" if accepts(one) else "", "mood": 3, "feel": "ilusion"})
 	if foe != null and list.size() < 4:
 		list.append({"say": "¿Por qué no hablas con %s?" % foe.name, "reply": "Tienes razón. Voy ahora, antes de que se me pase." if one.opinion >= 48.0 else "No te metas en eso, anda.", "do": "animar" if one.opinion >= 48.0 else "", "who": foe.id, "mood": 2, "feel": "ternura"})
+	var extra := society().talk_option(one) if society() != null else {}
+	if not extra.is_empty() and list.size() < 4 and (str(extra.do) != "preguntar" or one.about == "" or randf() < 0.5):
+		list.append(extra)
 	elif list.size() < 4 and one.about != "":
 		list.append({"say": "¿A qué te dedicas?", "reply": one.about, "do": "preguntar", "mood": 3, "feel": "ternura"})
 	elif list.size() < 4 and _place("musica", one.body.global_position) != Vector3.INF:
@@ -817,6 +842,8 @@ func answered(one: Resident, option: Dictionary) -> void:
 			var foe := by_id(str(option.who))
 			if foe != null:
 				one.set_meta("next", {"act": "disculparse", "score": 95.0, "at": foe.body.global_position, "with": foe.id})
+		"prestar", "paz_familias":
+			society().answered(one, option)
 		"musica":
 			one.set_meta("next", {"act": "musica", "score": 80.0, "at": _place("musica", one.body.global_position), "with": ""})
 

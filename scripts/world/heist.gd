@@ -150,5 +150,8 @@ static func turns_away(id: String) -> bool:
 
 func _prices() -> void:
 	var cost := int(rules().meal_dear) if dear() else int(rules().meal)
+	var society := get_tree().get_first_node_in_group("society") as Society
+	if society != null and society.count > 0:
+		cost = maxi(1, int(round(cost * society.player_price("comida", "bar"))))
 	if Needs.meal_cost != cost:
 		Needs.meal_cost = cost

@@ -87,7 +87,13 @@ func arrest() -> void:
 	var player := get_tree().get_first_node_in_group("player")
 	if player != null and str(player.get("mode")) == "driving" and player.has_method("force_exit"):
 		player.force_exit()
-	Economy.loss_on_arrest()
+	# Con el pueblo en marcha decide el juez; sin él, la multa de siempre.
+	var society := get_tree().get_first_node_in_group("society") as Society
+	var tried := society != null and story.active and not Director.sends_to_hospital() and society.court.takes_over()
+	if tried:
+		society.court.pending = true
+	else:
+		Economy.loss_on_arrest()
 	Wanted.set_level(0)
 	var note := GameData.t("arrested")
 	if Director.sends_to_hospital():
@@ -96,7 +102,7 @@ func arrest() -> void:
 	else:
 		_respawn("comisaria", GameData.num("player.respawn_health_ratio", 0.4))
 	EventBus.player_arrested.emit()
-	EventBus.toast_requested.emit(note)
+	EventBus.toast_requested.emit(GameData.t("arrested_court") if tried else note)
 	handling_down = false
 
 

@@ -5,7 +5,7 @@ extends CanvasLayer
 ## [tecla, qué hace, cuándo se enciende]
 const KEYS := [
 	["F", "Golpear (o clic)", "pelea"], ["E", "Hablar, usar, detener", "usar"], ["N", "Denunciar a alguien", "denuncia"], ["X", "Robar a quien tengas al lado", "robar"],
-	["V", "Qué hace cada vecino", ""], ["Mayús", "Correr", "pelea"], ["2", "Sacar la pistola", "tiros"],
+	["V", "Qué hace cada vecino", ""], ["B", "Solera por dentro", ""], ["Mayús", "Correr", "pelea"], ["2", "Sacar la pistola", "tiros"],
 	["G", "Pedir un taxi", ""], ["T", "Pedirle algo a HILO", ""], ["C", "Esconder esta ayuda", ""],
 ]
 

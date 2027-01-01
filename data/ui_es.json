@@ -32,6 +32,7 @@
   "no_save": "No hay ninguna partida guardada.",
   "died": "Has caído. Pierdes parte del dinero y despiertas en la clínica.",
   "arrested": "La Guardia de Solera te ha detenido. Pierdes parte del dinero.",
+  "arrested_court": "La Guardia de Solera te ha detenido. Te espera el juez.",
   "mission_ok": "Encargo cumplido.",
   "mission_fail": "Encargo fallido.",
   "witness_woman": "Una mujer lo ha visto. Grita y pide ayuda.",

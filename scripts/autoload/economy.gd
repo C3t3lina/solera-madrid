@@ -3,6 +3,8 @@ extends Node
 
 var balance: int = 0
 var ledger: Array = []
+## Cada movimiento, para quien lleve las cuentas del pueblo.
+signal moved(kind: String, amount: int, reason: String)
 
 func _ready() -> void:
 	reset()
@@ -69,3 +71,4 @@ func _record(kind: String, amount: int, reason: String) -> void:
 	ledger.append({"kind": kind, "amount": amount, "reason": reason, "balance": balance})
 	if ledger.size() > 200:
 		ledger.pop_front()
+	moved.emit(kind, amount, reason)

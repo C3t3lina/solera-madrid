@@ -1,0 +1,668 @@
+{
+  "version": 1,
+  "note": "La sociedad de Solera: familias, lazos, economía, ayuntamiento, juzgado y sucesos que salen solos. Todo es ficción. Las cifras van por día de juego y por persona.",
+  "population": 320,
+  "per_frame": 3,
+  "names": {
+    "woman": [
+      "Adela",
+      "Blanca",
+      "Celia",
+      "Elena",
+      "Fátima",
+      "Gloria",
+      "Irene",
+      "Julia",
+      "Lola",
+      "Manuela",
+      "Nieves",
+      "Rosa",
+      "Sara",
+      "Vera",
+      "Ana",
+      "Clara"
+    ],
+    "man": [
+      "Andrés",
+      "Benito",
+      "César",
+      "Diego",
+      "Esteban",
+      "Germán",
+      "Hugo",
+      "Jaime",
+      "Luis",
+      "Manuel",
+      "Nicolás",
+      "Ramón",
+      "Sergio",
+      "Víctor",
+      "Alonso",
+      "Quique"
+    ],
+    "woman_ma": [
+      "Amina",
+      "Khadija",
+      "Salma",
+      "Naima",
+      "Zineb",
+      "Houda",
+      "Latifa",
+      "Samira"
+    ],
+    "man_ma": [
+      "Hassan",
+      "Youssef",
+      "Karim",
+      "Driss",
+      "Omar",
+      "Rachid",
+      "Said",
+      "Mehdi"
+    ]
+  },
+  "surnames": [
+    "Ortega",
+    "Cifuentes",
+    "Barrio",
+    "Montalvo",
+    "Salcedo",
+    "Aranda",
+    "Pardo",
+    "Lozano",
+    "Carrasco",
+    "Robledo",
+    "Ibáñez",
+    "Peñalver",
+    "Cuenca",
+    "Maldonado",
+    "Arroyo",
+    "Villar",
+    "Quintana",
+    "Soler",
+    "Bermejo",
+    "Tejero",
+    "Valcárcel",
+    "Espinosa",
+    "Gallardo",
+    "Zamora",
+    "Pacheco",
+    "Olmedo",
+    "Rincón",
+    "Sandoval",
+    "Toledano",
+    "Ugarte",
+    "Vallejo",
+    "Yuste",
+    "Alcaraz",
+    "Benavides",
+    "Cordero",
+    "Delgado",
+    "Escudero",
+    "Fajardo",
+    "Guerrero",
+    "Herrero",
+    "Infante",
+    "Jurado",
+    "Lucena",
+    "Mejías",
+    "Navas",
+    "Ocaña",
+    "Palomo",
+    "Quirós",
+    "Rebollo",
+    "Sotelo",
+    "Tirado",
+    "Urbano",
+    "Velasco",
+    "Zurita",
+    "Almagro",
+    "Bravo",
+    "Cano",
+    "Duque",
+    "Feijoo",
+    "Galán",
+    "Hidalgo",
+    "Lara",
+    "Mora",
+    "Nieto",
+    "Oliva",
+    "Prado",
+    "Rey",
+    "Sáez",
+    "Trigo",
+    "Vera",
+    "Acosta",
+    "Bueno",
+    "Calvo",
+    "Expósito",
+    "Ferrer",
+    "Gil",
+    "Haro",
+    "Luque",
+    "Marín",
+    "Núñez"
+  ],
+  "surnames_ma": [
+    "Benali",
+    "El Amrani",
+    "Tazi",
+    "Chraibi",
+    "Bennani",
+    "Alaoui",
+    "Idrissi",
+    "Berrada",
+    "Lahlou",
+    "Sefrioui",
+    "Ouazzani",
+    "Kettani",
+    "Fassi",
+    "Guessous",
+    "Slaoui",
+    "Zniber"
+  ],
+  "family": {
+    "sizes": [
+      2,
+      3,
+      3,
+      4,
+      4,
+      5
+    ],
+    "married": 0.8,
+    "estranged": 0.12,
+    "bond": [
+      68,
+      95
+    ],
+    "cold": [
+      16,
+      36
+    ],
+    "friends": 3
+  },
+  "stages": [
+    [
+      15,
+      "enemistad"
+    ],
+    [
+      30,
+      "roce"
+    ],
+    [
+      58,
+      "trato"
+    ],
+    [
+      80,
+      "amistad"
+    ],
+    [
+      101,
+      "confianza"
+    ]
+  ],
+  "drift": {
+    "to": 45,
+    "per_day": 0.1,
+    "family_to": 72,
+    "grudge_per_day": 0.25
+  },
+  "economy": {
+    "wage": 36,
+    "pension": 26,
+    "dole": 14,
+    "retire_age": 70,
+    "tax": 0.15,
+    "vat": 0.15,
+    "tax_range": [
+      0.04,
+      0.3
+    ],
+    "tax_step": 0.02,
+    "start_money": [
+      40,
+      420
+    ],
+    "owner_money": [
+      500,
+      1400
+    ],
+    "reserve": 400,
+    "owner_cut": 0.5,
+    "upkeep": 0.1,
+    "close_after": 4,
+    "hire_over": 300,
+    "wage_step": 0.04,
+    "wage_range": [
+      26,
+      62
+    ],
+    "loan_tie": 60,
+    "loan_days": 4,
+    "arrears_evict": 6,
+    "start_till": 900,
+    "treasury": 2500,
+    "rich": 900,
+    "grow_over": 1500,
+    "hire_per_day": 3,
+    "basics": {
+      "comida": 11,
+      "alquiler": 4,
+      "tienda": 4,
+      "servicio": 7
+    },
+    "comfort": 150,
+    "spend_share": 0.08,
+    "spend_max": 60,
+    "loan_need": 30,
+    "raise_over": 1.8,
+    "hall_days": 3,
+    "max_debts": 2
+  },
+  "businesses": [
+    {
+      "id": "bar",
+      "name": "el bar de la plaza",
+      "kind": "comida",
+      "share": 0.06,
+      "shop": "bar"
+    },
+    {
+      "id": "churros",
+      "name": "la churrería",
+      "kind": "comida",
+      "share": 0.03
+    },
+    {
+      "id": "mercado",
+      "name": "el mercado",
+      "kind": "comida",
+      "share": 0.11
+    },
+    {
+      "id": "teteria",
+      "name": "la tetería del zoco",
+      "kind": "comida",
+      "share": 0.04
+    },
+    {
+      "id": "horno",
+      "name": "el horno de pan",
+      "kind": "comida",
+      "share": 0.06
+    },
+    {
+      "id": "enseres",
+      "name": "la tienda de enseres",
+      "kind": "tienda",
+      "share": 0.05,
+      "shop": "enseres"
+    },
+    {
+      "id": "libreria",
+      "name": "la librería",
+      "kind": "tienda",
+      "share": 0.03
+    },
+    {
+      "id": "relojeria",
+      "name": "la relojería",
+      "kind": "tienda",
+      "share": 0.02
+    },
+    {
+      "id": "alfar",
+      "name": "el alfar",
+      "kind": "tienda",
+      "share": 0.03
+    },
+    {
+      "id": "taller",
+      "name": "el taller",
+      "kind": "servicio",
+      "share": 0.07
+    },
+    {
+      "id": "taxis",
+      "name": "la parada de taxis",
+      "kind": "servicio",
+      "share": 0.05
+    },
+    {
+      "id": "obra",
+      "name": "la cuadrilla de obras",
+      "kind": "servicio",
+      "share": 0.09
+    },
+    {
+      "id": "olivar",
+      "name": "la almazara",
+      "kind": "servicio",
+      "share": 0.08
+    },
+    {
+      "id": "casas",
+      "name": "la casa de alquileres",
+      "kind": "alquiler",
+      "share": 0.03
+    },
+    {
+      "id": "ayuntamiento",
+      "name": "el Ayuntamiento",
+      "kind": "publico",
+      "share": 0.03
+    },
+    {
+      "id": "guardia",
+      "name": "la Guardia",
+      "kind": "publico",
+      "share": 0.04
+    },
+    {
+      "id": "juzgado",
+      "name": "el Juzgado",
+      "kind": "publico",
+      "share": 0.015
+    },
+    {
+      "id": "archivo",
+      "name": "el archivo",
+      "kind": "publico",
+      "share": 0.01,
+      "shop": "turno"
+    },
+    {
+      "id": "escuela",
+      "name": "la escuela",
+      "kind": "publico",
+      "share": 0.025
+    }
+  ],
+  "platforms": {
+    "impuestos": {
+      "says": "bajar los impuestos",
+      "tax": -0.04,
+      "dole": -3,
+      "guard": 0
+    },
+    "guardia": {
+      "says": "más Guardia en la calle",
+      "tax": 0.02,
+      "dole": 0,
+      "guard": 1
+    },
+    "ayudas": {
+      "says": "ayudas para quien no llega",
+      "tax": 0.04,
+      "dole": 6,
+      "guard": 0
+    }
+  },
+  "election_days": 10,
+  "campaign_days": 2,
+  "player": {
+    "spread": {
+      "family": 0.5,
+      "friend": 0.25,
+      "enemy": -0.15,
+      "min": 4,
+      "friend_tie": 75,
+      "enemy_tie": 20
+    },
+    "cold": 32,
+    "warm": 66,
+    "line_gap": 50,
+    "line_reach": 11,
+    "discount": 0.85,
+    "surcharge": 1.25,
+    "record_surcharge": 0.1,
+    "lend": 60,
+    "lend_regard": 14,
+    "mediate_regard": 55,
+    "cold_lines": [
+      "Lo que le hiciste a {el} no se olvida.",
+      "En mi casa ya no eres bien recibido.",
+      "Ni me mires. Sé lo que pasó con {el}."
+    ],
+    "warm_lines": [
+      "¡Gracias por lo de {el}! En casa se habla de ti.",
+      "Mi familia te aprecia, que lo sepas.",
+      "Si un día necesitas algo, pregunta por los {familia}."
+    ]
+  },
+  "court": {
+    "gravity": {
+      "agresion": 30,
+      "muerte": 100,
+      "robo": 40,
+      "disparo": 25,
+      "hurto": 20,
+      "mentira": 15,
+      "falta": 12
+    },
+    "names": {
+      "agresion": "agresión",
+      "muerte": "homicidio",
+      "robo": "robo",
+      "disparo": "disparos en la vía pública",
+      "hurto": "hurto",
+      "mentira": "denuncia falsa",
+      "falta": "desórdenes"
+    },
+    "fine_rate": 2.4,
+    "record_factor": 0.25,
+    "plea_discount": 0.65,
+    "lost_factor": 1.2,
+    "lawyer": 90,
+    "lawyer_help": 0.9,
+    "base_evidence": 0.6,
+    "jail_over": 100,
+    "jail_hours_per_point": 0.12,
+    "jail_hours_max": 48,
+    "work_per_hour": 20,
+    "work_hours_max": 10,
+    "work_regard": 2,
+    "victim_share": 0.3,
+    "days": {
+      "robo": 2,
+      "asesinato": 12
+    },
+    "repeat": 1.5,
+    "innocent_regard": -18,
+    "text": {
+      "open": "Juzgado de Solera. Preside {juez}.\nSe te acusa de {cargos}.\n{testigos}",
+      "none": "Nadie se ha presentado a declarar.",
+      "some": "Hay {n} personas dispuestas a declarar.",
+      "options": [
+        "Me declaro culpable.",
+        "Me defiendo yo.",
+        "Pago un abogado ({precio})."
+      ],
+      "against": "{yo} declara contra ti: dice que {hecho}.",
+      "victim": "{yo} cuenta lo que le hiciste a su familia.",
+      "favor": "{yo} dice que eres buena gente y que algo tuvo que pasar.",
+      "family": "Los {familia} han venido a dar la cara por ti.",
+      "guilty": "Culpable. Multa de {multa}.",
+      "jail": "Y {horas} horas de calabozo.",
+      "work": "No te llega para la multa: {horas} horas barriendo la plaza.",
+      "free": "Absuelto. No hay pruebas bastantes.",
+      "record": "Es tu condena número {n}. En el barrio ya lo saben.",
+      "npc": "{juez} condena a {yo} a {dias} días de calabozo por {delito}.",
+      "npc_soft": "La familia de {yo} ha hablado con {juez}: le rebaja la condena a {dias} días.",
+      "npc_out": "{yo} ha salido del calabozo y vuelve con los {familia}.",
+      "innocent": "Los {familia} saben que denunciaste a {yo} sin motivo."
+    }
+  },
+  "events": {
+    "per_hour": 0.55,
+    "cooldown_days": {
+      "boda": 1,
+      "huelga": 3,
+      "protesta": 3,
+      "loteria": 4,
+      "ola": 4,
+      "feudo": 2,
+      "colecta": 2,
+      "apertura": 2,
+      "muerte": 2,
+      "nacimiento": 1,
+      "desahucio": 2,
+      "paces_familias": 1,
+      "herencia": 2,
+      "ruptura": 1,
+      "noviazgo": 0,
+      "deuda": 1,
+      "enchufe": 1,
+      "racha": 1,
+      "familia_llega": 2,
+      "arrimo": 2,
+      "reforma": 2,
+      "paces_solas": 1,
+      "amplia": 3
+    },
+    "romance_tie": 78,
+    "wed_days": 3,
+    "wed_tie": 80,
+    "break_tie": 34,
+    "old_age": 74,
+    "lottery": [
+      400,
+      1200
+    ],
+    "strike_wage": 1.05,
+    "protest_tax": 0.2,
+    "protest_jobless": 0.24,
+    "wave_jobless": 0.2,
+    "feud_pairs": 1,
+    "text": {
+      "noviazgo": "{yo} y {el} están saliendo.",
+      "boda": "{yo} y {el} se han casado. Los {familia} y los {otra} ya son familia.",
+      "boda_paz": "La boda de {yo} y {el} ha acabado con la riña entre los {familia} y los {otra}.",
+      "ruptura": "{yo} y {el} lo han dejado. Las dos familias andan tirantes.",
+      "nacimiento": "Ha nacido una criatura en casa de los {familia}.",
+      "muerte": "Ha muerto {yo}, de los {familia}. El barrio lo siente.",
+      "herencia_mal": "{yo} y {el} han reñido por la herencia.",
+      "herencia": "{yo} ha heredado lo de {el}.",
+      "deuda": "{yo} le reclama a {el} lo que le prestó.",
+      "deuda_paga": "{yo} le ha devuelto a {el} lo que le debía.",
+      "prestamo": "{yo} le ha prestado dinero a {el}.",
+      "colecta": "El barrio ha hecho una colecta para los {familia}: {dinero}.",
+      "desahucio": "Los {familia} no han podido pagar y se han ido de Solera.",
+      "cierre": "Ha cerrado {negocio}. {n} personas se quedan sin trabajo.",
+      "apertura": "{yo} ha reabierto {negocio} y busca gente.",
+      "enchufe": "{yo} ha entrado a trabajar en {negocio}: conoce a {el}.",
+      "huelga": "Huelga en {negocio}: no llega el jornal.",
+      "huelga_gana": "{yo} ha subido el jornal en {negocio}. Se acabó la huelga.",
+      "huelga_pierde": "{yo} ha despedido a {el} por la huelga. No se lo perdonan.",
+      "protesta_tax": "Protesta ante el Ayuntamiento por los impuestos.",
+      "protesta_paro": "Protesta ante el Ayuntamiento: falta trabajo.",
+      "loteria": "A {yo} le ha tocado la lotería: {dinero}.",
+      "envidia": "{el} no lleva bien la suerte de {yo}.",
+      "ola": "Con tanta gente sin trabajo, dicen que hay quien ha empezado a robar.",
+      "reforma": "Dicen que un ratero ha encontrado trabajo y lo ha dejado.",
+      "feudo": "Los {familia} y los {otra} no se hablan.",
+      "paces_familias": "{yo} ha sentado a la mesa a los {familia} y a los {otra}. Han hecho las paces.",
+      "paces_tuyas": "Has puesto paz entre los {familia} y los {otra}.",
+      "campana": "Elecciones en {n} días: {yo} promete {a}; {el}, {b}.",
+      "eleccion": "{yo} gana la alcaldía con {votos} votos de {total}. Prometió {a}.",
+      "sube_tax": "El Ayuntamiento no llega: suben los impuestos.",
+      "baja_tax": "Las arcas van sobradas: bajan los impuestos.",
+      "llega": "Ha llegado al barrio {yo}, {parentesco} de {el}.",
+      "llega_solo": "Ha llegado al barrio {yo}.",
+      "luto": "Los {familia} están de luto por {yo}.",
+      "luto_tuyo": "Los {familia} saben quién mató a {yo}.",
+      "frio": "Los {familia} te han retirado el saludo.",
+      "calor": "Los {familia} hablan bien de ti.",
+      "racha_mala": "{yo} pasa una mala racha.",
+      "racha_buena": "{yo} anda de buenas: le ha salido todo.",
+      "familia_llega": "Se ha instalado en Solera la familia {familia}.",
+      "arrimo": "Los {familia} no llegan a fin de mes: se han juntado todos en una casa.",
+      "paces_solas": "Los {familia} y los {otra} vuelven a saludarse.",
+      "adelanto": "El alcalde ha perdido el apoyo del barrio: se adelantan las elecciones.",
+      "amplia": "{negocio} va bien y coge a más gente.",
+      "paces_dentro": "{yo} ha dado el primer paso: los {familia} y los {otra} hacen las paces."
+    },
+    "shouts": {
+      "huelga": [
+        "¡Sin jornal no hay faena!",
+        "¡Que pague lo que debe!"
+      ],
+      "protesta": [
+        "¡Así no se puede vivir!",
+        "¡Que baje el alcalde!",
+        "¡Trabajo para el barrio!"
+      ],
+      "boda": [
+        "¡Vivan los novios!",
+        "¡Que se besen!"
+      ],
+      "luto": [
+        "Era buena persona.",
+        "No somos nadie."
+      ]
+    },
+    "birth_after": 20,
+    "birth_gap": 30,
+    "public": [
+      "eleccion",
+      "campana",
+      "adelanto",
+      "sube_tax",
+      "baja_tax",
+      "protesta_tax",
+      "protesta_paro",
+      "cierre",
+      "apertura",
+      "huelga",
+      "ola",
+      "reforma",
+      "frio",
+      "calor",
+      "paces_tuyas",
+      "luto_tuyo",
+      "inocente"
+    ],
+    "notice_gap": 25,
+    "feud_days": 6
+  },
+  "talk": {
+    "family": "¿Cómo está la familia?",
+    "lend": "¿Andáis mal de dinero? Toma, {dinero}.",
+    "lend_reply": "No sé cómo agradecértelo. En casa lo van a saber.",
+    "feud": "¿Qué os pasa con los {otra}?",
+    "feud_yes": "Si hablas tú con ellos, a lo mejor escuchan. Yo ya no sé por dónde empezar... Venga. Diles que por mí, paz.",
+    "feud_no": "Cosas de familia. No te metas.",
+    "vote": "¿A quién vas a votar?",
+    "vote_reply": "A {yo}. Promete {a}.",
+    "vote_none": "Todavía no lo sé. Ninguno me convence.",
+    "lines": {
+      "luto": "Mal. Seguimos de luto por {yo}.",
+      "preso": "{yo} sigue en el calabozo. En casa no se habla de otra cosa.",
+      "deuda": "Apurados. Debemos dinero y no sé cómo vamos a pagar.",
+      "paro": "Regular. {yo} lleva días sin trabajo.",
+      "feudo": "Bien, salvo por los {otra}. Con esos, ni agua.",
+      "boda": "¡Contentos! {yo} se nos ha casado.",
+      "bien": "Bien, gracias. Cada uno con lo suyo, pero bien.",
+      "solo": "No tengo a nadie aquí. Pero voy conociendo gente."
+    }
+  },
+  "panel": {
+    "title": "Solera por dentro",
+    "hint": "B cierra · 1 y 2 apoyan a un candidato"
+  },
+  "mingle": {
+    "level": 80,
+    "apart": 62,
+    "family": 18,
+    "spark": 22,
+    "pull": 0.16,
+    "noise": 3,
+    "quarrel": 0.05,
+    "again": 0.4,
+    "max_links": 24
+  },
+  "sleep_hours": 8
+}

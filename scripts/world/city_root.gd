@@ -42,6 +42,11 @@ func _ready() -> void:
 	var crimes := Crimes.new()
 	crimes.name = "Crimes"
 	add_child(crimes)
+	var society := Society.new()
+	society.name = "Society"
+	add_child(society)
+	society.settle(town)
+	add_child(SocietyPanel.new())
 	var duty := Duty.new()
 	duty.name = "Duty"
 	add_child(duty)

@@ -10,6 +10,8 @@ var killer := ""
 var clues: Array[String] = []
 var known: Dictionary = {}
 var enabled := true
+## Alguien pasa por el juez. `innocent`: lo denunciaste tú y no era.
+signal judged(who: Resident, crime: String, innocent: bool, by_player: bool)
 ## Delito en marcha: {kind, who (Resident), body (Combatant), victim (Node3D), name, stage, left, loot, mine}
 var job: Dictionary = {}
 var evidence: Array[Dictionary] = []
@@ -548,6 +550,7 @@ func _caught(who: Resident, body: Combatant, by_player: bool) -> void:
 	get_tree().create_timer(9.0, false).timeout.connect(func() -> void:
 		if is_instance_valid(body):
 			body.queue_free())
+	judged.emit(who, crime, false, by_player)
 	_replace(who)
 
 
@@ -732,6 +735,7 @@ func false_report(who: Resident, discovered: bool) -> void:
 		town().witness("mentira", who.body.global_position)
 		return
 	_tell(_text("wrong", who.name))
+	judged.emit(who, "robo", true, true)
 	GameFlow.story.feel("culpa")
 	GameFlow.story.remember("Denuncié a %s, y no había hecho nada." % who.name)
 	if not who.indoors:

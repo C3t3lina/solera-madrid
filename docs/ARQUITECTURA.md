@@ -386,3 +386,25 @@ Todo se ajusta en `data/street_life.json`: frases, tiempos, distancias y tráfic
 - El tráfico frena en las esquinas, guarda distancia y, si se atasca lejos del jugador, vuelve a su recorrido.
 
 **Añadir una conversación**: una lista de frases en `talks`, dentro de su tema. Se alternan entre los dos.
+
+## La sociedad por dentro
+
+`Society` (`scripts/world/society.gd`, grupo `society`) lleva a todo el pueblo: unas 320 personas con familia, lazos, dinero y trabajo. Solo los vecinos de `Neighbors` tienen cuerpo; el resto vive en tablas (`Packed*Array`) y no cuesta nada dibujarlo. Todo sale de `data/society.json`.
+
+- **Quién es quién.** La persona `c` es un número. `seat[i]` dice qué persona ocupa el cuerpo del vecino `i`; `slot[c]`, qué cuerpo tiene (o -1). `resident(c)` y `citizen(vecino)` pasan de uno a otro.
+- **Familias.** `families` guarda apellido, miembros, deudas (`arrears`), luto, riñas con otras casas (`grudge`) y lo que piensan de ti (`standing`, `told`). `kin(a, b)` da el parentesco.
+- **Lazos.** Entre dos vecinos con cuerpo manda `Resident.bonds`, como siempre. Si uno no tiene cuerpo, el lazo va en `ties`. `tie`, `set_tie` y `shift` sirven para los dos casos. `stage()` pone nombre a la etapa y `history` recuerda lo último que pasó entre dos.
+- **El tiempo.** `tick()` atiende a tres personas por fotograma. Cada hora de juego vivida llama a `hourly()` y cada 24, a `new_day()`. Dormir cuenta como una noche (`sleep()`). Los saltos de reloj (HILO, pruebas) no cuentan.
+- **Dinero.** En `new_day()` cada cual cobra (jornal, pensión o ayuda), paga lo básico (`economy.basics`) y, si le sobra, gasta más. El dinero va a las cajas de `businesses` y, por impuestos, a `hall.treasury`. Un negocio en rojo baja el jornal y acaba cerrando; quien no llega pide prestado a quien más le quiere (`debts`).
+- **Ayuntamiento.** `hall` guarda alcaldía, juez, impuestos, ayudas y elecciones. El programa ganador (`platforms`) fija impuestos y ayudas.
+- **Lo que haces tú.** `_attend()` mira si ha cambiado la opinión de un vecino y `spread()` lo reparte: su casa, sus amigos y, al revés, sus enemigos. Si una casa cruza `player.cold` o `player.warm`, te lo dicen por la calle y `player_price()` te cobra más o menos en el negocio de esa familia.
+- **Gente que se va y que llega.** `Neighbors.replace()` avisa con `leaving` y `moved_in`. Quien ocupa el cuerpo es alguien del pueblo que ya tenía familia y lazos (`embody`).
+- **Guardar.** `export_state()` va en la partida (`society`). Una partida de otro tamaño de pueblo se ignora.
+
+`Happenings` (`scripts/world/happenings.gd`) hace que pasen cosas sin guion. Cada hora junta lo que podría pasar ahora (`[peso, clase, función]`), quita lo que está en pausa (`cooldown_days`) y sortea una: noviazgos, bodas, rupturas, nacimientos, muertes y herencias, deudas, colectas, desahucios, cierres y aperturas, huelgas, protestas, elecciones, lotería y riñas entre familias. **Añadir un suceso**: una función que lo ejecute, una línea en el `_algo(options)` que toque, su frase en `events.text` y su pausa en `cooldown_days`. Con la misma semilla pasa siempre lo mismo; las pruebas dependen de eso, así que dentro se usa `s.rng` y nunca `randf()` ni `pick_random()`.
+
+`Court` (`scripts/world/court.gd`) es el Juzgado. `charge()` apunta lo que te ven hacer (llega por `Neighbors.witnessed`) y `crime()` lo que apunta la Guardia. Al detenerte, `GameFlow.arrest()` deja `pending` y el juicio se abre cuando se puede hablar. `testimony()` decide qué dice cada testigo según lo que piense de ti; `verdict()` calcula la sentencia y `apply()` la cumple: multa, trabajos si no llega el dinero y calabozo, con el mundo avanzando mientras tanto. A los vecinos los juzga `try_citizen()` cuando `Crimes` emite `judged`.
+
+`SocietyPanel` (tecla B) enseña el estado del pueblo, las casas del barrio y la crónica. Con 1 y 2 se apoya a un candidato en campaña.
+
+Pruebas: `tests/test_society.gd`. Capturas: `tools/capture_fase32.tscn -- <carpeta> bajo panel,juicio`.

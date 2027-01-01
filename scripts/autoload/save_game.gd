@@ -35,6 +35,7 @@ func collect() -> Dictionary:
 		"crimes": _crimes().export_state() if _crimes() != null else {},
 		"neighbors": _town().export_state() if _town() != null else {},
 		"souk": _souk().export_state() if _souk() != null else {},
+		"society": _society().export_state() if _society() != null else {},
 	}
 
 
@@ -92,6 +93,10 @@ func _crimes() -> Crimes:
 
 func _town() -> Neighbors:
 	return get_tree().get_first_node_in_group("neighbors") as Neighbors if is_inside_tree() else null
+
+
+func _society() -> Society:
+	return get_tree().get_first_node_in_group("society") as Society if is_inside_tree() else null
 
 
 func _souk() -> Souk:
@@ -155,6 +160,9 @@ func apply_data(data: Dictionary) -> void:
 	var souk = data.get("souk", {})
 	if _souk() != null and typeof(souk) == TYPE_DICTIONARY:
 		_souk().import_state(souk)
+	var society = data.get("society", {})
+	if _society() != null and typeof(society) == TYPE_DICTIONARY:
+		_society().import_state(society)
 	var crimes = data.get("crimes", {})
 	if _crimes() != null and typeof(crimes) == TYPE_DICTIONARY:
 		_crimes().import_state(crimes)
