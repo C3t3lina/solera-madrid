@@ -1,0 +1,47 @@
+{
+  "note": "El zoco. 'ask' es el precio de salida; 'floor', la parte de ese precio por debajo de la cual no vende; 'patience', cuántas ofertas bajas aguanta; 'calls', si te llama cuando te vas. {precio} y {oferta} se rellenan solos.",
+  "reach": 2.6,
+  "stalls": [
+    {"id": "especias", "seller": "Si Brahim", "model": "rb_male_adult_13", "item": "Tarros de especias", "ask": 40, "floor": 0.5, "patience": 2, "calls": true, "at": [-91, 256], "face": 1,
+      "hello": "¡Salam! Comino, pimentón, ras el hanut. Veintitantas especias y ninguna te la digo entera. Para ti, {precio}.",
+      "note": "«Bshhal» es «cuánto cuesta»."},
+    {"id": "alfombra", "seller": "Lalla Zineb", "model": "rb_female_adult_05", "item": "Alfombra bereber", "ask": 160, "floor": 0.55, "patience": 3, "calls": true, "at": [-91, 263], "face": 1,
+      "hello": "Tócala, tócala. Esta la hizo mi tía en un invierno entero. {precio}, y sale perdiendo mi tía.",
+      "note": "«Ghali» es «caro». «Bezzaf», «mucho»."},
+    {"id": "tajin", "seller": "Rachid", "model": "rb_male_adult_05", "item": "Tajín vidriado", "ask": 45, "floor": 0.6, "patience": 1, "calls": false, "at": [-91, 270], "face": 1,
+      "hello": "Barro de Safi, de verdad. Yo no regateo mucho, te aviso. {precio}.",
+      "note": "«Mezyan» es «bueno»."},
+    {"id": "farol", "seller": "Hamid", "model": "rb_male_adult_02", "item": "Farol calado", "ask": 90, "floor": 0.5, "patience": 2, "calls": true, "at": [-69, 256], "face": -1,
+      "hello": "Lo enciendes y te llena el techo de estrellas. Cada agujero, a martillo. {precio}.",
+      "note": "«Daba» es «ahora»."},
+    {"id": "babuchas", "seller": "Lalla Nadia", "model": "rb_female_adult_13", "item": "Babuchas de cuero", "ask": 35, "floor": 0.55, "patience": 2, "calls": true, "at": [-69, 263], "face": -1,
+      "hello": "Cuero de Fez. Huelen un poco la primera semana; luego hueles tú a ellas. {precio}.",
+      "note": "«Shukran» es «gracias»."}
+  ],
+  "text": {
+    "buy": "Trato hecho: {precio}.",
+    "offer": "Te doy {oferta}.",
+    "leave": "Ghali bezzaf. Me voy.",
+    "counter": ["¿{oferta}? ¡Con eso no pago ni el toldo! Venga, {precio}.", "Me miras con buena cara. {precio}, y no se lo cuentes a nadie.", "{precio}. Y porque eres el primero de hoy."],
+    "accept": "{oferta}… Safi, safi. Llévatelo antes de que me arrepienta.",
+    "sold": "Bssaha. Que lo disfrutes con salud.",
+    "call": "¡Aji, aji! Ven, hombre, no te vayas así. {precio}, última palabra.",
+    "tired": "No, amigo. Hoy no nos entendemos. Vuelve mañana.",
+    "bye": "Bslama. Ya sabes dónde estoy.",
+    "short": "Con lo que llevas encima no llegas, amigo. Te lo guardo.",
+    "closed": "{quien} no quiere hablar de precios hasta mañana.",
+    "have": "{quien}: ¿Otra vez por aquí? Cuida bien lo que te llevaste.",
+    "home": "{objeto} ya está en tu piso. Has pagado {precio} de {salida}."
+  },
+  "riad": {
+    "price": 15,
+    "ask": "Khadija: siéntate, que esto no corre prisa. ¿Qué te pongo?",
+    "tea": "Un té, por favor.",
+    "rest": "Quiero descansar un rato ({precio}).",
+    "no": "Solo venía a verlo.",
+    "tea_done": "Té con hierbabuena y agua de azahar. Invita la casa.",
+    "tea_again": "Khadija: otro té y no duermes. Mañana más.",
+    "rest_done": "Te tumbas junto a la fuente. Cuando abres los ojos, estás como nuevo.",
+    "rest_short": "Khadija: ya me lo pagarás. Hoy te sientas y punto."
+  }
+}

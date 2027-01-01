@@ -327,6 +327,13 @@ Las mallas son diseño propio y salen de `tools/make_vehicles.py` (numpy y Pillo
 - Dónde crece lo dice `assets/textures/ground/prado.png`. Si cambia el trazado de la ciudad, hay que rehacerlo: `godot --headless --path . -s tools/bake_ground_mask.gd`.
 - Las lomas son decorado: el suelo que se pisa acaba en el borde del mapa.
 
+## Zoco y riad
+
+- `scripts/world/souk.gd` lleva el regateo, el té de Khadija y lo comprado. Textos, precios y carácter de cada vendedor, en `data/souk.json`.
+- Las reglas (`deal`, `next_offer`, `offer`, `leave`) son funciones sin escena. El precio mínimo cambia un poco cada día.
+- Si agotas la paciencia de un vendedor, no te atiende hasta el día siguiente. Lo comprado se guarda en la partida y aparece en el piso.
+- El riad (`morocco_kit.gd::_riad`) es parte de la ciudad: no hay pantalla de carga. Una rampa invisible bajo los peldaños lleva a la azotea.
+
 ## Golpes
 
 - `SoleraCar._integrate_forces()` mira si el vehículo pierde velocidad de golpe con algo tocando la carrocería y llama a `take_hit()`. Rozar a una persona o los bajos no cuenta.

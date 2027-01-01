@@ -34,6 +34,7 @@ func collect() -> Dictionary:
 		"career": GameFlow.career.export_state(),
 		"crimes": _crimes().export_state() if _crimes() != null else {},
 		"neighbors": _town().export_state() if _town() != null else {},
+		"souk": _souk().export_state() if _souk() != null else {},
 	}
 
 
@@ -93,6 +94,10 @@ func _town() -> Neighbors:
 	return get_tree().get_first_node_in_group("neighbors") as Neighbors if is_inside_tree() else null
 
 
+func _souk() -> Souk:
+	return get_tree().get_first_node_in_group("souk") as Souk if is_inside_tree() else null
+
+
 ## La más reciente de las dos, o vacío si no hay ninguna.
 func latest() -> String:
 	var best := ""
@@ -147,6 +152,9 @@ func apply_data(data: Dictionary) -> void:
 	var town = data.get("neighbors", {})
 	if _town() != null and typeof(town) == TYPE_DICTIONARY:
 		_town().import_state(town)
+	var souk = data.get("souk", {})
+	if _souk() != null and typeof(souk) == TYPE_DICTIONARY:
+		_souk().import_state(souk)
 	var crimes = data.get("crimes", {})
 	if _crimes() != null and typeof(crimes) == TYPE_DICTIONARY:
 		_crimes().import_state(crimes)

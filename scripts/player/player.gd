@@ -441,6 +441,9 @@ func interact_hint() -> String:
 				return "E  Lámpara"
 			"aseo":
 				return "E  Lavabo"
+	var souk := get_tree().get_first_node_in_group("souk") as Souk
+	if souk != null and souk.hint(global_position) != "":
+		return souk.hint(global_position)
 	if _near_marker("bar", 3.4):
 		return "E  Bar"
 	if _near_marker("churros", 3.0):
@@ -663,6 +666,9 @@ func _try_needs() -> bool:
 	var piece := _nearest_home_use(2.15)
 	if piece != null:
 		return _use_home(str(piece.get_meta("accion", "")))
+	var souk := get_tree().get_first_node_in_group("souk") as Souk
+	if souk != null and souk.use(global_position):
+		return true
 	if _near_marker("churros", 3.0):
 		if Needs.eat():
 			EventBus.toast_requested.emit("Chocolate con churros. Te cambia la cara.")

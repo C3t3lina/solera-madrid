@@ -57,7 +57,7 @@ static func closed(city: Dictionary) -> Array:
 		out.append([hub, hub + Vector2(0.01, 0.0), float(ring.outer) + 5.0])
 	# El zoco y la calle azul están empedrados de lado a lado.
 	for spot: Dictionary in city.get("landmarks", []):
-		var paved: Array = {"zoco": [30.0, -13.0, 13.0], "chauen": [26.0, -4.0, 38.0]}.get(str(spot.kind), [])
+		var paved: Array = {"zoco": [30.0, -13.0, 13.0], "chauen": [26.0, -4.0, 38.0], "riad": [16.0, -8.0, 8.0]}.get(str(spot.kind), [])
 		if not paved.is_empty():
 			out.append([Rect2(spot.position[0] - paved[0] * 0.5, spot.position[2] + paved[1], paved[0], paved[2] - paved[1])])
 	for key: String in ["park", "plaza"]:
@@ -291,7 +291,7 @@ func _solid(poses: Array[Transform3D], at: Vector3) -> void:
 
 
 ## Mata redonda de ramilletes: `wide` y `tall` en metros.
-func _bush(sprigs: int, wide: float, tall: float, leaf: float) -> ArrayMesh:
+static func _bush(sprigs: int, wide: float, tall: float, leaf: float) -> ArrayMesh:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = sprigs
 	var st := SurfaceTool.new()
