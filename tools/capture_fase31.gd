@@ -11,9 +11,13 @@ const VIEWS := {
 	"calle": [12.0, Vector3(-9.5, 1.6, 5.2), Vector3(4.0, 0.5, -0.5), 40.0],
 	"trasera": [17.2, Vector3(-3.4, 1.4, -5.6), Vector3(-5.6, 0.7, 0.0), 42.0],
 	"noche": [22.0, Vector3(-9.9, 1.35, 5.2), Vector3(-5.0, 0.62, 0.0), 46.0],
-	"gente": [10.5, Vector3(0.0, 1.55, 9.6), Vector3(0.0, 0.95, 4.6), 42.0],
-	"cerca": [10.5, Vector3(-1.1, 1.62, 6.7), Vector3(-1.1, 1.56, 4.6), 24.0],
-	"cerca2": [10.5, Vector3(1.5, 1.62, 6.7), Vector3(1.5, 1.56, 4.6), 24.0],
+	"gente": [15.5, Vector3(0.0, 1.55, 9.6), Vector3(0.0, 0.95, 4.6), 42.0],
+	"acera": [10.5, Vector3(0.0, 1.5, -0.2), Vector3(0.0, 0.95, 4.6), 42.0],
+	"charla": [10.5, Vector3(1.6, 1.55, 1.9), Vector3(1.9, 1.25, 4.6), 36.0],
+	"movil": [10.5, Vector3(-0.85, 1.5, 2.7), Vector3(-0.55, 1.3, 4.6), 36.0],
+	"retrato": [10.5, Vector3(0.3, 1.62, 3.5), Vector3(0.36, 1.58, 4.6), 24.0],
+	"cerca": [15.5, Vector3(-1.1, 1.62, 6.7), Vector3(-1.1, 1.56, 4.6), 24.0],
+	"cerca2": [15.5, Vector3(1.5, 1.62, 6.7), Vector3(1.5, 1.56, 4.6), 24.0],
 }
 
 
@@ -34,7 +38,7 @@ func _ready() -> void:
 		m.box(Vector3(-25 + i * 10, 0, -7.0), Vector3(9.9, 9.0 + (i % 3) * 2.0, 2.0), Surface.make(["ladrillo", "revoco", "sillar"][i % 3], [Color(0.55, 0.26, 0.17), Color(0.82, 0.7, 0.48), Color(0.62, 0.58, 0.5)][i % 3]))
 	m.commit(self)
 	var wanted: PackedStringArray = args[2].split(",")
-	if Array(wanted).any(func(id: String) -> bool: return not id in ["gente", "cerca", "cerca2"]):
+	if Array(wanted).any(func(id: String) -> bool: return not id in ["gente", "cerca", "cerca2", "acera", "charla", "movil", "retrato"]):
 		for i in CARS.size():
 			_car(CARS[i], Vector3(-6.0 + i * 2.9, 0, 0))
 	if Array(wanted).any(func(id: String) -> bool: return id in ["gente", "cerca", "cerca2"]):
@@ -42,6 +46,8 @@ func _ready() -> void:
 			var body := Humanoid.build({"model": PEOPLE[i]}, 1.65 if PEOPLE[i].contains("female") else 1.77) as NpcRealistic
 			body.position = Vector3((i - 3.5) * 0.72, 0, 4.6)
 			add_child(body)
+	if Array(wanted).any(func(id: String) -> bool: return id in ["acera", "charla", "movil", "retrato"]):
+		await _sidewalk()
 	var camera := Camera3D.new()
 	add_child(camera)
 	camera.make_current()
@@ -60,6 +66,26 @@ func _ready() -> void:
 		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [args[0], id])
 		print("captura ", id)
 	get_tree().quit()
+
+
+## Ocho personas con solo cinco modelos: charlan, esperan, miran el móvil o toman un café.
+func _sidewalk() -> void:
+	# Al otro lado, para que el sol les dé de cara.
+	var m := Mason.new()
+	for i in 4:
+		m.box(Vector3(-15 + i * 10, 0, 11.0), Vector3(9.9, 9.0, 2.0), Surface.make(["revoco", "ladrillo", "revoco", "sillar"][i], [Color(0.82, 0.7, 0.48), Color(0.55, 0.26, 0.17), Color(0.75, 0.5, 0.36), Color(0.62, 0.58, 0.5)][i]))
+	m.commit(self)
+	var people := [["rb_male_adult_05", -2.35, 0.7, "Talk"], ["rb_female_adult_15", -1.45, -0.7, "Listen"], ["rb_female_adult_13", -0.36, 0.1, ""], ["rb_male_adult_13", 0.3, 0.25, "Phone"], ["rb_female_adult_14", 0.95, -0.2, "Drink"], ["rb_male_adult_13", 1.7, -0.3, "GestureC"], ["rb_female_adult_15", 2.35, -0.1, "Phone"], ["rb_male_adult_05", -3.1, 0.2, "Phone"]]
+	for i in people.size():
+		var one: Array = people[i]
+		var body := Humanoid.build({"model": one[0]}, 1.65 if str(one[0]).contains("female") else 1.77) as NpcRealistic
+		body.position = Vector3(-float(one[1]), 0, 4.6)
+		body.rotation.y = PI + float(one[2])
+		add_child(body)
+		body.vary(i * 77 + 5)
+		await get_tree().process_frame
+		if one[3] != "":
+			body.enter(one[3])
 
 
 func _car(one: Array, at: Vector3) -> void:

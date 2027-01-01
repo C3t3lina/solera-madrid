@@ -248,6 +248,29 @@ func _cast(tree: SceneTree, out: Array) -> void:
 	_check(out, "cara_a_doble_resolucion", face == "2048", face)
 	_check(out, "rizos_con_volumen", layers == 12, str(layers))
 	gazer.free()
+	# Quien espera saca el móvil o un café, y lo guarda al echar a andar.
+	for one: Array in [["rb_male_adult_13", "Phone"], ["rb_female_adult_14", "Drink"]]:
+		var idler := Humanoid.build({"model": one[0]}, 1.7) as NpcRealistic
+		tree.root.add_child(idler)
+		idler.vary(7)
+		await _frames(tree, 2)
+		idler.enter(one[1])
+		for _i in 10:
+			idler._process(0.1)
+		var bones := idler.skeleton()
+		var held := bones.get_node_or_null("HandProp") as HandProp
+		var gap := INF
+		if held != null:
+			held.on_skeleton_update()
+			var index := bones.find_bone(str((BoneMaps.detect(bones)).hand_r))
+			gap = (held.get_child(0) as Node3D).global_position.distance_to(bones.global_transform * bones.get_bone_global_pose(index).origin)
+		_check(out, "lleva_en_la_mano_" + str(one[1]), gap < 0.2, str(gap))
+		idler.locomote(1.3)
+		for _i in 10:
+			idler._process(0.1)
+		await _frames(tree, 2)
+		_check(out, "lo_guarda_al_andar_" + str(one[1]), idler.state == "Move" and bones.get_node_or_null("HandProp") == null, idler.state)
+		idler.free()
 	_check(out, "cada_cual_con_su_reposo", idles.size() >= 8, str(idles.size()))
 	_check(out, "los_pies_no_patinan", slides.is_empty(), str(slides))
 	for id: String in ["rb_medical_female_03", "valid_black_f_2"]:

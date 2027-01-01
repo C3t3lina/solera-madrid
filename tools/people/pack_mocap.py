@@ -2,6 +2,7 @@
 """Empaqueta movimientos capturados de Microsoft Rocketbox (MIT) para que los hornee AnimationBaker.
 
 Uso: python3 tools/people/pack_mocap.py <carpeta con los clips en .glb> <hombre.glb> <mujer.glb> assets/models/characters/mocap/rocketbox.bin
+Para añadir clips a los que ya hay, sin volver a convertirlos todos: pack_mocap.py <carpeta> --sumar assets/models/characters/mocap/rocketbox.bin
 Los clips salen de Assets/Animations del repositorio de Rocketbox, convertidos con FBX2glTF; los dos cuerpos dan la pose de reposo.
 De los reposos y charlas largas se elige el tramo que mejor cierra el bucle. En los que andan se quita el avance, se anota su
 velocidad y se empieza siempre por el mismo pie, para que al mezclar dos ritmos las piernas no se crucen.
@@ -80,20 +81,25 @@ def blend(a, b, w):
 
 
 def main():
-    folder, man, woman, out = sys.argv[1:5]
-    head = {"bones": NAMES, "rest": {}, "clips": {}}
-    for key, path in (("m", man), ("f", woman)):
-        R, P = world(*read(path))
-        head["rest"][key] = [[round(float(x), 6) for x in (*P[0, i], *R[0, i])] for i in range(len(NAMES))]
-    data = b""
+    folder = sys.argv[1]; out = sys.argv[-1]
+    if sys.argv[2] == "--sumar":
+        old = open(out, "rb").read()
+        size = struct.unpack("<I", old[:4])[0]
+        head = json.loads(old[4:4 + size]); data = old[4 + size:]
+        assert head["bones"] == NAMES
+    else:
+        head = {"bones": NAMES, "rest": {}, "clips": {}}; data = b""
+        for key, path in (("m", sys.argv[2]), ("f", sys.argv[3])):
+            R, P = world(*read(path))
+            head["rest"][key] = [[round(float(x), 6) for x in (*P[0, i], *R[0, i])] for i in range(len(NAMES))]
     for path in sorted(glob.glob(folder + "/*.glb")):
         name = os.path.basename(path)[:-4]
-        if "__" in name: continue
+        if "__" in name or name in head["clips"]: continue
         doc, blob = read(path)
         clip = doc["animations"][0]
         total = max(values(doc, blob, clip["samplers"][c["sampler"]]["input"])[-1, 0] for c in clip["channels"])
         moving = "walk" in name or "run" in name
-        gesture = any(w in name for w in ("look", "scratch", "touch", "shake"))
+        gesture = any(w in name for w in ("look", "scratch", "touch", "shake", "yawn", "stretch", "dust", "cough", "roll", "move_leg", "laugh", "shrug", "thoughtful"))
         fps = 30 if moving else 15
         frames = int(round(total * fps))
         R, P = world(doc, blob, np.linspace(0, total, frames + 1))

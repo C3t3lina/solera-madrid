@@ -14,7 +14,7 @@ uniform float roughness : hint_range(0.0, 1.0) = 0.58;
 
 group_uniforms Dispersion;
 uniform float sss_strength : hint_range(0.0, 1.0) = 0.6;
-uniform vec3 scatter_color : source_color = vec3(1.0, 0.42, 0.28);
+uniform vec3 scatter_color : source_color = vec3(1.0, 0.64, 0.5);
 uniform float translucency : hint_range(0.0, 1.0) = 0.25;
 
 // 1 = la textura mezcla piel, pelo y ropa: la piel se reconoce por su tono.
@@ -22,6 +22,7 @@ uniform float auto_mask : hint_range(0.0, 1.0) = 0.0;
 uniform float cloth_roughness : hint_range(0.0, 1.0) = 0.85;
 varying float skin;
 varying float fuzz;
+varying float depth;
 
 group_uniforms Ojos;
 // 0 = piel, 1 = ojo: superficie húmeda, brillo pequeño e intenso y sin dispersión.
@@ -29,6 +30,9 @@ uniform float eye_mode : hint_range(0.0, 1.0) = 0.0;
 // Centro y radio del ojo dentro de la textura de la cabeza. Radio cero: no hay.
 uniform vec3 eye_spot = vec3(0.0);
 varying float eye;
+
+// Cada persona: claridad de la ropa, giro de su color, moreno de la piel y viveza de la ropa.
+instance uniform vec4 person = vec4(1.0, 0.0, 0.0, 1.0);
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -47,6 +51,13 @@ float grain(vec2 uv, float is_skin) {
 	vec2 thread = uv * 900.0;
 	float weave = 0.5 + 0.25 * (sin(thread.x * 2.0) * sin(thread.y) + sin(thread.y * 2.0) * sin(thread.x));
 	return mix(weave, pores, is_skin);
+}
+
+// Gira el color alrededor del gris sin cambiar lo claro u oscuro que es.
+vec3 turn_hue(vec3 color, float angle) {
+	vec3 axis = vec3(0.57735);
+	float c = cos(angle);
+	return max(color * c + cross(axis, color) * sin(angle) + axis * dot(axis, color) * (1.0 - c), vec3(0.0));
 }
 
 void fragment() {
@@ -73,6 +84,15 @@ void fragment() {
 	skin = mix(1.0, tone, auto_mask) * (1.0 - eye);
 	float close = (1.0 - smoothstep(1.2, 4.5, length(VERTEX))) * (1.0 - eye);
 	float fine = close > 0.01 ? grain(UV, skin) : 0.5;
+	// Solo se cambia lo que es claramente ropa: el pelo y la piel pintados en la misma textura se respetan.
+	float dress = (1.0 - skin) * (1.0 - eye) * auto_mask * (1.0 - smoothstep(0.0, 0.001, eye_spot.z));
+	vec3 dyed = turn_hue(base.rgb, person.y);
+	dyed = max(mix(vec3(dot(dyed, vec3(0.3, 0.59, 0.11))), dyed, person.w), vec3(0.0)) * person.x;
+	base.rgb = mix(base.rgb, dyed, dress);
+	// La sangre no se reparte por igual: unas zonas de la cara van algo más rojas que otras.
+	float blood = value(UV * 9.0 + 3.7) * 0.6 + value(UV * 23.0) * 0.4 - 0.5;
+	base.rgb *= mix(vec3(1.0), vec3(1.0 + blood * 0.04, 1.0 - blood * 0.05, 1.0 - blood * 0.05), skin * step(0.001, eye_spot.z));
+	base.rgb *= mix(vec3(1.0), vec3(0.84, 0.74, 0.65), person.z * skin);
 	ALBEDO = base.rgb * mix(1.0, 0.93 + fine * 0.14, close);
 	// Pliegues y poros anchos oscurecen un poco: se leen en el propio relieve.
 	vec3 bump = texture(normal_tex, UV).xyz;
@@ -83,11 +103,18 @@ void fragment() {
 	float oily = roughness - 0.1 * smoothstep(0.35, 0.8, high) * skin + (fine - 0.5) * 0.22 * close;
 	float rough = mix(cloth_roughness, oily, skin) * dot(texture(roughness_tex, UV), roughness_channel);
 	ROUGHNESS = mix(clamp(rough, 0.08, 1.0), 0.09, eye);
+	if (close > 0.01) {
+		// Los poros y el hilo también tienen relieve: la luz rasante los descubre.
+		vec2 push = vec2(grain(UV + vec2(0.0005, 0.0), skin), grain(UV + vec2(0.0, 0.0005), skin)) - fine;
+		bump.xy = clamp(bump.xy - push * mix(0.16, 0.2, skin) * close, 0.0, 1.0);
+	}
 	NORMAL_MAP = bump;
 	NORMAL_MAP_DEPTH = normal_strength * (1.0 - eye);
 	METALLIC = 0.0;
 	SPECULAR = mix(mix(0.3, 0.42, skin), 0.75, eye);
 	// Pelusa del tejido: un borde suave que separa la ropa del fondo.
+	// En la cara, barba y sombras del párpado también son piel: si dispersaran menos, la penumbra haría manchas.
+	depth = max(skin, 0.85 * step(0.001, eye_spot.z));
 	fuzz = (1.0 - skin) * (1.0 - eye);
 }
 
@@ -100,10 +127,11 @@ float lobe(float ndh, float alpha) {
 void light() {
 	float ndl = dot(NORMAL, LIGHT);
 	float lit = clamp(ndl, 0.0, 1.0);
-	float soft = sss_strength * (1.0 - eye) * skin;
+	float soft = sss_strength * (1.0 - eye) * depth;
 
 	// Penumbra más ancha en rojo que en azul. Dividir por (1 + w)² conserva la energía.
-	vec3 w = scatter_color * soft * 0.55;
+	// Con más diferencia entre canales, el borde de la sombra salía rojo sangre a pleno sol.
+	vec3 w = scatter_color * soft * 0.45;
 	vec3 diffuse = clamp((vec3(ndl) + w) / ((1.0 + w) * (1.0 + w)), 0.0, 1.0);
 
 	// Contraluz en orejas, nariz y dedos.

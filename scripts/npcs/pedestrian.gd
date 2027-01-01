@@ -47,6 +47,10 @@ func _ready() -> void:
 	var body := _person()
 	add_child(body)
 	Humanoid.play_locomotion(body, 0.0, false)
+	if rig() != null:
+		if not has_meta("resident"):
+			rig().vary(randi())
+		rig().habits.assign([["Phone"], ["Phone"], ["Drink"], []].pick_random())
 	if not EventBus.gunshot.is_connected(_on_gunshot):
 		EventBus.gunshot.connect(_on_gunshot)
 	set_meta("solera_ready", true)
@@ -113,7 +117,7 @@ func disengage() -> void:
 	_way = PackedVector3Array()
 	facing = Vector3.INF
 	_last_step = {}
-	if rig() != null and rig().state in ["Talk", "Sit", "Attend"]:
+	if rig() != null and rig().state in ["Talk", "Listen", "Phone", "Drink", "Sit", "Attend"]:
 		rig().release()
 
 

@@ -157,6 +157,7 @@ func _speak(group: Dictionary) -> bool:
 	if speaker.call("rig") != null:
 		(speaker.call("rig") as NpcRealistic).enter("Talk")
 	if listener.call("rig") != null:
+		(listener.call("rig") as NpcRealistic).enter("Listen")
 		(listener.call("rig") as NpcRealistic).attention.notice("talk", speaker.global_position + Vector3.UP * 1.6, 2.0, INF)
 	group.bubble = _bubble(speaker, str(group.lines[group.turn]))
 	return true
@@ -193,7 +194,7 @@ func _hush(group: Dictionary) -> void:
 			continue
 		body.attention.stimuli.erase("talk")
 		body.set_expression("scream", 0.0)
-		if body.state == "Talk":
+		if body.state in ["Talk", "Listen"]:
 			body.release()
 
 

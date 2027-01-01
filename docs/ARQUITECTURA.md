@@ -88,7 +88,11 @@ Todas pasan por `Humanoid.build`, que devuelve un `NpcRealistic` (`scenes/npc/np
 - Ojos: `HeadLookModifier` gira los huesos de los ojos (`eyes` en el JSON). En Rocketbox los dos comparten un trozo fijo de la textura de la cabeza (`eye_spot`).
 - `characters/faces/` guarda la textura de cara a 2048; `SkinMaterials` la usa si existe y no es un móvil.
 - `hair_curls.gdshader` hace el pelo rizado por capas (`_curls`).
-- `GestureA` y `GestureB` salen solos, de cerca y parado, cada `fidget` segundos.
+- `GestureA`, `GestureB` y `GestureC` salen solos, de cerca y parado, cada `fidget` segundos.
+- `habits` (lo fija `pedestrian.gd`) añade móvil o café a quien espera. `HandProp` coloca el objeto midiendo la mano. En una charla, quien no habla pasa a `Listen`.
+- `NpcRealistic.vary(semilla)` cambia claridad, tono y viveza de la ropa y el moreno de la piel con la uniforme por instancia `person`. Los vecinos con nombre y el protagonista no varían.
+- `arms` en un clip acerca los brazos al cuerpo esos grados.
+- Para añadir clips sin rehacer el paquete: `pack_mocap.py <carpeta> --sumar <rocketbox.bin>`, y luego hornear.
 - `hair_realistic.gdshader` pinta mechones y pestañas; `skin_realistic.gdshader`, piel, poros y tejido.
 - Capturas: `tools/capture_fase25.tscn -- <carpeta> <caras|cuerpos|cerca|andando|corriendo|hablando>`.
 

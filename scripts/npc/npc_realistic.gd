@@ -30,6 +30,10 @@ var _target_speed := 0.0
 var _debt := 0.0
 ## Cuánto falta para el próximo gesto espontáneo: mirar alrededor, tocarse la cara, mover una pierna.
 var _fidget_wait := randf_range(4.0, 20.0)
+## Lo que hace con las manos cuando espera: "Phone", "Drink". Lo fija quien usa el cuerpo.
+var habits: Array[String] = []
+var _prop: HandProp
+var _prop_wait := 0.0
 var _started := false
 ## Boca abierta, sonrisa y cejas de ahora mismo.
 var _mouth := Vector3.ZERO
@@ -109,6 +113,11 @@ func enter(next: String) -> void:
 		return
 	state = next
 	_once_left = 0.0
+	if _prop != null:
+		_prop.queue_free()
+		_prop = null
+	# El objeto aparece cuando el fundido ya ha puesto la mano en su sitio.
+	_prop_wait = 0.3 if next in ["Phone", "Drink"] else 0.0
 	_playback().travel(next)
 
 
@@ -165,6 +174,20 @@ func tint_clothes(torso: Color, legs: Color) -> void:
 			var cloth := base.duplicate() as BaseMaterial3D
 			cloth.albedo_color = torso if part.ends_with("_Body") else legs
 			mesh.set_surface_override_material(surface, cloth)
+
+
+## Quien pasa por la calle no repite ropa ni tono de piel aunque comparta modelo. La semilla decide y no cambia.
+func vary(key: int) -> void:
+	var dice := RandomNumberGenerator.new()
+	# Semillas seguidas dan primeras tiradas casi iguales: se revuelven antes.
+	dice.seed = hash("persona %d" % key)
+	var shade := dice.randf_range(0.62, 1.18)
+	var hue := dice.randf_range(-0.3, 0.38)
+	# De color vivo a casi gris: giros grandes de color daban vaqueros verdes.
+	var vivid := dice.randf_range(0.2, 1.15)
+	var tan := dice.randf_range(0.0, 0.55)
+	for mesh in _meshes:
+		mesh.set_instance_shader_parameter("person", Vector4(shade, hue, tan, vivid))
 
 
 ## Aplica un nivel de detalle. Solo trabaja cuando cambia.
@@ -225,6 +248,10 @@ func _process(delta: float) -> void:
 	_update_turn(settings.get("turn", {}))
 	tree.set("parameters/Move/blend_position", Vector2(_turn, _speed))
 	tree.advance(_debt)
+	if _prop_wait > 0.0:
+		_prop_wait -= _debt
+		if _prop_wait <= 0.0:
+			_prop = HandProp.give(self, "phone" if state == "Phone" else "cup")
 	if _has_blink and lod == 0:
 		_blink(settings.get("blink", {}))
 	if lod == 0 and not _faces.is_empty():
@@ -235,7 +262,7 @@ func _process(delta: float) -> void:
 ## Solo de cerca y parado. En cuanto echa a andar o algo le llama la atención, lo deja.
 func _fidget(settings: Dictionary) -> void:
 	var still := _target_speed < 0.05 and _speed < 0.05
-	if state.begins_with("Gesture"):
+	if state.begins_with("Gesture") or state in ["Phone", "Drink"]:
 		if not still or lod > 0:
 			release()
 		return
@@ -245,7 +272,18 @@ func _fidget(settings: Dictionary) -> void:
 	if _fidget_wait > 0.0:
 		return
 	_fidget_wait = randf_range(float(settings.get("min_seconds", 9.0)), float(settings.get("max_seconds", 26.0)))
-	var next := "GestureA" if randf() < 0.55 else "GestureB"
+	if not habits.is_empty() and randf() < float(settings.get("habit_chance", 0.4)):
+		var span: Array = settings.get("habit_seconds", [14, 34])
+		play_once(habits.pick_random(), randf_range(float(span[0]), float(span[1])))
+		return
+	var next := "GestureA"
+	var chances: Dictionary = settings.get("chances", {"GestureA": 1.0})
+	var draw := randf()
+	for title: String in chances:
+		next = title
+		draw -= float(chances[title])
+		if draw <= 0.0:
+			break
 	var clip := str((AnimationBaker.config().states as Dictionary).get(next, ""))
 	if clip != "" and tree.has_animation(clip):
 		play_once(next, tree.get_animation(clip).length - 0.35)
@@ -262,7 +300,7 @@ func _update_turn(settings: Dictionary) -> void:
 
 ## Labios y cejas al hablar, y una media sonrisa en reposo distinta en cada cual.
 func _speak() -> void:
-	if not state in ["Move", "Talk", "GestureA", "GestureB"]:
+	if not state in ["Move", "Talk", "Listen", "Phone", "Drink", "GestureA", "GestureB", "GestureC"]:
 		if _mouth != Vector3.ZERO and state != "Scream":
 			_mouth = Vector3.ZERO
 			for kind: String in ["scream", "smile", "brow"]:

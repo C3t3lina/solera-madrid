@@ -6,7 +6,7 @@ extends RefCounted
 ## Altura del tobillo respecto a la de la cadera en un cuerpo adulto.
 const ANKLE_HEIGHT := 0.11
 ## Súbelo si cambia el cálculo: invalida lo horneado.
-const VERSION := 2
+const VERSION := 3
 const UPPER := ["spine_01", "spine_02", "spine_03", "neck_01", "Head", "clavicle_l", "upperarm_l", "lowerarm_l", "hand_l", "clavicle_r", "upperarm_r", "lowerarm_r", "hand_r"]
 
 static var _cache: Dictionary = {}
@@ -233,8 +233,8 @@ static func _bake_mocap(spec: Dictionary, target: Dictionary, model_id: String, 
 	var out := Animation.new()
 	out.length = span / rate
 	out.loop_mode = Animation.LOOP_LINEAR if loop else Animation.LOOP_NONE
-	# Las correcciones de postura eran para la biblioteca antigua: aquí solo se conserva la inclinación en curva.
-	var plain := {"bank": spec.get("bank", 0.0)}
+	# Las correcciones de postura eran para la biblioteca antigua: aquí solo se conservan la inclinación en curva y el cierre de brazos.
+	var plain := {"bank": spec.get("bank", 0.0), "arms": spec.get("arms", 0.0)}
 	var writers: Dictionary = {}
 	var steps := frames if loop else frames - 1
 	var seat := Vector3.ZERO
@@ -347,6 +347,12 @@ static func _lean(turns: Dictionary, target: Dictionary, spec: Dictionary) -> vo
 			var leg := str(target.map.get(part + side, ""))
 			if turns.has(leg):
 				turns[leg] = close * (turns[leg] as Quaternion)
+		# Y los brazos: al pasar la captura a cuerpos más anchos quedaban separados, como a punto de desenfundar.
+		var hang := Quaternion(frame.z, deg_to_rad(float(spec.get("arms", 0.0))) * (-1.0 if side == "_l" else 1.0))
+		for part: String in ["upperarm", "lowerarm", "hand"]:
+			var arm := str(target.map.get(part + side, ""))
+			if turns.has(arm):
+				turns[arm] = hang * (turns[arm] as Quaternion)
 	# Inclinación hacia dentro de la curva. Positivo = giro a la izquierda.
 	var bank := Quaternion(frame.z, deg_to_rad(-float(spec.get("bank", 0.0))))
 	for source_bone: String in UPPER:
