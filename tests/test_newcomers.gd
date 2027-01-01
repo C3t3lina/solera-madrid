@@ -43,9 +43,9 @@ func run(tree: SceneTree) -> Array:
 	for seed in 60:
 		var look := VehicleModel.spec("berlina", "traffic", seed)
 		kinds[str(look.body) + str(look.get("paint", ""))] = true
-	for kind: String in ["clasico", "cupe", "camioneta"]:
+	for kind: String in ["utilitario", "clasico", "cupe", "camioneta"]:
 		_check(out, "coche_" + kind, kinds.has(kind) and VehicleModel.spec(kind, "parked", 3).body == kind)
-	_check(out, "variedad_de_coches", kinds.size() == 10, str(kinds.keys()))
+	_check(out, "variedad_de_coches", kinds.size() == 11, str(kinds.keys()))
 	var off: Array = []
 	for loop: Dictionary in CityLayout.loops(GameData.city):
 		var points: PackedVector3Array = loop.points

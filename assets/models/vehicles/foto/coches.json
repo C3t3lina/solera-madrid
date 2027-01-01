@@ -1,0 +1,56 @@
+{
+ "compacto": {
+  "light": 0.6208,
+  "rear": 2.01,
+  "front": -2.303,
+  "roof": 1.553
+ },
+ "utilitario": {
+  "light": 0.2897,
+  "rear": 1.977,
+  "front": -2.229,
+  "roof": 1.805
+ },
+ "berlina": {
+  "light": 0.056,
+  "rear": 2.245,
+  "front": -2.228,
+  "roof": 1.449
+ },
+ "familiar": {
+  "light": 0.1067,
+  "rear": 2.294,
+  "front": -2.407,
+  "roof": 1.5
+ },
+ "todocamino": {
+  "light": 0.0359,
+  "rear": 2.098,
+  "front": -2.267,
+  "roof": 1.58
+ },
+ "clasico": {
+  "light": 0.541,
+  "rear": 2.241,
+  "front": -2.289,
+  "roof": 1.606
+ },
+ "furgoneta": {
+  "light": 0.7753,
+  "rear": 1.958,
+  "front": -2.175,
+  "roof": 1.991
+ },
+ "cupe": {
+  "light": 0.1155,
+  "rear": 2.216,
+  "front": -2.294,
+  "roof": 1.288
+ },
+ "camioneta": {
+  "light": 0.3858,
+  "rear": 2.33,
+  "front": -2.385,
+  "roof": 2.258
+ }
+}

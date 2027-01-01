@@ -334,6 +334,12 @@ Las mallas son diseño propio y salen de `tools/make_vehicles.py` (numpy y Pillo
 - Si agotas la paciencia de un vendedor, no te atiende hasta el día siguiente. Lo comprado se guarda en la partida y aparece en el piso.
 - El riad (`morocco_kit.gd::_riad`) es parte de la ciudad: no hay pantalla de carga. Una rampa invisible bajo los peldaños lleva a la azotea.
 
+## Coches
+
+- `tools/adapt_cars.py` convierte un coche CC0 de una pieza en uno de Solera: separa las ruedas, ajusta los ejes a los de la física y saca la máscara de pintura, lunas, faros y pilotos. Para añadir uno, una fila en `CARS` y otra en `data/vehicles.json`.
+- `shaders/car_paint.gdshader` pinta sobre la máscara: cualquier color, librea de taxi o de la Guardia, abolladuras, polvo y luces.
+- El autobús sigue con `tools/make_vehicles.py` y `shaders/vehicle.gdshader`.
+
 ## Materiales
 
 - `scripts/world/surface.gd` da los materiales de monumentos, farolas y Marruecos: cal, yeso, sillar, ladrillo, madera, metal… Cada uno es una fila de `KINDS`.

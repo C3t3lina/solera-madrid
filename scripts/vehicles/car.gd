@@ -534,9 +534,11 @@ func _wheel(x: float, y: float, z: float, steers: bool, show_mesh: bool) -> void
 	if not steers:
 		wheel.add_to_group("rear_wheel")
 	if not show_mesh:
-		var tire := VehicleModel.wheel(x > 0.0)
+		var body_id := str($Body.get_meta("body_id", "")) if has_node("Body") else ""
+		var detailed := not VehicleModel.facts(body_id).is_empty()
+		var tire := VehicleModel.wheel(x > 0.0, false, body_id)
 		if tire != null:
-			tire.position.x = 0.05 * signf(x)
+			tire.position.x = 0.0 if detailed else 0.05 * signf(x)
 			tire.scale = Vector3.ONE * 0.94 # Radio real con la suspensión cargada.
 			wheel.add_child(tire)
 		add_child(wheel)

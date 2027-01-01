@@ -7,6 +7,7 @@ func run(tree: SceneTree) -> Array:
 	_music(out)
 	_vehicles(tree, out)
 	_pavement(out)
+	_detailed(out)
 	_meadow(tree, out)
 	await _buildings(tree, out)
 	return out
@@ -100,6 +101,26 @@ func _buildings(tree: SceneTree, out: Array) -> void:
 	city.queue_free()
 	await tree.process_frame
 	Engine.remove_meta("solera_capture")
+
+
+## Los coches de detalle encajan en las ruedas de la física y traen todo lo suyo.
+func _detailed(out: Array) -> void:
+	var poor: Array = []
+	for id: String in ["compacto", "utilitario", "berlina", "familiar", "todocamino", "clasico", "furgoneta", "cupe", "camioneta"]:
+		var body := VehicleModel.body({"body": id, "texts": [{"text": "X", "at": [0.9, 0.74, 0.0]}]}, Color.RED)
+		var wheel := VehicleModel.wheel(true, false, id)
+		if body == null or wheel == null or VehicleModel.facts(id).is_empty():
+			poor.append(id)
+			continue
+		var box := (body.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).get_aabb()
+		var tyre := (wheel.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).get_aabb()
+		var label := body.find_children("*", "Label3D", true, false)[0] as Label3D
+		var fits := box.size.x < 2.4 and box.size.z > 3.9 and box.size.z < 4.9 and box.position.y > 0.05 and absf(tyre.size.y - 0.68) < 0.05 and absf(tyre.size.z - 0.68) < 0.05 and absf(label.position.x) > 0.6 and absf(label.position.x) < 1.1
+		if not fits or not (body.get_meta("skin") as ShaderMaterial).get_shader_parameter("tex_mask") is Texture2D:
+			poor.append([id, box, tyre.size, label.position.x])
+		body.free()
+		wheel.free()
+	_check(out, "coches_de_detalle", poor.is_empty(), str(poor))
 
 
 func _pavement(out: Array) -> void:

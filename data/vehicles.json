@@ -37,13 +37,8 @@
   }
  },
  "civil": [
-  "berlina",
-  "compacto",
-  "familiar",
-  "todocamino",
-  "compacto",
-  "berlina",
-  "furgoneta", "clasico", "cupe", "camioneta", "reparto", "autoescuela"],
+  "berlina", "compacto", "utilitario", "todocamino", "familiar", "compacto",
+  "utilitario", "furgoneta", "clasico", "cupe", "camioneta", "reparto", "autoescuela", "berlina"],
   "paints": ["#8C2E24", "#29384F", "#BFB39E", "#1F1F21", "#594730", "#E4E1D8", "#2E5E4E", "#C7762B", "#6E8FA8", "#7A7D80", "#C2A33A", "#5B2A3C"],
  "looks": {
     "reparto": {"body": "furgoneta", "paint": "#F3EAD6", "band": "#B4461C", "livery": 2, "texts": [{"text": "PAN Y CHURROS", "at": [0.93, 1.5, 0.9], "size": 0.2, "color": "#8A2F14"}]},

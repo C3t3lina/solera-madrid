@@ -203,6 +203,10 @@ void sky() {
 		// Bajo el horizonte, llanura con bruma que enlaza con el borde del mapa.
 		if (dir.y < 0.0) {
 			vec3 plain = mix(vec3(0.40, 0.35, 0.21) * day * 1.5, horizon, 0.3 * exp(dir.y * 60.0) + 0.05);
+			if (AT_CUBEMAP_PASS) {
+				// En los reflejos, lo de abajo es calle: con el campo dorado, los bajos de los coches salían ocres.
+				plain = vec3(0.15, 0.148, 0.142) * dot(day, vec3(0.33));
+			}
 			col = mix(col, plain, smoothstep(0.0, -0.004, dir.y));
 		}
 		COLOR = col;

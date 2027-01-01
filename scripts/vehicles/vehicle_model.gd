@@ -4,7 +4,23 @@ extends RefCounted
 
 const FOLDER := "res://assets/models/vehicles"
 
+## Coches de detalle, sacados con tools/adapt_cars.py. Los que no estén aquí usan la malla antigua.
+const PHOTO := "res://assets/models/vehicles/foto"
+
 static var _flat: Dictionary = {}
+static var _facts: Dictionary = {}
+static var _sides: Dictionary = {}
+
+
+## Medidas de un coche de detalle, o vacío si no lo hay.
+static func facts(id: String) -> Dictionary:
+	if _facts.is_empty():
+		_facts = JSON.parse_string(FileAccess.get_file_as_string(PHOTO + "/coches.json"))
+	return _facts.get(id, {})
+
+
+static func exists(id: String) -> bool:
+	return not facts(id).is_empty() or ResourceLoader.exists("%s/%s.glb" % [FOLDER, id])
 
 
 ## Ficha visual. El tráfico civil elige carrocería al azar, siempre la misma para la misma semilla.
@@ -14,7 +30,7 @@ static func spec(model_id: String, role: String, seed: int) -> Dictionary:
 		return looks.get("guardia", {})
 	if looks.has(model_id):
 		return looks[model_id]
-	if model_id != "berlina" and ResourceLoader.exists("%s/%s.glb" % [FOLDER, model_id]):
+	if model_id != "berlina" and exists(model_id):
 		return {"body": model_id}
 	var civil: Array = GameData.vehicles.get("civil", ["berlina"])
 	var chosen := str(civil[absi(seed) % civil.size()])
@@ -32,15 +48,24 @@ static func paints() -> Array[Color]:
 ## Devuelve el nodo "Body" con su material de carrocería en el metadato "skin", o null si falta la malla.
 static func body(look: Dictionary, paint: Color) -> Node3D:
 	var id := str(look.get("body", "berlina"))
-	var path := "%s/%s.glb" % [FOLDER, id]
+	var facts := facts(id)
+	var path := "%s/%s.glb" % [FOLDER if facts.is_empty() else PHOTO, id]
 	if not ResourceLoader.exists(path):
 		return null
 	var node := (load(path) as PackedScene).instantiate() as Node3D
 	node.name = "Body"
+	node.set_meta("body_id", id)
 	var skin := ShaderMaterial.new()
-	skin.shader = load("res://shaders/vehicle.gdshader")
-	skin.set_shader_parameter("mask_a", load("%s/%s_a.png" % [FOLDER, id]))
-	skin.set_shader_parameter("mask_b", load("%s/%s_b.png" % [FOLDER, id]))
+	if facts.is_empty():
+		skin.shader = load("res://shaders/vehicle.gdshader")
+		skin.set_shader_parameter("mask_a", load("%s/%s_a.png" % [FOLDER, id]))
+		skin.set_shader_parameter("mask_b", load("%s/%s_b.png" % [FOLDER, id]))
+	else:
+		skin.shader = load("res://shaders/car_paint.gdshader")
+		for part: String in ["color", "normal", "orm"]:
+			skin.set_shader_parameter("tex_" + part, load("%s/%s_%s.webp" % [PHOTO, id, part]))
+		skin.set_shader_parameter("tex_mask", load("%s/%s_mask.png" % [PHOTO, id]))
+		skin.set_shader_parameter("light", float(facts.light))
 	skin.set_shader_parameter("paint", Color(str(look.paint)) if look.has("paint") else paint)
 	skin.set_shader_parameter("livery", int(look.get("livery", 0)))
 	skin.set_shader_parameter("band", Color(str(look.get("band", "#1F6F6A"))))
@@ -52,21 +77,23 @@ static func body(look: Dictionary, paint: Color) -> Node3D:
 	for text: Dictionary in look.get("texts", []):
 		_write(node, text)
 	if bool(look.get("beacon", false)):
-		_beacon(node, float(look.get("roof", 1.5)))
+		_beacon(node, float(facts.get("roof", look.get("roof", 1.5))))
 	return node
 
 
-static func wheel(right: bool, truck: bool = false) -> Node3D:
+static func wheel(right: bool, truck: bool = false, id: String = "") -> Node3D:
 	var path := "%s/%s.glb" % [FOLDER, "rueda_bus" if truck else "rueda"]
+	if not facts(id).is_empty():
+		path = "%s/%s_rueda.glb" % [PHOTO, id]
 	if not ResourceLoader.exists(path):
 		return null
 	var node := (load(path) as PackedScene).instantiate() as Node3D
 	node.rotation.y = 0.0 if right else PI
-	_dress(node, null)
+	_dress(node, null, id)
 	return node
 
 
-static func _dress(root: Node3D, skin: Material) -> void:
+static func _dress(root: Node3D, skin: Material, photo: String = "") -> void:
 	for node in root.find_children("*", "MeshInstance3D", true, false):
 		var mesh := node as MeshInstance3D
 		# Una rueda a 150 metros no se distingue; un coche entero, a 380.
@@ -75,6 +102,9 @@ static func _dress(root: Node3D, skin: Material) -> void:
 			var id := mesh.mesh.surface_get_material(i).resource_name
 			if skin != null and id == "black":
 				mesh.set_surface_override_material(i, _dark(skin))
+				continue
+			if id == "tyre":
+				mesh.set_surface_override_material(i, _tyre(photo))
 				continue
 			mesh.set_surface_override_material(i, skin if id == "body" and skin != null else _plain(id))
 
@@ -86,6 +116,23 @@ static func _dark(skin: Material) -> ShaderMaterial:
 	dark.shader = load("res://shaders/vehicle_dark.gdshader")
 	skin.set_meta("dark", dark)
 	return dark
+
+
+static func _tyre(id: String) -> StandardMaterial3D:
+	var key := "tyre_" + id
+	if not _flat.has(key):
+		var material := StandardMaterial3D.new()
+		material.albedo_texture = load("%s/%s_color.webp" % [PHOTO, id])
+		material.normal_enabled = true
+		material.normal_texture = load("%s/%s_normal.webp" % [PHOTO, id])
+		var orm := load("%s/%s_orm.webp" % [PHOTO, id]) as Texture2D
+		material.roughness_texture = orm
+		material.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+		material.metallic = 1.0
+		material.metallic_texture = orm
+		material.metallic_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_BLUE
+		_flat[key] = material
+	return _flat[key]
 
 
 static func _plain(id: String) -> StandardMaterial3D:
@@ -104,8 +151,25 @@ static func _plain(id: String) -> StandardMaterial3D:
 	return material
 
 
+## Hasta dónde sale la chapa a esa altura y en ese punto del costado, para que el rótulo quede pegado.
+static func _side(root: Node3D, y: float, z: float, fallback: float) -> float:
+	var id := str(root.get_meta("body_id", ""))
+	if facts(id).is_empty():
+		return fallback
+	var key := "%s %.2f %.2f" % [id, y, z]
+	if not _sides.has(key):
+		var wide := 0.0
+		for node in root.find_children("*", "MeshInstance3D", true, false):
+			for at: Vector3 in (node as MeshInstance3D).mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+				if absf(at.y - y) < 0.1 and absf(at.z - z) < 0.45:
+					wide = maxf(wide, absf(at.x))
+		_sides[key] = wide + 0.006 if wide > 0.3 else fallback
+	return _sides[key]
+
+
 static func _write(root: Node3D, data: Dictionary) -> void:
 	var at: Array = data.at
+	var out := _side(root, float(at[1]), float(at[2]), float(at[0])) if float(at[0]) > 0.0 else 0.0
 	for side: float in [-1.0, 1.0]:
 		var label := Label3D.new()
 		label.text = str(data.text)
@@ -119,7 +183,7 @@ static func _write(root: Node3D, data: Dictionary) -> void:
 			label.position = Vector3(0, at[1], float(at[2]) * side)
 			label.rotation.y = 0.0 if side > 0.0 else PI
 		else:
-			label.position = Vector3(float(at[0]) * side, at[1], at[2])
+			label.position = Vector3(out * side, at[1], at[2])
 			label.rotation.y = PI * 0.5 * side
 		root.add_child(label)
 

@@ -36,6 +36,7 @@ Licencia: https://polyhaven.com/license. Atribución no obligatoria; se incluye 
 | Archivos | Recurso | Autor | Fuente | Licencia |
 |---|---|---|---|---|
 | `assets/models/cars/sedan.glb`, `taxi.glb`, `police.glb` + `*_colormap.png` | Car Kit 3.1 | Kenney (www.kenney.nl) | https://kenney.nl/assets/car-kit | CC0 1.0 |
+| `assets/models/vehicles/foto/*` (nueve coches; malla, color, relieve y brillo adaptados con `tools/adapt_cars.py`) | Mint Free 3D Models: Cream Hatchback Car, 1990s Compact Hatchback, 1990s Family Sedan, Burgundy Sedan Car, Blue Crossover SUV, 1980s Boxy Sedan, Compact Cargo Van, Burgundy Coupe Car, Compact Pickup Truck. Diseños genéricos generados con IA | Mint (mint.gg), a través de Global Automotive 3D Assets | https://mint.gg/free-3d-models · https://github.com/elikhademi68-sketch/Global-Automotive-3D-Assets | CC0 1.0 |
 | `assets/models/transit/road/van.glb` + `Textures/colormap.png` | Car Kit (furgoneta) | Kenney | https://kenney.nl/assets/car-kit | CC0 1.0 |
 | `assets/models/transit/train/train_city.glb` (`train-electric-city-a`) | Train Kit 1.1 | Kenney | https://kenney.nl/assets/train-kit | CC0 1.0 |
 | `assets/models/transit/train/train_subway.glb` (`train-electric-subway-a`) + `Textures/colormap.png` | Train Kit 1.1 | Kenney | https://kenney.nl/assets/train-kit | CC0 1.0 |
@@ -146,4 +147,4 @@ Licencia: https://creativecommons.org/licenses/by/4.0/. Los archivos no se han m
 
 ### Edificios y vehículos
 
-Los edificios (`scripts/world/building_kit.gd`) y los coches y el autobús (`assets/models/vehicles/`, generados con `tools/make_vehicles.py`) son diseño propio de Solera. No reproducen marcas ni modelos reales.
+Los edificios (`scripts/world/building_kit.gd`) y el autobús (`assets/models/vehicles/autobus.glb`, generado con `tools/make_vehicles.py`) son diseño propio de Solera. No reproducen marcas ni modelos reales.
