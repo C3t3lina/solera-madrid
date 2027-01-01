@@ -40,13 +40,15 @@ void fragment() {
 		discard;
 	}
 	float patchy = 0.86 + 0.28 * fract(sin(dot(floor(spot * 1.7), vec3(7.1, 3.7, 5.3))) * 917.13);
-	vec3 shade = tex.rgb * tint * mix(vec3(0.93, 1.0, 0.86), vec3(1.1, 1.0, 0.92), each);
+	// La hoja de verdad es más oscura y apagada de lo que recuerda el ojo.
+	vec3 leaf = mix(vec3(dot(tex.rgb, vec3(0.3, 0.6, 0.1))), tex.rgb, 0.72) * vec3(0.8, 0.78, 0.74);
+	vec3 shade = leaf * tint * mix(vec3(0.93, 1.0, 0.86), vec3(1.1, 1.0, 0.92), each);
 	ALBEDO = shade * patchy * mix(0.6, 1.15, inside);
 	AO = mix(0.65, 1.0, inside);
 	AO_LIGHT_AFFECT = 0.1;
 	ROUGHNESS = 0.62;
 	SPECULAR = 0.28;
-	BACKLIGHT = through * tex.rgb * inside * 2.2;
+	BACKLIGHT = through * leaf * inside * 1.7;
 	// Las dos caras reciben la luz como parte de la copa.
 	NORMAL = FRONT_FACING ? NORMAL : -NORMAL;
 }

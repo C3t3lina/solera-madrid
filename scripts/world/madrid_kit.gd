@@ -4,23 +4,23 @@ extends RefCounted
 ## Dónde va cada uno: "landmarks" en data/city_layout.json.
 
 var _mats: MaterialLibrary
-var _granite: StandardMaterial3D
-var _lime: StandardMaterial3D
-var _sand: StandardMaterial3D
-var _brick: StandardMaterial3D
-var _slate: StandardMaterial3D
+var _granite: Material
+var _lime: Material
+var _sand: Material
+var _brick: Material
+var _slate: Material
 var _spain: SpainKit
 var _morocco: MoroccoKit
-var _cream := HomeKit.paint(Color(0.86, 0.82, 0.72), 0.6)
+var _cream := Surface.make("yeso", Color(0.86, 0.82, 0.72), 0.6)
 
 
 func _init(mats: MaterialLibrary) -> void:
 	_mats = mats
-	_granite = Mason.skin(mats.stucco, Color(1.22, 1.17, 1.08))
-	_lime = Mason.skin(mats.stucco, Color(1.75, 1.64, 1.46), 0.6)
-	_sand = Mason.skin(mats.stone, Color(2.7, 2.35, 1.75), 0.5)
-	_brick = Mason.skin(mats.brick, Color(1.9, 1.45, 1.3), 0.55)
-	_slate = Mason.skin(mats.stone, Color(0.75, 0.85, 1.05), 0.8)
+	_granite = Surface.skin("revoco", mats.stucco, Color(1.22, 1.17, 1.08), 0.45)
+	_lime = Surface.skin("revoco", mats.stucco, Color(1.75, 1.64, 1.46), 0.6)
+	_sand = Surface.skin("sillar", mats.stone, Color(2.7, 2.35, 1.75), 0.5)
+	_brick = Surface.skin("ladrillo", mats.brick, Color(1.9, 1.45, 1.3), 0.55)
+	_slate = Surface.skin("sillar", mats.stone, Color(0.75, 0.85, 1.05), 0.8)
 
 
 func build(parent: Node3D, city: Dictionary) -> void:

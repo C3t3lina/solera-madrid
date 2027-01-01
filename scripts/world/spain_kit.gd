@@ -4,27 +4,27 @@ extends RefCounted
 ## Se colocan en "landmarks" de data/city_layout.json. Cada tipo es una función con su mismo nombre.
 
 var _field: Material
-var _ashlar: StandardMaterial3D ## Granito de Segovia y Ávila.
-var _cream: StandardMaterial3D ## Caliza clara.
-var _ochre: StandardMaterial3D ## Ladrillo y argamasa andaluza.
-var _slate: StandardMaterial3D
-var _white := HomeKit.paint(Color(0.93, 0.92, 0.88), 0.9)
-var _red := HomeKit.paint(Color(0.62, 0.2, 0.13), 0.85)
-var _ivory := HomeKit.paint(Color(0.88, 0.79, 0.62), 0.85)
+var _ashlar: Material ## Granito de Segovia y Ávila.
+var _cream: Material ## Caliza clara.
+var _ochre: Material ## Ladrillo y argamasa andaluza.
+var _slate: Material
+var _white := Surface.make("cal", Color(0.93, 0.92, 0.88), 0.9)
+var _red := Surface.make("revoco", Color(0.62, 0.2, 0.13), 0.85)
+var _ivory := Surface.make("yeso", Color(0.88, 0.79, 0.62), 0.85)
 var _marble := HomeKit.paint(Color(0.74, 0.7, 0.68), 0.3)
 var _dark := HomeKit.paint(Color(0.05, 0.045, 0.04), 0.8)
-var _gold := HomeKit.paint(Color(0.86, 0.62, 0.2), 0.25, 0.85)
-var _wood := HomeKit.paint(Color(0.3, 0.19, 0.11), 0.85)
-var _thatch := HomeKit.paint(Color(0.52, 0.42, 0.24), 1.0)
-var _tile := HomeKit.paint(Color(0.6, 0.27, 0.16), 0.85)
+var _gold := Surface.make("metal", Color(0.86, 0.62, 0.2), 0.25, 0.85)
+var _wood := Surface.make("madera", Color(0.3, 0.19, 0.11), 0.85)
+var _thatch := Surface.make("madera", Color(0.52, 0.42, 0.24), 1.0)
+var _tile := Surface.make("barro", Color(0.6, 0.27, 0.16), 0.85)
 
 
 func _init(mats: MaterialLibrary) -> void:
 	_field = mats.field
-	_ashlar = Mason.skin(mats.stone, Color(2.1, 2.0, 1.85), 0.35)
-	_cream = Mason.skin(mats.stucco, Color(1.8, 1.5, 1.08), 0.4)
-	_ochre = Mason.skin(mats.stucco, Color(1.75, 1.3, 0.86), 0.5)
-	_slate = Mason.skin(mats.stone, Color(0.62, 0.75, 1.0), 0.7)
+	_ashlar = Surface.skin("sillar", mats.stone, Color(2.1, 2.0, 1.85), 0.35)
+	_cream = Surface.skin("revoco", mats.stucco, Color(1.8, 1.5, 1.08), 0.4)
+	_ochre = Surface.make("ladrillo", Color(0.74, 0.55, 0.36))
+	_slate = Surface.skin("sillar", mats.stone, Color(0.62, 0.75, 1.0), 0.7)
 
 
 func raise(root: Node3D, spot: Dictionary) -> void:

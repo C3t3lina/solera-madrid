@@ -409,15 +409,20 @@ func _grove() -> TreeKit:
 
 func _lamps(parent: Node3D) -> void:
 	var x := -140.0
+	# Vidrio de cuatro caras, más ancho arriba.
+	var glass := CylinderMesh.new()
+	glass.bottom_radius = 0.17
+	glass.top_radius = 0.28
+	glass.height = 0.46
+	glass.radial_segments = 4
+	glass.rings = 1
+	var poses: Array = []
 	while x < 120.0:
 		for side in [-1.0, 1.0]:
 			var pos := Vector3(x, 0, side * 16.4)
-			_visual(parent, pos, Vector3(0.12, 4.6, 0.12), mats.metal, 1.0)
+			poses.append(Transform3D(Basis.IDENTITY, pos))
 			var bulb := MeshInstance3D.new()
-			var sphere := SphereMesh.new()
-			sphere.radius = 0.22
-			sphere.height = 0.44
-			bulb.mesh = sphere
+			bulb.mesh = glass
 			bulb.position = pos + Vector3(0, 4.7, 0)
 			bulb.material_override = mats.lamp
 			bulb.add_to_group("lamp_bulb")
@@ -434,6 +439,36 @@ func _lamps(parent: Node3D) -> void:
 			lamp.add_to_group("night_light")
 			parent.add_child(lamp)
 		x += 24.0
+	var m := Mason.new()
+	m.repeat(_lamp_post, poses)
+	m.commit(parent)
+
+
+## Farola de fundición con farol de cuatro caras, como las del centro de Madrid. El vidrio queda a 4,7 m.
+func _lamp_post(m: Mason) -> void:
+	var iron := Surface.make("metal", Color(0.075, 0.1, 0.085), 0.55, 0.35)
+	m.box(Vector3(0, 0.07, 0), Vector3(0.44, 0.2, 0.44), iron)
+	m.column(Vector3(0, 0.27, 0), 0.19, 0.12, 0.34, iron, 8)
+	m.column(Vector3(0, 0.61, 0), 0.14, 0.14, 0.06, iron, 20)
+	m.column(Vector3(0, 0.67, 0), 0.105, 0.085, 0.75, iron, 8)
+	m.column(Vector3(0, 1.42, 0), 0.115, 0.115, 0.05, iron, 20)
+	m.column(Vector3(0, 1.47, 0), 0.068, 0.045, 2.55, iron, 12)
+	for i in 8:
+		var way := Vector3(cos(i * TAU / 8.0), 0, sin(i * TAU / 8.0))
+		m.bar(way * 0.066 + Vector3.UP * 1.47, way * 0.043 + Vector3.UP * 4.02, 0.014, iron)
+	m.column(Vector3(0, 4.02, 0), 0.085, 0.085, 0.05, iron, 20)
+	m.bar(Vector3(-0.34, 3.86, 0), Vector3(0.34, 3.86, 0), 0.03, iron)
+	for x: float in [-0.34, 0.34]:
+		m.ball(Vector3(x, 3.86, 0), Vector3.ONE * 0.032, iron)
+	m.column(Vector3(0, 4.07, 0), 0.05, 0.12, 0.38, iron, 12)
+	m.column(Vector3(0, 4.43, 0), 0.19, 0.19, 0.04, iron, 4)
+	for i in 4:
+		var way := Vector3(sin(i * TAU / 4.0), 0, cos(i * TAU / 4.0))
+		m.bar(way * 0.175 + Vector3.UP * 4.46, way * 0.288 + Vector3.UP * 4.94, 0.024, iron)
+	m.column(Vector3(0, 4.93, 0), 0.34, 0.33, 0.04, iron, 4)
+	m.column(Vector3(0, 4.97, 0), 0.32, 0.1, 0.2, iron, 4)
+	m.column(Vector3(0, 5.17, 0), 0.1, 0.07, 0.07, iron, 12)
+	m.ball(Vector3(0, 5.3, 0), Vector3(0.045, 0.07, 0.045), iron)
 
 
 func _markings(parent: Node3D) -> void:

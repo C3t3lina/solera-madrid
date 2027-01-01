@@ -11,6 +11,7 @@ func run(tree: SceneTree) -> Array:
 	out.append(TestUtil.check("glow_umbral_alto", is_equal_approx(VisualStyle.num("light.glow_threshold"), 1.1)))
 	out.append_array(_mobile())
 	out.append_array(_heaven())
+	out.append_array(_surfaces())
 	out.append_array(_post(tree))
 	out.append_array(_card(tree))
 	out.append_array(_hud(tree))
@@ -41,6 +42,23 @@ func _heaven() -> Array:
 	out.append(TestUtil.check("avisa_una_vez_si_sobra_potencia", told.size() == 1 and str(told[0]).contains("Ultra") and GraphicsSettings.preset_id == "alto", str(told)))
 	GraphicsSettings.preset_id = before
 	watch.free()
+	return out
+
+
+## Cantos matados y materiales con desgaste.
+func _surfaces() -> Array:
+	var out: Array = []
+	var size := Vector3(1.0, 2.0, 0.5)
+	var block := Mason._block(size)
+	var faces := block.get_faces()
+	var inward := 0
+	for i in range(0, faces.size(), 3):
+		var out_way := (faces[i + 1] - faces[i]).cross(faces[i + 2] - faces[i])
+		if out_way.length() > 0.0000001 and out_way.dot(faces[i] + faces[i + 1] + faces[i + 2]) > 0.0:
+			inward += 1
+	out.append(TestUtil.check("canto_matado", block.get_aabb().size.is_equal_approx(size) and faces.size() / 3 == 44 and inward == 0, "%s %d %d" % [str(block.get_aabb().size), faces.size() / 3, inward]))
+	out.append(TestUtil.check("lo_fino_sigue_simple", Mason._block(Vector3(1, 1, 0.02)).get_faces().size() / 3 == 12))
+	out.append(TestUtil.check("material_con_desgaste", Surface.make("cal", Color.WHITE) == Surface.make("cal", Color.WHITE) and Surface.KINDS.values().all(func(spec: Array) -> bool: return spec.size() == 11 and ResourceLoader.exists("res://assets/textures/%s/normal.jpg" % spec[0]))))
 	return out
 
 

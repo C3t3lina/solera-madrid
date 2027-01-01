@@ -5,22 +5,25 @@ extends SpainKit
 
 const KINDS := ["bab", "alminar", "chauen", "zoco", "riad"]
 
-var _earth := HomeKit.paint(Color(0.72, 0.45, 0.31), 0.95) ## Tapial rojizo.
-var _plaster := HomeKit.paint(Color(0.8, 0.76, 0.67), 0.9)
-var _blue := HomeKit.paint(Color(0.16, 0.4, 0.74), 0.9)
-var _pale := HomeKit.paint(Color(0.38, 0.58, 0.78), 0.92)
-var _lane := HomeKit.paint(Color(0.24, 0.38, 0.52), 0.95)
-var _slab := HomeKit.paint(Color(0.4, 0.47, 0.52), 0.95)
-var _green := HomeKit.paint(Color(0.07, 0.36, 0.25), 0.4)
-var _iron := HomeKit.paint(Color(0.08, 0.09, 0.1), 0.5, 0.6)
-var _clay := HomeKit.paint(Color(0.68, 0.33, 0.2), 0.9)
+var _earth := Surface.make("tapial", Color(0.72, 0.45, 0.31), 0.95) ## Tapial rojizo.
+var _plaster := Surface.make("cal", Color(0.8, 0.76, 0.67), 0.9)
+var _blue := Surface.make("cal", Color(0.16, 0.4, 0.74), 0.9)
+var _pale := Surface.make("cal", Color(0.38, 0.58, 0.78), 0.92)
+var _lane := Surface.make("suelo", Color(0.24, 0.38, 0.52), 0.95)
+var _slab := Surface.make("suelo", Color(0.4, 0.47, 0.52), 0.95)
+var _green := Surface.make("puerta", Color(0.07, 0.36, 0.25), 0.4)
+var _iron := Surface.make("metal", Color(0.08, 0.09, 0.1), 0.5, 0.6)
+var _clay := Surface.make("barro", Color(0.68, 0.33, 0.2), 0.9)
 var _leaf := HomeKit.paint(Color(0.16, 0.34, 0.12), 0.95)
 var _petal := HomeKit.paint(Color(0.82, 0.12, 0.3), 0.8)
-var _zellige_blue := zellige([Color(0.93, 0.92, 0.86), Color(0.08, 0.27, 0.62), Color(0.2, 0.55, 0.75)])
-var _zellige_green := zellige([Color(0.93, 0.92, 0.84), Color(0.05, 0.38, 0.26), Color(0.85, 0.62, 0.18)])
-var _floor := zellige([Color(0.66, 0.4, 0.27), Color(0.58, 0.33, 0.22), Color(0.74, 0.52, 0.38)], 0.8)
+var _zellige_blue := Surface.tiles([Color(0.93, 0.92, 0.86), Color(0.08, 0.27, 0.62), Color(0.2, 0.55, 0.75)])
+var _zellige_green := Surface.tiles([Color(0.93, 0.92, 0.84), Color(0.05, 0.38, 0.26), Color(0.85, 0.62, 0.18)])
+var _lime := Surface.make("yeso", Color(0.82, 0.77, 0.68), 0.9) ## Cal cuidada, la del riad.
+var _floor := Surface.tiles([Color(0.5, 0.27, 0.17), Color(0.43, 0.21, 0.13), Color(0.58, 0.36, 0.24)], 1.6, 0.7)
 var _glow: StandardMaterial3D
 var _mats_bark: StandardMaterial3D
+var _shrub: ArrayMesh
+var _shrub_leaf: ShaderMaterial
 
 
 func _init(mats: MaterialLibrary) -> void:
@@ -29,36 +32,7 @@ func _init(mats: MaterialLibrary) -> void:
 	_glow = HomeKit.paint(Color(0.95, 0.6, 0.2), 0.3, 0.4)
 	_glow.emission_enabled = true
 	_glow.emission = Color(1.0, 0.55, 0.18)
-	_glow.emission_energy_multiplier = 1.3
-
-
-## Azulejo de estrellas de ocho puntas (dos cuadrados girados), dibujado una vez al arrancar.
-static func zellige(tones: Array, scale: float = 1.1) -> StandardMaterial3D:
-	const SIZE := 96
-	var image := Image.create(SIZE, SIZE, false, Image.FORMAT_RGB8)
-	for x in SIZE:
-		for y in SIZE:
-			var u := absf((x + 0.5) / SIZE * 2.0 - 1.0)
-			var v := absf((y + 0.5) / SIZE * 2.0 - 1.0)
-			var star := minf(maxf(u, v), (u + v) / sqrt(2.0))
-			var corner := minf(maxf(1.0 - u, 1.0 - v), (2.0 - u - v) / sqrt(2.0))
-			var tone: Color = tones[0]
-			if star < 0.26 or corner < 0.3:
-				tone = tones[2]
-			elif star < 0.58 and star > 0.32:
-				tone = tones[1]
-			elif star > 0.66 and corner > 0.37:
-				tone = tones[1] if u > v else (tones[1] as Color).lerp(tones[2], 0.5)
-			image.set_pixel(x, y, tone)
-	image.generate_mipmaps()
-	var mat := StandardMaterial3D.new()
-	mat.albedo_texture = ImageTexture.create_from_image(image)
-	mat.uv1_triplanar = true
-	mat.uv1_world_triplanar = true
-	mat.uv1_scale = Vector3.ONE * scale
-	mat.roughness = 0.32
-	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-	return mat
+	_glow.emission_energy_multiplier = 0.8
 
 
 ## Almena escalonada.
@@ -68,6 +42,22 @@ func _step_merlons(m: Mason, from: Vector3, to: Vector3, mat: Material, gap: flo
 		var at := from.lerp(to, float(i) / count)
 		m.box(at, Vector3(0.8, 0.45, 0.45), mat)
 		m.box(at + Vector3.UP * 0.45, Vector3(0.42, 0.4, 0.45), mat)
+
+
+## Geranio: hojas de verdad y cabezuelas de flores menudas en vez de bolas.
+func _bloom(m: Mason, at: Vector3, wide: float, heads: int) -> void:
+	if _shrub == null:
+		_shrub = Meadow._bush(64, 1.0, 1.5, 0.3)
+		_shrub_leaf = TreeKit.new(_mats_bark).leaves_of("olivo").duplicate() as ShaderMaterial
+		_shrub_leaf.set_shader_parameter("tint", Color(0.55, 0.8, 0.42))
+		_shrub_leaf.set_shader_parameter("wind", 0.012)
+	m._add(_shrub, Transform3D(Basis.from_scale(Vector3.ONE * wide), at), _shrub_leaf)
+	for i in heads:
+		var a := i * 2.399963
+		var head := at + Vector3(cos(a) * wide * 0.85, wide * (0.75 + (i % 5) * 0.28), sin(a) * wide * 0.85)
+		for k in 6:
+			var b := k * 2.399963
+			m.column(head + Vector3(cos(b), 0.35 * (k % 2), sin(b)) * 0.022, 0.016, 0.02, 0.012, _petal, 5)
 
 
 func _night_lamp(root: Node3D, at: Vector3, energy: float = 2.4, reach: float = 9.0) -> void:
@@ -215,12 +205,10 @@ func _chauen(root: Node3D, m: Mason) -> void:
 				for p in pots:
 					var pot := Vector3(0.35 + p * 0.75, 0, 3.78)
 					house.column(pot, 0.14, 0.2, 0.34, _clay, 12)
-					house.ball(pot + Vector3.UP * 0.55, Vector3(0.28, 0.3, 0.28), _leaf)
-					for f in 5:
-						house.ball(pot + Vector3(cos(f * 1.3) * 0.22, 0.6 + (f % 3) * 0.1, sin(f * 1.3) * 0.22), Vector3.ONE * 0.06, _petal)
+					_bloom(house, pot + Vector3.UP * 0.34, 0.2, 9)
 				# Farol junto a la puerta.
 				house.bar(Vector3(0.05, 2.9, 3.4), Vector3(0.05, 2.9, 3.8), 0.04, _iron)
-				house.ball(Vector3(0.05, 2.68, 3.78), Vector3(0.12, 0.18, 0.12), _glow), [Transform3D(Basis(Vector3.UP, -side * PI * 0.5), at)])
+				_lamp_body(house, Vector3(0.05, 2.62, 3.78), 1.1), [Transform3D(Basis(Vector3.UP, -side * PI * 0.5), at)])
 	# Arcos que cruzan la calle.
 	for z: float in [12.0, 24.0]:
 		for x: float in [-3.0, 3.0]:
@@ -282,8 +270,7 @@ func _shop(stand: Node3D, goods: String, turn: int) -> void:
 				m.column(spot + Vector3.UP * 0.19, 0.27, 0.01, 0.36, HomeKit.paint(tones[i % 6], 1.0), 18)
 		"alfombras":
 			for i in 3:
-				var rug := zellige([tones[1], [Color(0.12, 0.16, 0.36), Color(0.75, 0.6, 0.36), Color(0.1, 0.32, 0.3)][i], tones[3]], 1.7)
-				rug.roughness = 1.0
+				var rug := Surface.tiles([tones[1], [Color(0.12, 0.16, 0.36), Color(0.75, 0.6, 0.36), Color(0.1, 0.32, 0.3)][i], tones[3]], 1.7, 1.0, true)
 				m.box(Vector3(-1.3 + i * 1.3, 0.75, -1.15), Vector3(1.15, 1.75, 0.04), rug)
 				m.box(Vector3(-1.25 + i * 1.25, counter, 0.3), Vector3(1.05, 0.1 + i * 0.07, 0.9), rug)
 		"tajines":
@@ -298,8 +285,7 @@ func _shop(stand: Node3D, goods: String, turn: int) -> void:
 			for i in 7:
 				var hang := Vector3(-1.6 + i * 0.53, 1.75 + (i % 3) * 0.14, 0.75 - (i % 2) * 0.5)
 				m.bar(hang, hang + Vector3.UP * 0.5, 0.015, _iron)
-				m.ball(hang, Vector3(0.13, 0.17, 0.13), _glow)
-				m.column(hang + Vector3.UP * 0.14, 0.09, 0.01, 0.12, _gold, 10)
+				_lamp_body(m, hang, 0.9)
 				m.column(Vector3(hang.x, counter, 0.35), 0.12, 0.08, 0.28, _gold, 8)
 		"babuchas":
 			for i in 24:
@@ -332,8 +318,8 @@ func _riad(root: Node3D, m: Mason) -> void:
 	m.box(Vector3(HALF - 0.32, 0, 0), Vector3(0.04, 1.5, HALF * 2.0 - 0.6), _zellige_blue)
 	m.box(Vector3(HALF - 0.33, 1.5, 0), Vector3(0.06, 0.09, HALF * 2.0 - 0.6), _green)
 	_wall(root, m, Vector3(-HALF + 0.15, 2.6, 0), Vector3(0.3, 2.4, 2.0))
-	_step_merlons(m, Vector3(-HALF + 0.3, 5.0, HALF - 0.2), Vector3(HALF - 0.3, 5.0, HALF - 0.2), _plaster)
-	_step_merlons(m, Vector3(-HALF + 0.3, 5.0, -HALF + 0.2), Vector3(HALF - 0.3, 5.0, -HALF + 0.2), _plaster)
+	_step_merlons(m, Vector3(-HALF + 0.3, 5.0, HALF - 0.2), Vector3(HALF - 0.3, 5.0, HALF - 0.2), _lime)
+	_step_merlons(m, Vector3(-HALF + 0.3, 5.0, -HALF + 0.2), Vector3(HALF - 0.3, 5.0, -HALF + 0.2), _lime)
 	# Arcadas del patio.
 	var turns: Array = []
 	for i in 4:
@@ -341,17 +327,17 @@ func _riad(root: Node3D, m: Mason) -> void:
 	m.repeat(func(face: Mason) -> void:
 		for i in 3:
 			var x := (i - 1) * INNER * 2.0 / 3.0
-			face.spandrel(Vector3(x, 0, INNER), 1.38, 1.95, ROOF, 0.3, _plaster)
+			face.spandrel(Vector3(x, 0, INNER), 1.38, 1.95, ROOF, 0.3, _lime)
 			for depth: float in [-0.17, 0.17]:
-				face.striped_arch(Vector3(x, 0, INNER + depth), 1.3, 1.95, 0.24, 0.06, _green, _plaster, PI * 1.14, 15)
-			face.column(Vector3(x - INNER / 3.0, 0, INNER), 0.17, 0.15, 1.75, _plaster, 12)
+				face.striped_arch(Vector3(x, 0, INNER + depth), 1.3, 1.95, 0.24, 0.06, _green, _lime, PI * 1.14, 15)
+			face.column(Vector3(x - INNER / 3.0, 0, INNER), 0.17, 0.15, 1.75, _lime, 12)
 			face.box(Vector3(x - INNER / 3.0, 0, INNER), Vector3(0.44, 0.22, 0.44), _zellige_green)
 			face.box(Vector3(x - INNER / 3.0, 1.75, INNER), Vector3(0.5, 0.24, 0.42), _wood)
 		# Alero de teja verde y pretil de la azotea.
 		face.box(Vector3(0, ROOF, INNER - 0.22), Vector3(INNER * 2.0 - 0.1, 0.1, 0.55), _wood)
 		for i in 28:
 			face.bar(Vector3(-INNER + 0.2 + i * 0.35, ROOF + 0.14, INNER - 0.5), Vector3(-INNER + 0.2 + i * 0.35, ROOF + 0.42, INNER + 0.02), 0.2, _green)
-		face.box(Vector3(0, TOP, INNER + 0.1), Vector3(INNER * 2.0 + 0.4, 0.95, 0.2), _plaster)
+		face.box(Vector3(0, TOP, INNER + 0.1), Vector3(INNER * 2.0 + 0.4, 0.95, 0.2), _lime)
 		face.box(Vector3(0, TOP + 0.95, INNER + 0.1), Vector3(INNER * 2.0 + 0.5, 0.07, 0.3), _zellige_blue), turns)
 	for i in 4:
 		var turn := Basis(Vector3.UP, i * PI * 0.5)
@@ -378,11 +364,14 @@ func _riad(root: Node3D, m: Mason) -> void:
 	const STEPS := 20
 	for i in STEPS:
 		var t := (i + 0.5) / STEPS
-		m.box(Vector3(lerpf(foot.x, head.x, t), 0, lane), Vector3((foot.x - head.x) / STEPS + 0.01, TOP * (i + 1) / STEPS, deep - 1.5), _plaster)
+		m.box(Vector3(lerpf(foot.x, head.x, t), 0, lane), Vector3((foot.x - head.x) / STEPS + 0.01, TOP * (i + 1) / STEPS, deep - 1.5), _lime)
 		m.box(Vector3(lerpf(foot.x, head.x, t) + (foot.x - head.x) / STEPS * 0.5, TOP * i / STEPS, lane), Vector3(0.03, TOP / STEPS - 0.02, deep - 1.52), _zellige_blue if i % 2 == 0 else _zellige_green)
 	_ramp(root, foot, head, deep - 1.5)
+	# Costado liso de la escalera.
+	var cheek := lane + (deep - 1.5) * 0.5 + 0.012
+	m._quad(Vector3.ZERO, [Vector3(foot.x, 0, cheek), Vector3(head.x - 0.02, 0, cheek), Vector3(head.x - 0.02, TOP, cheek), Vector3(head.x - 0.02, TOP, cheek)], Vector3.BACK, _lime)
 	# Antepecho del hueco.
-	m.box(Vector3(4.6, TOP, -INNER - 1.46), Vector3(6.0, 0.9, 0.1), _plaster)
+	m.box(Vector3(4.6, TOP, -INNER - 1.46), Vector3(6.0, 0.9, 0.1), _lime)
 	Mason.solid(root, Vector3(4.6, TOP, -INNER - 1.46), Vector3(6.0, 1.0, 0.1))
 	_riad_door(root, m, HALF)
 	_riad_things(root, m, TOP)
@@ -390,7 +379,7 @@ func _riad(root: Node3D, m: Mason) -> void:
 
 
 func _wall(root: Node3D, m: Mason, at: Vector3, size: Vector3) -> void:
-	m.box(at, size, _plaster)
+	m.box(at, size, _lime)
 	Mason.solid(root, at, size)
 
 
@@ -426,12 +415,10 @@ func _riad_door(root: Node3D, m: Mason, half: float) -> void:
 			for nail in 4:
 				m.ball(Vector3(from + 0.35 + nail * 0.27, 0.4 + row * 0.42, side * 0.875), Vector3.ONE * 0.03, _gold)
 		m.column(Vector3(from - 0.35, 0, side * 1.5), 0.2, 0.27, 0.45, _clay, 12)
-		m.ball(Vector3(from - 0.35, 0.72, side * 1.5), Vector3(0.36, 0.42, 0.36), _leaf)
-		for f in 7:
-			m.ball(Vector3(from - 0.35 + cos(f * 0.9) * 0.3, 0.62 + (f % 3) * 0.17, side * 1.5 + sin(f * 0.9) * 0.3), Vector3.ONE * 0.065, _petal)
+		_bloom(m, Vector3(from - 0.35, 0.43, side * 1.5), 0.3, 16)
 	m.box(Vector3(middle, 2.65, 0), Vector3(6.8, 2.95, 2.0), _pale)
 	Mason.solid(root, Vector3(middle, 2.65, 0), Vector3(6.8, 2.95, 2.0))
-	m.box(Vector3(middle, 5.6, 0), Vector3(7.0, 0.22, 6.1), _plaster)
+	m.box(Vector3(middle, 5.6, 0), Vector3(7.0, 0.22, 6.1), _lime)
 	m.box(Vector3(middle, 2.6, 0), Vector3(6.7, 0.06, 1.96), _wood)
 	m.box(Vector3(middle, 0, 0), Vector3(6.9, 0.055, 1.96), _floor)
 	m.repeat(func(face: Mason) -> void:
@@ -459,17 +446,29 @@ func _riad_door(root: Node3D, m: Mason, half: float) -> void:
 
 func _lantern(m: Mason, at: Vector3, drop: float) -> void:
 	m.bar(at + Vector3.UP * 0.2, at + Vector3.UP * (0.2 + drop), 0.015, _iron)
-	m.ball(at, Vector3(0.14, 0.2, 0.14), _glow)
-	m.column(at + Vector3.UP * 0.15, 0.13, 0.02, 0.14, _gold, 8)
-	m.column(at - Vector3.UP * 0.26, 0.02, 0.1, 0.1, _gold, 8)
+	_lamp_body(m, at)
+
+
+## Farol de ocho caras: vidrio dentro, nervios y remates de latón.
+func _lamp_body(m: Mason, at: Vector3, size: float = 1.0) -> void:
+	m.column(at - Vector3.UP * 0.15 * size, 0.095 * size, 0.12 * size, 0.3 * size, _glow, 8)
+	for i in 8:
+		var way := Vector3(sin(i * TAU / 8.0), 0, cos(i * TAU / 8.0))
+		m.bar(at + way * 0.1 * size - Vector3.UP * 0.16 * size, at + way * 0.126 * size + Vector3.UP * 0.16 * size, 0.014 * size, _gold)
+	for band: float in [-0.05, 0.05]:
+		m.column(at + Vector3.UP * (band - 0.006) * size, 0.116 * size, 0.118 * size, 0.012 * size, _gold, 8)
+	m.column(at + Vector3.UP * 0.15 * size, 0.15 * size, 0.05 * size, 0.1 * size, _gold, 8)
+	m.column(at + Vector3.UP * 0.25 * size, 0.05 * size, 0.015 * size, 0.09 * size, _gold, 8)
+	m.column(at - Vector3.UP * 0.19 * size, 0.06 * size, 0.115 * size, 0.045 * size, _gold, 8)
+	m.column(at - Vector3.UP * 0.26 * size, 0.008 * size, 0.03 * size, 0.07 * size, _gold, 8)
 
 
 func _riad_things(root: Node3D, m: Mason, top: float) -> void:
 	# Fuente, con pétalos en el agua.
 	m.column(Vector3.ZERO, 1.25, 1.25, 0.5, _zellige_blue, 8)
-	m.column(Vector3.UP * 0.5, 1.33, 1.33, 0.08, _plaster, 8)
+	m.column(Vector3.UP * 0.5, 1.33, 1.33, 0.08, _lime, 8)
 	m.column(Vector3.UP * 0.55, 1.08, 1.08, 0.05, HomeKit.paint(Color(0.08, 0.34, 0.38), 0.04, 0.2), 8)
-	m.column(Vector3.UP * 0.5, 0.14, 0.1, 0.65, _plaster, 8)
+	m.column(Vector3.UP * 0.5, 0.14, 0.1, 0.65, _lime, 8)
 	m.column(Vector3.UP * 1.1, 0.12, 0.5, 0.18, _zellige_green, 16)
 	for i in 34:
 		var a := i * 2.399963
@@ -496,18 +495,17 @@ func _riad_things(root: Node3D, m: Mason, top: float) -> void:
 			root.add_child(crown)
 			for i in 9:
 				var a := i * 2.399963
-				m.ball(at + Vector3(cos(a) * 0.66, 1.75 + (i % 5) * 0.19, sin(a) * 0.66), Vector3.ONE * 0.055, orange)
+				m.ball(at + Vector3(cos(a) * 0.5, 1.72 + (i % 5) * 0.16, sin(a) * 0.5), Vector3.ONE * 0.055, orange)
 			Mason.solid(root, at, Vector3(1.1, 1.6, 1.1))
 	# Salón bajo la galería del fondo: sofá corrido, cojines, mesa de latón y alfombra.
-	var seat := HomeKit.paint(Color(0.5, 0.1, 0.14), 0.95)
-	var pillows := [HomeKit.paint(Color(0.86, 0.6, 0.16), 0.95), HomeKit.paint(Color(0.1, 0.36, 0.4), 0.95), HomeKit.paint(Color(0.88, 0.84, 0.74), 0.95)]
+	var seat := Surface.make("tela", Color(0.5, 0.1, 0.14), 0.95)
+	var pillows := [Surface.make("tela", Color(0.86, 0.6, 0.16), 0.95), Surface.make("tela", Color(0.1, 0.36, 0.4), 0.95), Surface.make("tela", Color(0.88, 0.84, 0.74), 0.95)]
 	_couch(root, m, Vector3(7.2, 0.05, 0), Vector3(0.9, 0.42, 5.2), seat)
 	_couch(root, m, Vector3(6.1, 0.05, 2.75), Vector3(1.3, 0.42, 0.85), seat)
 	_couch(root, m, Vector3(6.1, 0.05, -2.75), Vector3(1.3, 0.42, 0.85), seat)
 	for i in 7:
-		m.ball(Vector3(7.45, 0.72, -2.2 + i * 0.73), Vector3(0.13, 0.24, 0.3), pillows[i % 3])
-	var rug := zellige([Color(0.55, 0.12, 0.1), Color(0.1, 0.14, 0.32), Color(0.82, 0.62, 0.3)], 1.5)
-	rug.roughness = 1.0
+		m.cushion(Vector3(7.36, 0.7, -2.2 + i * 0.73), 0.5, Vector3(-1.0, 0.35, sin(i * 2.3) * 0.25), pillows[i % 3])
+	var rug := Surface.tiles([Color(0.55, 0.12, 0.1), Color(0.1, 0.14, 0.32), Color(0.82, 0.62, 0.3)], 1.5, 1.0, true)
 	m.box(Vector3(5.9, 0.05, 0), Vector3(1.7, 0.02, 3.6), rug)
 	m.column(Vector3(6.1, 0.05, 0), 0.1, 0.22, 0.38, _wood, 8)
 	m.column(Vector3(6.1, 0.43, 0), 0.52, 0.52, 0.03, _gold, 24)
@@ -524,12 +522,10 @@ func _riad_things(root: Node3D, m: Mason, top: float) -> void:
 	# Azotea: alfombra, cojines y faroles de suelo.
 	m.box(Vector3(5.9, top, 5.9), Vector3(2.6, 0.03, 2.6), rug)
 	for i in 5:
-		m.ball(Vector3(5.0 + (i % 3) * 0.9, top + 0.16, 6.9 - (i / 3) * 1.8), Vector3(0.34, 0.16, 0.34), pillows[i % 3])
+		m.cushion(Vector3(5.0 + (i % 3) * 0.9, top + 0.16, 6.9 - (i / 3) * 1.8), 0.7, Vector3(sin(i) * 0.1, 1, cos(i) * 0.1), pillows[i % 3])
 	m.column(Vector3(5.9, top + 0.03, 5.9), 0.3, 0.36, 0.26, _gold, 16)
 	for spot: Vector3 in [Vector3(4.4, top + 0.28, 7.2), Vector3(7.2, top + 0.28, 4.6), Vector3(-6.8, top + 0.28, 6.8), Vector3(-6.8, top + 0.28, -4.0)]:
-		m.ball(spot, Vector3(0.13, 0.2, 0.13), _glow)
-		m.column(spot + Vector3.UP * 0.15, 0.13, 0.02, 0.14, _gold, 8)
-		m.column(spot - Vector3.UP * 0.28, 0.13, 0.11, 0.1, _gold, 8)
+		_lamp_body(m, spot, 1.2)
 	_night_lamp(root, Vector3(5.9, top + 1.2, 5.9), 2.4, 8.0)
 
 

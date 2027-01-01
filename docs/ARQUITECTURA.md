@@ -334,6 +334,14 @@ Las mallas son diseño propio y salen de `tools/make_vehicles.py` (numpy y Pillo
 - Si agotas la paciencia de un vendedor, no te atiende hasta el día siguiente. Lo comprado se guarda en la partida y aparece en el piso.
 - El riad (`morocco_kit.gd::_riad`) es parte de la ciudad: no hay pantalla de carga. Una rampa invisible bajo los peldaños lleva a la azotea.
 
+## Materiales
+
+- `scripts/world/surface.gd` da los materiales de monumentos, farolas y Marruecos: cal, yeso, sillar, ladrillo, madera, metal… Cada uno es una fila de `KINDS`.
+- `shaders/surface.gdshader` añade manchas, chorretones, barro al pie, desconchones y cantos gastados. Trabaja en coordenadas de la pieza.
+- `shaders/zellige.gdshader` dibuja el azulejo con junta hundida. Con `woven` es una alfombra.
+- `Mason._block` redondea los cantos de todo lo que mida más de 5 cm de grosor.
+- Fotos con calidad real: `tools/capture_fase30.tscn`. La ciudad con gente en Ultra no cabe en 8 GB.
+
 ## Golpes
 
 - `SoleraCar._integrate_forces()` mira si el vehículo pierde velocidad de golpe con algo tocando la carrocería y llama a `take_hit()`. Rozar a una persona o los bajos no cuenta.
