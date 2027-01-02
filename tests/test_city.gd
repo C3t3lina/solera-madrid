@@ -29,6 +29,23 @@ func _music(out: Array) -> void:
 	_check(out, "suenan_todas_antes_de_repetir", heard.size() == 3)
 	player.volume = 0.0
 	_check(out, "volumen_cero_devuelve_ambiente", not player.has_music())
+	# La radio: siguiente, anterior, apagar y el nombre de lo que suena.
+	var tree := Engine.get_main_loop() as SceneTree
+	var radio := MusicPlayer.new()
+	tree.root.add_child(radio)
+	radio.set_process(false)
+	radio.tracks = MusicPlayer.find_tracks("res://assets/audio/kenney").slice(0, 4)
+	radio.volume = 0.5
+	_check(out, "el_titulo_sale_del_archivo", MusicPlayer.title_of("res://assets/audio/music/Solera, Dos_Orillas.mp3") == "Solera, Dos Orillas")
+	var first := radio.skip()
+	var second := radio.skip()
+	_check(out, "pasa_a_la_siguiente", first != "" and second != "" and first != second and radio.player.playing and radio.current_title() == second, "%s %s" % [first, second])
+	_check(out, "vuelve_a_la_anterior", radio.back() == first and radio.skip() == second)
+	_check(out, "la_radio_se_apaga", not radio.toggle() and not radio.player.playing and not radio.has_music() and radio.current_title() == "")
+	_check(out, "y_se_enciende", radio.toggle() and radio.has_music() and radio.skip() != "")
+	radio.tracks.clear()
+	_check(out, "sin_canciones_no_falla", radio.skip() == "" and radio.back() == "")
+	radio.free()
 	player.player.free()
 	player.free()
 

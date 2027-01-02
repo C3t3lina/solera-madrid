@@ -801,12 +801,16 @@ func beats_for(one: Resident) -> Array:
 	if foe != null and list.size() < 4:
 		list.append({"say": "¿Por qué no hablas con %s?" % foe.name, "reply": "Tienes razón. Voy ahora, antes de que se me pase." if one.opinion >= 48.0 else "No te metas en eso, anda.", "do": "animar" if one.opinion >= 48.0 else "", "who": foe.id, "mood": 2, "feel": "ternura"})
 	var extra := society().talk_option(one) if society() != null else {}
-	if not extra.is_empty() and list.size() < 4 and (str(extra.do) != "preguntar" or one.about == "" or randf() < 0.5):
+	# Lo que corre prisa en su casa (una deuda, una riña) va antes que la charla de siempre.
+	var urgent := not extra.is_empty() and str(extra.get("do", "")) in ["prestar", "paz_familias"]
+	if urgent and list.size() < 4:
 		list.append(extra)
 	elif list.size() < 4 and one.about != "":
 		list.append({"say": "¿A qué te dedicas?", "reply": one.about, "do": "preguntar", "mood": 3, "feel": "ternura"})
 	elif list.size() < 4 and _place("musica", one.body.global_position) != Vector3.INF:
 		list.append({"say": "Hay música junto a la fuente. Pásate.", "reply": "Pues mira, sí. Me hace falta." if one.opinion >= 45.0 else "Ya veré.", "do": "musica" if one.opinion >= 45.0 else "", "mood": 2, "feel": "alegria"})
+	if not extra.is_empty() and not urgent and list.size() < 4:
+		list.append(extra)
 	return [{"text": opening, "options": list}]
 
 

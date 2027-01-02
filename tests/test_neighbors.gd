@@ -73,7 +73,7 @@ func _people(out: Array, town: Neighbors) -> void:
 	var names := {}
 	for one in town.residents:
 		names[one.name] = true
-	_check(out, "cada_uno_con_su_nombre", town.residents.size() == 20 + (GameData.neighbors.newcomers as Array).size() and names.size() == town.residents.size(), str(names.size()))
+	_check(out, "cada_uno_con_su_nombre", town.residents.size() == int(GameData.street_life.pedestrians_per_route) * (GameData.city.ped_routes as Array).size() + (GameData.neighbors.newcomers as Array).size() and names.size() == town.residents.size(), str(names.size()))
 
 
 ## Deja a uno en blanco para medir una sola causa.

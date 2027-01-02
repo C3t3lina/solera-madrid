@@ -2,8 +2,8 @@
   "version": 1,
   "note": "Única fuente de nombres propios de personajes. El resto del juego usa ids.",
   "residents": {
-    "woman": ["Marta", "Rocío", "Lucía", "Pilar", "Elvira", "Amina", "Sonia", "Carmen", "Inés", "Berta", "Olga", "Paula"],
-    "man": ["Julián", "Rafa", "Samuel", "Hassan", "Bruno", "Óscar", "Mateo", "Emilio", "Darío", "Félix", "Pablo", "Ignacio"]
+    "woman": ["Marta", "Rocío", "Lucía", "Pilar", "Elvira", "Amina", "Sonia", "Carmen", "Inés", "Berta", "Olga", "Paula", "Candela", "Noelia", "Vega", "Jimena", "Alba", "Macarena", "Remedios", "Leire"],
+    "man": ["Julián", "Rafa", "Samuel", "Hassan", "Bruno", "Óscar", "Mateo", "Emilio", "Darío", "Félix", "Pablo", "Ignacio", "Adrián", "Simón", "Joaquín", "Ismael", "Leandro", "Baltasar", "Curro", "Ezequiel"]
   },
   "characters": {
     "regional_president": {

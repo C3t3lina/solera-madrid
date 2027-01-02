@@ -191,7 +191,7 @@ Las mallas son diseño propio y salen de `tools/make_vehicles.py` (numpy y Pillo
 
 ## Música
 
-`MusicPlayer` (`Sound.music`) pone las canciones que haya en `assets/audio/music`. Con música se callan los bucles de ambiente. Ajustes en `data/music.json`.
+`MusicPlayer` (`Sound.music`) pone las canciones que haya en `assets/audio/music`. Con música se callan los bucles de ambiente. Ajustes en `data/music.json`. Es también la radio: M la apaga y la enciende (`toggle`), el punto pasa a la siguiente (`skip`) y la coma vuelve a la anterior (`back`). En el coche suena entera (`in_car`) y a pie, de fondo (`on_foot`). Al empezar una canción sale su nombre, que es el del archivo.
 
 ## La vida del protagonista
 
